@@ -2,7 +2,11 @@
 // design doc (designs/wardrobe_app_design.md §9b). Backdrops are item data, not theme
 // colors: each garment tile sits on a solid color picked to contrast with the garment.
 
-export type GarmentKind = "tee" | "hoodie" | "jeans" | "shorts" | "sneaker" | "jacket";
+export type GarmentKind =
+  | "tee" | "shirt" | "sweater" | "hoodie" | "jacket"
+  | "jeans" | "shorts"
+  | "sneaker" | "boot" | "loafer"
+  | "cap" | "belt";
 
 export const GARMENT_PATHS: Record<GarmentKind, string> = {
   tee: "M30 20 L42 14 Q50 21 58 14 L70 20 L84 34 L74 42 L68 37 L68 86 L32 86 L32 37 L26 42 L16 34 Z",
@@ -13,6 +17,12 @@ export const GARMENT_PATHS: Record<GarmentKind, string> = {
   sneaker: "M10 64 L14 44 Q26 47 34 40 L46 52 Q64 56 86 60 Q93 64 90 74 L12 74 Z",
   jacket:
     "M30 16 L44 12 L50 24 L56 12 L70 16 L86 36 L78 86 L64 86 L64 40 L36 40 L36 86 L22 86 L14 36 Z",
+  shirt: "M32 16 L44 12 L50 20 L56 12 L68 16 L86 68 L76 72 L68 42 L68 88 L32 88 L32 42 L24 72 L14 68 Z",
+  sweater: "M30 18 L42 14 Q50 20 58 14 L70 18 L88 70 L78 74 L68 40 L68 88 L32 88 L32 40 L22 74 L12 70 Z",
+  boot: "M30 14 L52 14 L54 58 Q72 60 86 66 Q90 72 88 80 L28 80 Z",
+  loafer: "M10 66 Q14 54 30 52 Q50 50 70 56 Q88 60 90 70 L90 74 L12 74 Z",
+  cap: "M20 62 Q20 30 50 28 Q78 30 80 62 Z M50 62 L92 62 Q90 70 78 70 L50 70 Z",
+  belt: "M8 44 L92 44 L92 56 L8 56 Z M40 40 L56 40 L56 60 L40 60 Z",
 };
 
 export const BACKDROPS = {
@@ -30,6 +40,7 @@ export type Backdrop = keyof typeof BACKDROPS;
 
 export interface Tile {
   kind: GarmentKind;
+  pattern?: "plain" | "striped" | "checked" | "graphic" | "print";
   /** Garment color as a plain name, shown to people (never color alone). */
   colorName: string;
   colorHex: string;
@@ -64,4 +75,22 @@ export function luminance(hex: string): number {
 export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Pick a backdrop for a garment color: any palette color (except ink) where the garment
+ * stays visible (contrast >= 1.8). `seed` spreads items across the allowed colors.
+ */
+export function pickBackdrop(colorHex: string, seed = 0): Backdrop {
+  const options = (Object.keys(BACKDROPS) as Backdrop[]).filter((b) => b !== "ink");
+  const ok = options.filter((b) => contrast(colorHex, BACKDROPS[b]) >= 1.8);
+  if (ok.length > 0) return ok[Math.abs(seed) % ok.length];
+  return options.reduce((best, b) => (contrast(colorHex, BACKDROPS[b]) > contrast(colorHex, BACKDROPS[best]) ? b : best));
+}
+
+/** Small stable hash for spreading backdrops (not for security). */
+export function hashSeed(text: string): number {
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
+  return h;
 }
