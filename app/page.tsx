@@ -1,0 +1,66 @@
+import { VStack, HStack } from "@astryxdesign/core/Stack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import Wordmark from "@/components/Wordmark";
+import GarmentTile from "@/components/GarmentTile";
+import { REPO_URL } from "@/components/AppShell";
+import type { Tile } from "@/lib/garments";
+
+const STEPS: { title: string; body: string; tile: Tile }[] = [
+  {
+    title: "Add your clothes",
+    body: "Type in what you own: type, color, pattern, size and fit. For example, blue jeans, straight fit, 30W × 32L.",
+    tile: { kind: "jeans", colorName: "blue", colorHex: "#24346B", backdrop: "sky" },
+  },
+  {
+    title: "Pick a style, get outfits",
+    body: "Choose street, old money, Korean, minimalist, baggy, athletic or old school. Get today's outfit or a plan for the whole week, with fewer repeats.",
+    tile: { kind: "hoodie", colorName: "cobalt", colorHex: "#2E55D9", backdrop: "mustard" },
+  },
+  {
+    title: "Replace what wears out",
+    body: "See which size fits you at other brands, from their size charts and your measurements, then open the listing on the store's own site to buy.",
+    tile: { kind: "sneaker", colorName: "white", colorHex: "#FAFAF7", backdrop: "olive" },
+  },
+];
+
+export default function Home() {
+  return (
+    <VStack gap={10}>
+      <VStack gap={6} hAlign="center">
+        <Heading level={1}>
+          <VisuallyHidden>Wardrobe: outfits from clothes you already own</VisuallyHidden>
+        </Heading>
+        <Wordmark />
+        <VStack gap={3} hAlign="center">
+          <Heading level={2} type="display-3" justify="center" textWrap="balance">
+            Get dressed from what you already own
+          </Heading>
+          <Text type="body" color="secondary" justify="center" textWrap="balance">
+            A free planner for your closet. Nothing to sign up for: your clothes and measurements are saved in
+            this browser only. The app is being built now; this page shows the plan.
+          </Text>
+        </VStack>
+        <HStack gap={3} wrap="wrap" hAlign="center">
+          <Button label="Follow the build on GitHub" variant="primary" href={REPO_URL} />
+          <Button label="How your data is handled" variant="secondary" href="/privacy" />
+        </HStack>
+      </VStack>
+
+      <VStack gap={6}>
+        <Heading level={2}>How it will work</Heading>
+        <Grid columns={{ minWidth: 260, max: 3 }} gap={8}>
+          {STEPS.map((s, i) => (
+            <VStack key={s.title} gap={3}>
+              <GarmentTile tile={s.tile} size={88} />
+              <Heading level={3}>{`${i + 1}. ${s.title}`}</Heading>
+              <Text type="body" color="secondary">{s.body}</Text>
+            </VStack>
+          ))}
+        </Grid>
+      </VStack>
+    </VStack>
+  );
+}

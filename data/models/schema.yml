@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: size_chart
+    description: Body-measurement ranges per brand, garment, fit and size label (cm).
+    columns:
+      - name: brand
+        tests: [not_null]
+      - name: size_label
+        tests: [not_null]
+      - name: source_url
+        description: Every chart row cites the brand's public size guide.
+        tests: [not_null]
+      - name: checked_on
+        tests: [not_null]

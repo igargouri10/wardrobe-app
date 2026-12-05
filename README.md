@@ -1,2 +1,41 @@
-# wardrobe-app
-Plan outfits from your own clothes, find your size at other brands, and get fit-matched replacements. Data stays in your browser.
+# Wardrobe
+
+Plan outfits from clothes you already own, find your size at other brands, and replace worn-out pieces.
+Your wardrobe and body measurements stay in your browser: there are no accounts.
+
+**Status:** M0 (scaffold). The landing page explains the plan; the wardrobe, outfit planner, fit matching and
+replacement search arrive in milestones M1 to M5.
+
+## What it will do
+- **Wardrobe:** each item with type, color, pattern, size and fit (e.g. "blue jeans, straight fit, 30W × 32L").
+- **Outfits:** today's outfit and a 7-day plan, in a style you pick (street, old money, Korean, minimalist,
+  baggy, athletic, old school), with few repeats and laundry taken into account.
+- **Fit match:** your size at another brand, from its published size chart and your measurements, shown with a
+  fit confidence (High / Medium / Low) and the reason. Not a guarantee.
+- **Replacements:** in-size listings from the eBay Browse API, sorted by total price. "View on eBay" opens the
+  listing on eBay; the app never buys anything or handles payment.
+
+## Stack
+Next.js 16, React 19, TypeScript, [Astryx](https://www.npmjs.com/package/@astryxdesign/core) with a custom
+`wardrobe` theme (`themes/wardrobe`, made with the Astryx theme editor), IndexedDB for user data,
+dbt + DuckDB for the size-chart dataset (`data/`), Vitest, Playwright + axe, GitHub Actions, Vercel.
+
+## Run it
+```bash
+npm ci
+npm run dev
+```
+
+Checks (the same ones CI runs):
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
+npm start & BASE_URL=http://localhost:3000 npm run axe
+cd data && pip install -r requirements.txt && cp profiles.example.yml profiles.yml && dbt build --profiles-dir .
+```
+
+## Data sources
+- Size charts: entered by hand from brands' public size guides, each row with its source URL and date checked.
+- Listings (M4): eBay Browse API, called from the server only. No retailer site is scraped.
+
+## Privacy
+No cookies, no analytics, no session replay. Fonts are self-hosted. Measurements never leave the device.

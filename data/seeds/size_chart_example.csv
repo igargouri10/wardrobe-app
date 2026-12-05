@@ -1,0 +1,4 @@
+brand,garment,fit,size_label,chest_min_cm,chest_max_cm,waist_min_cm,waist_max_cm,inseam_cm,source_url,checked_on
+example-brand,t-shirt,regular,S,86,91,,,,https://example.com/size-guide,2026-12-04
+example-brand,t-shirt,regular,M,94,99,,,,https://example.com/size-guide,2026-12-04
+example-brand,t-shirt,regular,L,102,107,,,,https://example.com/size-guide,2026-12-04
