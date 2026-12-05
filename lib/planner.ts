@@ -1,0 +1,92 @@
+import { suggest, type Outfit, type WearEntry } from "./outfits";
+import type { Item } from "./model";
+import { styleById } from "./styles";
+
+// Weekly planner (design doc §5.4): greedy, deterministic for a seed, laundry aware.
+
+export interface PlanInput {
+  weekStart: string; // a Monday, YYYY-MM-DD
+  styles: string[]; // 7 style ids, Monday first
+  locked: Record<number, string[]>; // day index -> item ids the user locked
+  laundryDay: number | null; // 0 = Monday; laundry items come back the day after
+  seed: number;
+}
+
+export interface PlanDay {
+  date: string;
+  styleId: string;
+  outfit: Outfit | null;
+  isLocked: boolean;
+  relaxed: string | null; // which rule was loosened, in plain words
+  missing: string[];
+}
+
+/** Max uses per week by category, then the order rules are loosened when the wardrobe is small. */
+const LIMITS: Record<Item["category"], number> = { top: 1, bottom: 2, shoes: 2, outer: 7, accessory: 7 };
+const RELAX_STEPS: { limits: Partial<Record<Item["category"], number>>; note: string }[] = [
+  { limits: {}, note: "" },
+  { limits: { bottom: 3, shoes: 3 }, note: "Bottoms or shoes repeat a third time this week." },
+  { limits: { bottom: 4, shoes: 4 }, note: "Bottoms or shoes repeat often this week: add more for more variety." },
+  { limits: { top: 2, bottom: 4, shoes: 4 }, note: "A top repeats this week: add more tops for more variety." },
+  { limits: { top: 7, bottom: 7, shoes: 7 }, note: "Repeats allowed: the wardrobe is too small for a varied week." },
+];
+
+export const addDays = (date: string, n: number) => {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Monday of the week containing `date`. */
+export function mondayOf(date: string): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  return addDays(date, -((d.getUTCDay() + 6) % 7));
+}
+
+export function planWeek(wardrobe: Item[], input: PlanInput, wearLog: WearEntry[] = []): PlanDay[] {
+  const uses = new Map<string, number>();
+  const log: WearEntry[] = [...wearLog];
+  const days: PlanDay[] = Array.from({ length: 7 }, (_, i) => ({
+    date: addDays(input.weekStart, i),
+    styleId: styleById(input.styles[i] ?? input.styles[0]).id,
+    outfit: null,
+    isLocked: false,
+    relaxed: null,
+    missing: [],
+  }));
+
+  const availableOn = (day: number) => wardrobe.filter((i) =>
+    i.status === "clean" || (i.status === "laundry" && input.laundryDay !== null && day > input.laundryDay));
+  const count = (items: Item[], date: string) => {
+    for (const it of items) { uses.set(it.id, (uses.get(it.id) ?? 0) + 1); log.push({ itemId: it.id, date }); }
+  };
+
+  // Locked days first: they claim their pieces before anything else is planned.
+  for (const [k, ids] of Object.entries(input.locked)) {
+    const d = Number(k);
+    const items = ids.map((id) => wardrobe.find((w) => w.id === id)).filter((x): x is Item => !!x && x.status !== "worn_out");
+    if (d < 0 || d > 6 || items.length !== ids.length) continue; // a locked piece was deleted: plan the day again
+    days[d].outfit = { items, score: 0, parts: { style: 0, color: 0, formality: 0, freshness: 0, season: 0 }, reason: "Locked by you." };
+    days[d].isLocked = true;
+    count(items, days[d].date);
+  }
+
+  for (let d = 0; d < 7; d++) {
+    if (days[d].isLocked) continue;
+    const pool = availableOn(d).map((i) => (i.status === "laundry" ? { ...i, status: "clean" as const } : i));
+    for (const step of RELAX_STEPS) {
+      const limit = (c: Item["category"]) => step.limits[c] ?? LIMITS[c];
+      const exclude = new Set(pool.filter((i) => (uses.get(i.id) ?? 0) >= limit(i.category)).map((i) => i.id));
+      const s = suggest(pool, { style: styleById(days[d].styleId), date: days[d].date, wearLog: log, exclude, seed: input.seed * 31 + d });
+      if (s.best) {
+        days[d].outfit = s.best;
+        days[d].relaxed = step.note || null;
+        count(s.best.items, days[d].date);
+        break;
+      }
+      days[d].missing = s.missing;
+      if (s.missing.length && step === RELAX_STEPS[0] && pool.length === 0) break;
+    }
+  }
+  return days;
+}

@@ -1,0 +1,8 @@
+{ "id": "athletic", "label": "Athletic", "order": 6,
+  "blurb": "Sport pieces: joggers, track jackets, trainers, dark colors with one accent.",
+  "fits": ["regular", "slim", "relaxed"],
+  "palette": ["black", "charcoal", "grey", "navy", "white", "cobalt", "red", "green", "orange"],
+  "patterns": ["plain"],
+  "types": ["t-shirt", "hoodie", "crewneck", "joggers", "shorts", "track-jacket", "sneakers", "cap"],
+  "shoes": ["sneakers"],
+  "formality": [1, 2] }

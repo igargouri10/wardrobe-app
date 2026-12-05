@@ -71,5 +71,44 @@ await page.waitForTimeout(500);
 await page.reload();
 check((await page.getByRole("spinbutton", { name: /Waist/ }).or(page.getByLabel(/^Waist/)).first().inputValue()).startsWith("83"), "measurement survives reload");
 
+// 6. Today: an outfit for the chosen style, logging it changes tomorrow's freshness, style switch changes shoes.
+const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p2 = await ctx2.newPage();
+p2.on("pageerror", (e) => errors.push(String(e)));
+await p2.goto(`${base}/today`);
+await p2.getByRole("heading", { name: /^Made for / }).waitFor();
+const piecesList = p2.getByRole("list", { name: "Pieces in this outfit" }).first();
+const pieces = async () => (await piecesList.getByRole("img").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))).join(", ");
+check((await piecesList.getByRole("img").count()) >= 3, `today shows an outfit (${await pieces()})`);
+await p2.getByRole("radio", { name: "Old money" }).or(p2.getByRole("button", { name: "Old money", exact: true })).first().click();
+check((await pieces()).includes("loafers"), `old money picks loafers (${await pieces()})`);
+await p2.getByRole("button", { name: "I'm wearing this" }).click();
+check(await p2.getByRole("button", { name: "Logged for today" }).first().isVisible(), "wearing an outfit logs it");
+const before = await pieces();
+await p2.getByRole("button", { name: "Show me another" }).click();
+check((await pieces()) !== before, `"Show me another" changes the outfit (${before} -> ${await pieces()})`);
+
+// 7. Week: 7 days, lock survives reload, laundry day brings the joggers back.
+await p2.goto(`${base}/week`);
+await p2.getByRole("heading", { name: "Your week" }).waitFor();
+const dayLists = p2.getByRole("list", { name: /^Outfit for / });
+check((await dayLists.count()) === 7, "week shows 7 planned days");
+const mondayBefore = await dayLists.first().innerText();
+await p2.getByRole("button", { name: "Lock this day" }).first().click();
+await p2.getByRole("button", { name: "Shuffle the week" }).click();
+await p2.waitForTimeout(500);
+await p2.reload();
+await p2.getByRole("heading", { name: "Your week" }).waitFor();
+check((await dayLists.first().innerText()) === mondayBefore, "locked Monday survives shuffle and reload");
+check(await p2.getByRole("button", { name: "Locked" }).first().isVisible(), "lock state is shown after reload");
+const weekText = async () => (await p2.getByRole("main").innerText());
+check(!(await weekText()).includes("Grey joggers"), "joggers in the laundry are not planned");
+await p2.getByRole("combobox", { name: /Style for the whole week/ }).click();
+await p2.getByRole("option", { name: "Athletic" }).click();
+await p2.getByRole("combobox", { name: /Laundry day/ }).click();
+await p2.getByRole("option", { name: "Monday" }).click();
+await p2.waitForTimeout(300);
+check((await weekText()).includes("Grey joggers"), "after Monday laundry, the joggers come back later in the week");
+
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();

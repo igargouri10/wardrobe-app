@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { sampleWardrobe } from "@/lib/sample";
 import { deleteAll as wipe, loadState, saveState, type WardrobeState } from "@/lib/store";
-import type { ExportFile, Item, Profile } from "@/lib/model";
+import type { ExportFile, Item, Plan, Profile } from "@/lib/model";
 
 interface Ctx {
   status: "loading" | "ready" | "error";
@@ -13,6 +13,8 @@ interface Ctx {
   setProfile: (p: Profile) => void;
   clearSample: () => void;
   importData: (d: ExportFile) => void;
+  logWear: (itemIds: string[], date: string) => void;
+  setPlan: (plan: Plan | null) => void;
   deleteAll: () => Promise<void>;
 }
 
@@ -44,10 +46,16 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       if (s.items.some((i) => i.id === item.id)) return { ...s, items: s.items.map((i) => (i.id === item.id ? item : i)) };
       return { ...s, isSample: false, items: [...(s.isSample ? [] : s.items), item] };
     }),
-    deleteItem: (id) => update((s) => ({ ...s, items: s.items.filter((i) => i.id !== id) })),
+    deleteItem: (id) => update((s) => ({ ...s, items: s.items.filter((i) => i.id !== id), wearLog: s.wearLog.filter((w) => w.itemId !== id) })),
+    logWear: (itemIds, date) => update((s) => ({
+      ...s,
+      // Wearing the same piece twice on one day counts once; keep the log bounded.
+      wearLog: [...s.wearLog.filter((w) => !(w.date === date && itemIds.includes(w.itemId))), ...itemIds.map((itemId) => ({ itemId, date }))].slice(-5000),
+    })),
+    setPlan: (plan) => update((s) => ({ ...s, plan })),
     setProfile: (profile) => update((s) => ({ ...s, profile })),
-    clearSample: () => update((s) => ({ ...s, items: [], isSample: false })),
-    importData: (d) => update(() => ({ profile: d.profile, items: d.items, isSample: false })),
+    clearSample: () => update((s) => ({ ...s, items: [], isSample: false, wearLog: [], plan: null })),
+    importData: (d) => update(() => ({ profile: d.profile, items: d.items, isSample: false, wearLog: d.wearLog, plan: d.plan })),
     deleteAll: async () => {
       await wipe();
       loaded.current = false;
