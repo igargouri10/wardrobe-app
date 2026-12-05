@@ -1,0 +1,5321 @@
+{
+ "generatedAt": "2026-12-05",
+ "rows": [
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     83.0,
+     86.0
+    ],
+    "waist": [
+     71.0,
+     74.0
+    ],
+    "hips": [
+     82.0,
+     85.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     87.0,
+     92.0
+    ],
+    "waist": [
+     75.0,
+     80.0
+    ],
+    "hips": [
+     86.0,
+     91.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     93.0,
+     100.0
+    ],
+    "waist": [
+     81.0,
+     88.0
+    ],
+    "hips": [
+     92.0,
+     99.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     101.0,
+     108.0
+    ],
+    "waist": [
+     89.0,
+     96.0
+    ],
+    "hips": [
+     100.0,
+     107.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     109.0,
+     118.0
+    ],
+    "waist": [
+     97.0,
+     106.0
+    ],
+    "hips": [
+     108.0,
+     116.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "2XL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     119.0,
+     130.0
+    ],
+    "waist": [
+     107.0,
+     119.0
+    ],
+    "hips": [
+     117.0,
+     125.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     131.0,
+     142.0
+    ],
+    "waist": [
+     120.0,
+     132.0
+    ],
+    "hips": [
+     126.0,
+     135.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "waist": [
+     71.0,
+     74.0
+    ],
+    "hips": [
+     82.0,
+     85.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "waist": [
+     75.0,
+     80.0
+    ],
+    "hips": [
+     86.0,
+     91.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "waist": [
+     81.0,
+     88.0
+    ],
+    "hips": [
+     92.0,
+     99.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "waist": [
+     89.0,
+     96.0
+    ],
+    "hips": [
+     100.0,
+     107.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "waist": [
+     97.0,
+     106.0
+    ],
+    "hips": [
+     108.0,
+     116.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "2XL",
+   "sizeOrder": 6,
+   "measures": {
+    "waist": [
+     107.0,
+     119.0
+    ],
+    "hips": [
+     117.0,
+     125.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "waist": [
+     120.0,
+     132.0
+    ],
+    "hips": [
+     126.0,
+     135.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-pants_shorts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6",
+   "sizeOrder": 1,
+   "measures": {
+    "foot": [
+     23.6,
+     24.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6.5",
+   "sizeOrder": 2,
+   "measures": {
+    "foot": [
+     24.0,
+     24.4
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7",
+   "sizeOrder": 3,
+   "measures": {
+    "foot": [
+     24.4,
+     24.8
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7.5",
+   "sizeOrder": 4,
+   "measures": {
+    "foot": [
+     24.8,
+     25.3
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8",
+   "sizeOrder": 5,
+   "measures": {
+    "foot": [
+     25.3,
+     25.7
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8.5",
+   "sizeOrder": 6,
+   "measures": {
+    "foot": [
+     25.7,
+     26.1
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9",
+   "sizeOrder": 7,
+   "measures": {
+    "foot": [
+     26.1,
+     26.5
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9.5",
+   "sizeOrder": 8,
+   "measures": {
+    "foot": [
+     26.5,
+     26.9
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10",
+   "sizeOrder": 9,
+   "measures": {
+    "foot": [
+     26.9,
+     27.4
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10.5",
+   "sizeOrder": 10,
+   "measures": {
+    "foot": [
+     27.4,
+     27.8
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11",
+   "sizeOrder": 11,
+   "measures": {
+    "foot": [
+     27.8,
+     28.2
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11.5",
+   "sizeOrder": 12,
+   "measures": {
+    "foot": [
+     28.2,
+     28.6
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12",
+   "sizeOrder": 13,
+   "measures": {
+    "foot": [
+     28.6,
+     29.1
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12.5",
+   "sizeOrder": 14,
+   "measures": {
+    "foot": [
+     29.1,
+     29.5
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13",
+   "sizeOrder": 15,
+   "measures": {
+    "foot": [
+     29.5,
+     29.9
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13.5",
+   "sizeOrder": 16,
+   "measures": {
+    "foot": [
+     29.9,
+     30.3
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14",
+   "sizeOrder": 17,
+   "measures": {
+    "foot": [
+     30.3,
+     30.8
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14.5",
+   "sizeOrder": 18,
+   "measures": {
+    "foot": [
+     30.8,
+     31.2
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15",
+   "sizeOrder": 19,
+   "measures": {
+    "foot": [
+     31.2,
+     31.6
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 16",
+   "sizeOrder": 20,
+   "measures": {
+    "foot": [
+     31.6,
+     32.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts/men-shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     83.0,
+     86.0
+    ],
+    "waist": [
+     71.0,
+     74.0
+    ],
+    "hips": [
+     82.0,
+     85.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     87.0,
+     92.0
+    ],
+    "waist": [
+     75.0,
+     80.0
+    ],
+    "hips": [
+     86.0,
+     91.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     93.0,
+     100.0
+    ],
+    "waist": [
+     81.0,
+     88.0
+    ],
+    "hips": [
+     92.0,
+     99.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     101.0,
+     108.0
+    ],
+    "waist": [
+     89.0,
+     96.0
+    ],
+    "hips": [
+     100.0,
+     107.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     109.0,
+     118.0
+    ],
+    "waist": [
+     97.0,
+     106.0
+    ],
+    "hips": [
+     108.0,
+     116.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "2XL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     119.0,
+     130.0
+    ],
+    "waist": [
+     107.0,
+     119.0
+    ],
+    "hips": [
+     117.0,
+     125.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Adidas",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     131.0,
+     142.0
+    ],
+    "waist": [
+     120.0,
+     132.0
+    ],
+    "hips": [
+     126.0,
+     135.0
+    ]
+   },
+   "sourceUrl": "https://www.adidas.com/us/help/size_charts",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     84.0,
+     89.0
+    ],
+    "waist": [
+     63.5,
+     70.0
+    ],
+    "hips": [
+     82.5,
+     88.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     90.0,
+     97.0
+    ],
+    "waist": [
+     71.0,
+     77.0
+    ],
+    "hips": [
+     89.0,
+     96.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     98.0,
+     105.0
+    ],
+    "waist": [
+     78.0,
+     85.0
+    ],
+    "hips": [
+     97.0,
+     104.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     106.0,
+     112.0
+    ],
+    "waist": [
+     86.0,
+     93.0
+    ],
+    "hips": [
+     105.0,
+     111.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     113.0,
+     123.0
+    ],
+    "waist": [
+     94.0,
+     103.0
+    ],
+    "hips": [
+     112.0,
+     122.5
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     124.0,
+     132.0
+    ],
+    "waist": [
+     104.0,
+     112.0
+    ],
+    "hips": [
+     123.5,
+     131.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6",
+   "sizeOrder": 1,
+   "measures": {
+    "foot": [
+     23.8,
+     24.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6.5",
+   "sizeOrder": 2,
+   "measures": {
+    "foot": [
+     24.3,
+     24.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7",
+   "sizeOrder": 3,
+   "measures": {
+    "foot": [
+     24.8,
+     25.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7.5",
+   "sizeOrder": 4,
+   "measures": {
+    "foot": [
+     25.3,
+     25.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8",
+   "sizeOrder": 5,
+   "measures": {
+    "foot": [
+     25.8,
+     26.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8.5",
+   "sizeOrder": 6,
+   "measures": {
+    "foot": [
+     26.3,
+     26.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9",
+   "sizeOrder": 7,
+   "measures": {
+    "foot": [
+     26.8,
+     27.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9.5",
+   "sizeOrder": 8,
+   "measures": {
+    "foot": [
+     27.3,
+     27.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10",
+   "sizeOrder": 9,
+   "measures": {
+    "foot": [
+     27.8,
+     28.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10.5",
+   "sizeOrder": 10,
+   "measures": {
+    "foot": [
+     28.3,
+     28.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11",
+   "sizeOrder": 11,
+   "measures": {
+    "foot": [
+     28.8,
+     29.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11.5",
+   "sizeOrder": 12,
+   "measures": {
+    "foot": [
+     29.3,
+     29.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12",
+   "sizeOrder": 13,
+   "measures": {
+    "foot": [
+     29.8,
+     30.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12.5",
+   "sizeOrder": 14,
+   "measures": {
+    "foot": [
+     30.3,
+     30.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13",
+   "sizeOrder": 15,
+   "measures": {
+    "foot": [
+     30.8,
+     31.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13.5",
+   "sizeOrder": 16,
+   "measures": {
+    "foot": [
+     31.3,
+     31.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14",
+   "sizeOrder": 17,
+   "measures": {
+    "foot": [
+     31.8,
+     32.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14.5",
+   "sizeOrder": 18,
+   "measures": {
+    "foot": [
+     32.3,
+     32.8
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15",
+   "sizeOrder": 19,
+   "measures": {
+    "foot": [
+     32.8,
+     33.3
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-standard-shoes&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     84.0,
+     89.0
+    ],
+    "waist": [
+     63.5,
+     70.0
+    ],
+    "hips": [
+     82.5,
+     88.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     90.0,
+     97.0
+    ],
+    "waist": [
+     71.0,
+     77.0
+    ],
+    "hips": [
+     89.0,
+     96.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     98.0,
+     105.0
+    ],
+    "waist": [
+     78.0,
+     85.0
+    ],
+    "hips": [
+     97.0,
+     104.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     106.0,
+     112.0
+    ],
+    "waist": [
+     86.0,
+     93.0
+    ],
+    "hips": [
+     105.0,
+     111.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     113.0,
+     123.0
+    ],
+    "waist": [
+     94.0,
+     103.0
+    ],
+    "hips": [
+     112.0,
+     122.5
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Converse",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     124.0,
+     132.0
+    ],
+    "waist": [
+     104.0,
+     112.0
+    ],
+    "hips": [
+     123.5,
+     131.0
+    ]
+   },
+   "sourceUrl": "https://www.converse.com/size-chart-guide?id=men-tops&modal=false",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     81.3,
+     86.4
+    ],
+    "waist": [
+     66.0,
+     71.1
+    ],
+    "hips": [
+     81.3,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     88.9,
+     94.0
+    ],
+    "waist": [
+     73.7,
+     78.7
+    ],
+    "hips": [
+     88.9,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     96.5,
+     101.6
+    ],
+    "waist": [
+     81.3,
+     86.4
+    ],
+    "hips": [
+     96.5,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     104.1,
+     109.2
+    ],
+    "waist": [
+     88.9,
+     94.0
+    ],
+    "hips": [
+     104.1,
+     109.2
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     111.8,
+     116.8
+    ],
+    "waist": [
+     96.5,
+     101.6
+    ],
+    "hips": [
+     111.8,
+     116.8
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     119.4,
+     124.5
+    ],
+    "waist": [
+     104.1,
+     109.2
+    ],
+    "hips": [
+     119.4,
+     124.5
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     127.0,
+     132.1
+    ],
+    "waist": [
+     111.8,
+     116.8
+    ],
+    "hips": [
+     127.0,
+     132.1
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 8,
+   "measures": {
+    "chest": [
+     137.2,
+     142.2
+    ],
+    "waist": [
+     121.9,
+     127.0
+    ],
+    "hips": [
+     137.2,
+     142.2
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "5XL",
+   "sizeOrder": 9,
+   "measures": {
+    "chest": [
+     147.3,
+     152.4
+    ],
+    "waist": [
+     132.1,
+     137.2
+    ],
+    "hips": [
+     147.3,
+     152.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "26",
+   "sizeOrder": 1,
+   "measures": {
+    "waist": [
+     67.3,
+     68.6
+    ],
+    "hips": [
+     82.5,
+     83.8
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "27",
+   "sizeOrder": 2,
+   "measures": {
+    "waist": [
+     69.8,
+     71.1
+    ],
+    "hips": [
+     85.1,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "28",
+   "sizeOrder": 3,
+   "measures": {
+    "waist": [
+     72.4,
+     73.7
+    ],
+    "hips": [
+     87.6,
+     88.9
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "29",
+   "sizeOrder": 4,
+   "measures": {
+    "waist": [
+     74.9,
+     76.2
+    ],
+    "hips": [
+     90.2,
+     91.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "30",
+   "sizeOrder": 5,
+   "measures": {
+    "waist": [
+     77.5,
+     78.7
+    ],
+    "hips": [
+     92.7,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "31",
+   "sizeOrder": 6,
+   "measures": {
+    "waist": [
+     80.0,
+     81.3
+    ],
+    "hips": [
+     95.3,
+     96.5
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "32",
+   "sizeOrder": 7,
+   "measures": {
+    "waist": [
+     82.5,
+     83.8
+    ],
+    "hips": [
+     97.8,
+     99.1
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "33",
+   "sizeOrder": 8,
+   "measures": {
+    "waist": [
+     85.1,
+     86.4
+    ],
+    "hips": [
+     100.3,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "34",
+   "sizeOrder": 9,
+   "measures": {
+    "waist": [
+     87.6,
+     88.9
+    ],
+    "hips": [
+     102.9,
+     104.1
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "35",
+   "sizeOrder": 10,
+   "measures": {
+    "waist": [
+     90.2,
+     91.4
+    ],
+    "hips": [
+     105.4,
+     106.7
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "36",
+   "sizeOrder": 11,
+   "measures": {
+    "waist": [
+     92.7,
+     95.3
+    ],
+    "hips": [
+     108.0,
+     110.5
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "38",
+   "sizeOrder": 12,
+   "measures": {
+    "waist": [
+     97.8,
+     100.3
+    ],
+    "hips": [
+     113.0,
+     115.6
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "40",
+   "sizeOrder": 13,
+   "measures": {
+    "waist": [
+     102.9,
+     105.4
+    ],
+    "hips": [
+     118.1,
+     120.7
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "42",
+   "sizeOrder": 14,
+   "measures": {
+    "waist": [
+     108.0,
+     110.5
+    ],
+    "hips": [
+     123.2,
+     125.7
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "44",
+   "sizeOrder": 15,
+   "measures": {
+    "waist": [
+     113.0,
+     115.6
+    ],
+    "hips": [
+     128.3,
+     130.8
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "46",
+   "sizeOrder": 16,
+   "measures": {
+    "waist": [
+     118.1,
+     120.7
+    ],
+    "hips": [
+     133.3,
+     135.9
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "48",
+   "sizeOrder": 17,
+   "measures": {
+    "waist": [
+     123.2,
+     125.7
+    ],
+    "hips": [
+     138.4,
+     141.0
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "50",
+   "sizeOrder": 18,
+   "measures": {
+    "waist": [
+     128.3,
+     130.8
+    ],
+    "hips": [
+     143.5,
+     146.1
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "52",
+   "sizeOrder": 19,
+   "measures": {
+    "waist": [
+     133.3,
+     135.9
+    ],
+    "hips": [
+     148.6,
+     151.1
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "54",
+   "sizeOrder": 20,
+   "measures": {
+    "waist": [
+     138.4,
+     141.0
+    ],
+    "hips": [
+     153.7,
+     156.2
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "56",
+   "sizeOrder": 21,
+   "measures": {
+    "waist": [
+     143.5,
+     146.1
+    ],
+    "hips": [
+     158.8,
+     161.3
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "58",
+   "sizeOrder": 22,
+   "measures": {
+    "waist": [
+     148.6,
+     151.1
+    ],
+    "hips": [
+     163.8,
+     166.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "60",
+   "sizeOrder": 23,
+   "measures": {
+    "waist": [
+     153.7,
+     156.2
+    ],
+    "hips": [
+     168.9,
+     171.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     81.3,
+     86.4
+    ],
+    "waist": [
+     66.0,
+     71.1
+    ],
+    "hips": [
+     81.3,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     88.9,
+     94.0
+    ],
+    "waist": [
+     73.7,
+     78.7
+    ],
+    "hips": [
+     88.9,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     96.5,
+     101.6
+    ],
+    "waist": [
+     81.3,
+     86.4
+    ],
+    "hips": [
+     96.5,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     104.1,
+     109.2
+    ],
+    "waist": [
+     88.9,
+     94.0
+    ],
+    "hips": [
+     104.1,
+     109.2
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     111.8,
+     116.8
+    ],
+    "waist": [
+     96.5,
+     101.6
+    ],
+    "hips": [
+     111.8,
+     116.8
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     119.4,
+     124.5
+    ],
+    "waist": [
+     104.1,
+     109.2
+    ],
+    "hips": [
+     119.4,
+     124.5
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     127.0,
+     132.1
+    ],
+    "waist": [
+     111.8,
+     116.8
+    ],
+    "hips": [
+     127.0,
+     132.1
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 8,
+   "measures": {
+    "chest": [
+     137.2,
+     142.2
+    ],
+    "waist": [
+     121.9,
+     127.0
+    ],
+    "hips": [
+     137.2,
+     142.2
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Levi's",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "5XL",
+   "sizeOrder": 9,
+   "measures": {
+    "chest": [
+     147.3,
+     152.4
+    ],
+    "waist": [
+     132.1,
+     137.2
+    ],
+    "hips": [
+     147.3,
+     152.4
+    ]
+   },
+   "sourceUrl": "https://www.levi.com/US/en_US/info/sizeguide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6",
+   "sizeOrder": 1,
+   "measures": {
+    "foot": [
+     23.8,
+     24.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6.5",
+   "sizeOrder": 2,
+   "measures": {
+    "foot": [
+     24.3,
+     24.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7",
+   "sizeOrder": 3,
+   "measures": {
+    "foot": [
+     24.8,
+     25.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7.5",
+   "sizeOrder": 4,
+   "measures": {
+    "foot": [
+     25.3,
+     25.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8",
+   "sizeOrder": 5,
+   "measures": {
+    "foot": [
+     25.8,
+     26.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8.5",
+   "sizeOrder": 6,
+   "measures": {
+    "foot": [
+     26.3,
+     26.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9",
+   "sizeOrder": 7,
+   "measures": {
+    "foot": [
+     26.8,
+     27.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9.5",
+   "sizeOrder": 8,
+   "measures": {
+    "foot": [
+     27.3,
+     27.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10",
+   "sizeOrder": 9,
+   "measures": {
+    "foot": [
+     27.8,
+     28.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10.5",
+   "sizeOrder": 10,
+   "measures": {
+    "foot": [
+     28.3,
+     28.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11",
+   "sizeOrder": 11,
+   "measures": {
+    "foot": [
+     28.8,
+     29.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11.5",
+   "sizeOrder": 12,
+   "measures": {
+    "foot": [
+     29.3,
+     29.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12",
+   "sizeOrder": 13,
+   "measures": {
+    "foot": [
+     29.8,
+     30.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12.5",
+   "sizeOrder": 14,
+   "measures": {
+    "foot": [
+     30.3,
+     30.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13",
+   "sizeOrder": 15,
+   "measures": {
+    "foot": [
+     30.8,
+     31.3
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13.5",
+   "sizeOrder": 16,
+   "measures": {
+    "foot": [
+     31.3,
+     31.8
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14",
+   "sizeOrder": 17,
+   "measures": {
+    "foot": [
+     31.8,
+     32.5
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15",
+   "sizeOrder": 18,
+   "measures": {
+    "foot": [
+     32.5,
+     33.5
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "New Balance",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 16",
+   "sizeOrder": 19,
+   "measures": {
+    "foot": [
+     33.5,
+     34.5
+    ]
+   },
+   "sourceUrl": "https://www.newbalance.com/size-guide.html",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XXS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     71.4,
+     80.0
+    ],
+    "waist": [
+     57.1,
+     64.8
+    ],
+    "hips": [
+     72.4,
+     80.0
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     80.0,
+     88.9
+    ],
+    "waist": [
+     64.8,
+     73.7
+    ],
+    "hips": [
+     80.0,
+     88.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     88.9,
+     95.3
+    ],
+    "waist": [
+     73.7,
+     81.3
+    ],
+    "hips": [
+     88.9,
+     95.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     95.3,
+     104.1
+    ],
+    "waist": [
+     81.3,
+     88.9
+    ],
+    "hips": [
+     95.3,
+     104.1
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     104.1,
+     111.8
+    ],
+    "waist": [
+     88.9,
+     96.5
+    ],
+    "hips": [
+     104.1,
+     111.8
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     111.8,
+     123.2
+    ],
+    "waist": [
+     96.5,
+     109.2
+    ],
+    "hips": [
+     111.8,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     123.2,
+     135.9
+    ],
+    "waist": [
+     109.2,
+     120.7
+    ],
+    "hips": [
+     119.4,
+     128.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 8,
+   "measures": {
+    "chest": [
+     135.9,
+     147.3
+    ],
+    "waist": [
+     120.7,
+     133.3
+    ],
+    "hips": [
+     128.3,
+     135.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 9,
+   "measures": {
+    "chest": [
+     147.3,
+     160.0
+    ],
+    "waist": [
+     133.3,
+     144.8
+    ],
+    "hips": [
+     135.9,
+     148.6
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XXS",
+   "sizeOrder": 1,
+   "measures": {
+    "waist": [
+     57.1,
+     64.8
+    ],
+    "hips": [
+     72.4,
+     80.0
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 2,
+   "measures": {
+    "waist": [
+     64.8,
+     73.7
+    ],
+    "hips": [
+     80.0,
+     88.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 3,
+   "measures": {
+    "waist": [
+     73.7,
+     81.3
+    ],
+    "hips": [
+     88.9,
+     95.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 4,
+   "measures": {
+    "waist": [
+     81.3,
+     88.9
+    ],
+    "hips": [
+     95.3,
+     104.1
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 5,
+   "measures": {
+    "waist": [
+     88.9,
+     96.5
+    ],
+    "hips": [
+     104.1,
+     111.8
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 6,
+   "measures": {
+    "waist": [
+     96.5,
+     109.2
+    ],
+    "hips": [
+     111.8,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 7,
+   "measures": {
+    "waist": [
+     109.2,
+     120.7
+    ],
+    "hips": [
+     119.4,
+     128.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 8,
+   "measures": {
+    "waist": [
+     120.7,
+     133.3
+    ],
+    "hips": [
+     128.3,
+     135.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 9,
+   "measures": {
+    "waist": [
+     133.3,
+     144.8
+    ],
+    "hips": [
+     135.9,
+     148.6
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_bottoms_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6",
+   "sizeOrder": 1,
+   "measures": {
+    "foot": [
+     23.4,
+     23.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6.5",
+   "sizeOrder": 2,
+   "measures": {
+    "foot": [
+     23.9,
+     24.4
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7",
+   "sizeOrder": 3,
+   "measures": {
+    "foot": [
+     24.4,
+     24.8
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7.5",
+   "sizeOrder": 4,
+   "measures": {
+    "foot": [
+     24.8,
+     25.2
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8",
+   "sizeOrder": 5,
+   "measures": {
+    "foot": [
+     25.2,
+     25.6
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8.5",
+   "sizeOrder": 6,
+   "measures": {
+    "foot": [
+     25.6,
+     26.0
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9",
+   "sizeOrder": 7,
+   "measures": {
+    "foot": [
+     26.0,
+     26.4
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9.5",
+   "sizeOrder": 8,
+   "measures": {
+    "foot": [
+     26.4,
+     26.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10",
+   "sizeOrder": 9,
+   "measures": {
+    "foot": [
+     26.9,
+     27.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10.5",
+   "sizeOrder": 10,
+   "measures": {
+    "foot": [
+     27.3,
+     27.7
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11",
+   "sizeOrder": 11,
+   "measures": {
+    "foot": [
+     27.7,
+     28.2
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11.5",
+   "sizeOrder": 12,
+   "measures": {
+    "foot": [
+     28.2,
+     28.6
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12",
+   "sizeOrder": 13,
+   "measures": {
+    "foot": [
+     28.6,
+     29.0
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12.5",
+   "sizeOrder": 14,
+   "measures": {
+    "foot": [
+     29.0,
+     29.4
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13",
+   "sizeOrder": 15,
+   "measures": {
+    "foot": [
+     29.4,
+     29.8
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13.5",
+   "sizeOrder": 16,
+   "measures": {
+    "foot": [
+     29.8,
+     30.2
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14",
+   "sizeOrder": 17,
+   "measures": {
+    "foot": [
+     30.2,
+     30.7
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14.5",
+   "sizeOrder": 18,
+   "measures": {
+    "foot": [
+     30.7,
+     31.1
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15",
+   "sizeOrder": 19,
+   "measures": {
+    "foot": [
+     31.1,
+     31.5
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15.5",
+   "sizeOrder": 20,
+   "measures": {
+    "foot": [
+     31.5,
+     32.0
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 16",
+   "sizeOrder": 21,
+   "measures": {
+    "foot": [
+     32.0,
+     32.5
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens-footwear",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XXS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     71.4,
+     80.0
+    ],
+    "waist": [
+     57.1,
+     64.8
+    ],
+    "hips": [
+     72.4,
+     80.0
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     80.0,
+     88.9
+    ],
+    "waist": [
+     64.8,
+     73.7
+    ],
+    "hips": [
+     80.0,
+     88.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     88.9,
+     95.3
+    ],
+    "waist": [
+     73.7,
+     81.3
+    ],
+    "hips": [
+     88.9,
+     95.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     95.3,
+     104.1
+    ],
+    "waist": [
+     81.3,
+     88.9
+    ],
+    "hips": [
+     95.3,
+     104.1
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     104.1,
+     111.8
+    ],
+    "waist": [
+     88.9,
+     96.5
+    ],
+    "hips": [
+     104.1,
+     111.8
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     111.8,
+     123.2
+    ],
+    "waist": [
+     96.5,
+     109.2
+    ],
+    "hips": [
+     111.8,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     123.2,
+     135.9
+    ],
+    "waist": [
+     109.2,
+     120.7
+    ],
+    "hips": [
+     119.4,
+     128.3
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 8,
+   "measures": {
+    "chest": [
+     135.9,
+     147.3
+    ],
+    "waist": [
+     120.7,
+     133.3
+    ],
+    "hips": [
+     128.3,
+     135.9
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Nike",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 9,
+   "measures": {
+    "chest": [
+     147.3,
+     160.0
+    ],
+    "waist": [
+     133.3,
+     144.8
+    ],
+    "hips": [
+     135.9,
+     148.6
+    ]
+   },
+   "sourceUrl": "https://www.nike.com/size-fit/mens_tops_alpha",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     81.3,
+     88.9
+    ],
+    "waist": [
+     71.1,
+     77.5
+    ],
+    "hips": [
+     81.3,
+     87.6
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     88.9,
+     96.5
+    ],
+    "waist": [
+     77.5,
+     83.8
+    ],
+    "hips": [
+     87.6,
+     95.3
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     96.5,
+     104.1
+    ],
+    "waist": [
+     83.8,
+     91.4
+    ],
+    "hips": [
+     95.3,
+     102.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     104.1,
+     113.0
+    ],
+    "waist": [
+     91.4,
+     101.6
+    ],
+    "hips": [
+     102.9,
+     111.8
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     113.0,
+     124.5
+    ],
+    "waist": [
+     101.6,
+     113.0
+    ],
+    "hips": [
+     111.8,
+     120.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "2XL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     124.5,
+     135.9
+    ],
+    "waist": [
+     113.0,
+     125.7
+    ],
+    "hips": [
+     120.7,
+     129.5
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     135.9,
+     147.3
+    ],
+    "waist": [
+     125.7,
+     138.4
+    ],
+    "hips": [
+     129.5,
+     139.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 8,
+   "measures": {
+    "chest": [
+     147.3,
+     158.8
+    ],
+    "waist": [
+     138.4,
+     151.1
+    ],
+    "hips": [
+     139.7,
+     149.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "5XL",
+   "sizeOrder": 9,
+   "measures": {
+    "chest": [
+     158.8,
+     170.2
+    ],
+    "waist": [
+     151.1,
+     163.8
+    ],
+    "hips": [
+     149.9,
+     160.0
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "waist": [
+     68.6,
+     73.7
+    ],
+    "hips": [
+     81.3,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "waist": [
+     76.2,
+     81.3
+    ],
+    "hips": [
+     88.9,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "waist": [
+     81.3,
+     88.9
+    ],
+    "hips": [
+     94.0,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "waist": [
+     88.9,
+     99.1
+    ],
+    "hips": [
+     101.6,
+     111.8
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "waist": [
+     99.1,
+     109.2
+    ],
+    "hips": [
+     111.8,
+     121.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "2XL",
+   "sizeOrder": 6,
+   "measures": {
+    "waist": [
+     109.2,
+     119.4
+    ],
+    "hips": [
+     121.9,
+     129.5
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "waist": [
+     121.9,
+     134.6
+    ],
+    "hips": [
+     129.5,
+     142.2
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6.5",
+   "sizeOrder": 1,
+   "measures": {
+    "foot": [
+     23.9,
+     24.4
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7",
+   "sizeOrder": 2,
+   "measures": {
+    "foot": [
+     24.4,
+     24.8
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7.5",
+   "sizeOrder": 3,
+   "measures": {
+    "foot": [
+     24.8,
+     25.1
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8",
+   "sizeOrder": 4,
+   "measures": {
+    "foot": [
+     25.1,
+     25.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8.5",
+   "sizeOrder": 5,
+   "measures": {
+    "foot": [
+     25.7,
+     26.0
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9",
+   "sizeOrder": 6,
+   "measures": {
+    "foot": [
+     26.0,
+     26.4
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9.5",
+   "sizeOrder": 7,
+   "measures": {
+    "foot": [
+     26.4,
+     26.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10",
+   "sizeOrder": 8,
+   "measures": {
+    "foot": [
+     26.9,
+     27.3
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10.5",
+   "sizeOrder": 9,
+   "measures": {
+    "foot": [
+     27.3,
+     27.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11",
+   "sizeOrder": 10,
+   "measures": {
+    "foot": [
+     27.7,
+     28.2
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11.5",
+   "sizeOrder": 11,
+   "measures": {
+    "foot": [
+     28.2,
+     28.6
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12",
+   "sizeOrder": 12,
+   "measures": {
+    "foot": [
+     28.6,
+     29.0
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12.5",
+   "sizeOrder": 13,
+   "measures": {
+    "foot": [
+     29.0,
+     29.5
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13",
+   "sizeOrder": 14,
+   "measures": {
+    "foot": [
+     29.5,
+     29.8
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13.5",
+   "sizeOrder": 15,
+   "measures": {
+    "foot": [
+     29.8,
+     30.2
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14",
+   "sizeOrder": 16,
+   "measures": {
+    "foot": [
+     30.2,
+     30.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14.5",
+   "sizeOrder": 17,
+   "measures": {
+    "foot": [
+     30.7,
+     31.1
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15",
+   "sizeOrder": 18,
+   "measures": {
+    "foot": [
+     31.1,
+     31.5
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15.5",
+   "sizeOrder": 19,
+   "measures": {
+    "foot": [
+     31.5,
+     31.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 16",
+   "sizeOrder": 20,
+   "measures": {
+    "foot": [
+     31.9,
+     32.3
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 16.5",
+   "sizeOrder": 21,
+   "measures": {
+    "foot": [
+     32.3,
+     32.8
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-shoe-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     81.3,
+     88.9
+    ],
+    "waist": [
+     71.1,
+     77.5
+    ],
+    "hips": [
+     81.3,
+     87.6
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     88.9,
+     96.5
+    ],
+    "waist": [
+     77.5,
+     83.8
+    ],
+    "hips": [
+     87.6,
+     95.3
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     96.5,
+     104.1
+    ],
+    "waist": [
+     83.8,
+     91.4
+    ],
+    "hips": [
+     95.3,
+     102.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     104.1,
+     113.0
+    ],
+    "waist": [
+     91.4,
+     101.6
+    ],
+    "hips": [
+     102.9,
+     111.8
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     113.0,
+     124.5
+    ],
+    "waist": [
+     101.6,
+     113.0
+    ],
+    "hips": [
+     111.8,
+     120.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "2XL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     124.5,
+     135.9
+    ],
+    "waist": [
+     113.0,
+     125.7
+    ],
+    "hips": [
+     120.7,
+     129.5
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "3XL",
+   "sizeOrder": 7,
+   "measures": {
+    "chest": [
+     135.9,
+     147.3
+    ],
+    "waist": [
+     125.7,
+     138.4
+    ],
+    "hips": [
+     129.5,
+     139.7
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "4XL",
+   "sizeOrder": 8,
+   "measures": {
+    "chest": [
+     147.3,
+     158.8
+    ],
+    "waist": [
+     138.4,
+     151.1
+    ],
+    "hips": [
+     139.7,
+     149.9
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Reebok",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "5XL",
+   "sizeOrder": 9,
+   "measures": {
+    "chest": [
+     158.8,
+     170.2
+    ],
+    "waist": [
+     151.1,
+     163.8
+    ],
+    "hips": [
+     149.9,
+     160.0
+    ]
+   },
+   "sourceUrl": "https://www.reebok.com/pages/mens-clothing-size-guide",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     73.7,
+     81.3
+    ],
+    "hips": [
+     80.0,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     83.8,
+     91.4
+    ],
+    "hips": [
+     87.6,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     94.0,
+     101.6
+    ],
+    "hips": [
+     95.3,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     104.1,
+     111.8
+    ],
+    "hips": [
+     102.9,
+     109.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     114.3,
+     121.9
+    ],
+    "hips": [
+     113.0,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "hoodie",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     124.5,
+     132.1
+    ],
+    "hips": [
+     121.9,
+     129.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "25",
+   "sizeOrder": 1,
+   "measures": {
+    "waist": [
+     62.2,
+     63.5
+    ],
+    "hips": [
+     80.0,
+     81.3
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "26",
+   "sizeOrder": 2,
+   "measures": {
+    "waist": [
+     64.8,
+     66.0
+    ],
+    "hips": [
+     82.5,
+     83.8
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "27",
+   "sizeOrder": 3,
+   "measures": {
+    "waist": [
+     67.3,
+     68.6
+    ],
+    "hips": [
+     85.1,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "28",
+   "sizeOrder": 4,
+   "measures": {
+    "waist": [
+     69.8,
+     71.1
+    ],
+    "hips": [
+     87.6,
+     88.9
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "29",
+   "sizeOrder": 5,
+   "measures": {
+    "waist": [
+     72.4,
+     73.7
+    ],
+    "hips": [
+     90.2,
+     91.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "30",
+   "sizeOrder": 6,
+   "measures": {
+    "waist": [
+     74.9,
+     76.2
+    ],
+    "hips": [
+     92.7,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "31",
+   "sizeOrder": 7,
+   "measures": {
+    "waist": [
+     77.5,
+     78.7
+    ],
+    "hips": [
+     95.3,
+     96.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "32",
+   "sizeOrder": 8,
+   "measures": {
+    "waist": [
+     80.0,
+     81.3
+    ],
+    "hips": [
+     97.8,
+     99.1
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "33",
+   "sizeOrder": 9,
+   "measures": {
+    "waist": [
+     82.5,
+     83.8
+    ],
+    "hips": [
+     100.3,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "34",
+   "sizeOrder": 10,
+   "measures": {
+    "waist": [
+     85.1,
+     86.4
+    ],
+    "hips": [
+     102.9,
+     104.1
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "36",
+   "sizeOrder": 11,
+   "measures": {
+    "waist": [
+     90.2,
+     91.4
+    ],
+    "hips": [
+     108.0,
+     109.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "38",
+   "sizeOrder": 12,
+   "measures": {
+    "waist": [
+     95.3,
+     96.5
+    ],
+    "hips": [
+     113.0,
+     114.3
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "jeans",
+   "fit": "regular",
+   "sizeLabel": "40",
+   "sizeOrder": 13,
+   "measures": {
+    "waist": [
+     100.3,
+     101.6
+    ],
+    "hips": [
+     118.1,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "waist": [
+     62.2,
+     68.6
+    ],
+    "hips": [
+     80.0,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "waist": [
+     69.8,
+     76.2
+    ],
+    "hips": [
+     87.6,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "waist": [
+     77.5,
+     83.8
+    ],
+    "hips": [
+     95.3,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "waist": [
+     85.1,
+     91.4
+    ],
+    "hips": [
+     102.9,
+     109.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "waist": [
+     95.3,
+     101.6
+    ],
+    "hips": [
+     113.0,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "joggers",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "waist": [
+     104.1,
+     111.8
+    ],
+    "hips": [
+     121.9,
+     129.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 6.5",
+   "sizeOrder": 1,
+   "measures": {
+    "foot": [
+     24.1,
+     24.6
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7",
+   "sizeOrder": 2,
+   "measures": {
+    "foot": [
+     24.6,
+     25.1
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 7.5",
+   "sizeOrder": 3,
+   "measures": {
+    "foot": [
+     25.1,
+     25.7
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8",
+   "sizeOrder": 4,
+   "measures": {
+    "foot": [
+     25.7,
+     26.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 8.5",
+   "sizeOrder": 5,
+   "measures": {
+    "foot": [
+     26.2,
+     26.7
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9",
+   "sizeOrder": 6,
+   "measures": {
+    "foot": [
+     26.7,
+     27.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 9.5",
+   "sizeOrder": 7,
+   "measures": {
+    "foot": [
+     27.2,
+     27.7
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10",
+   "sizeOrder": 8,
+   "measures": {
+    "foot": [
+     27.7,
+     28.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 10.5",
+   "sizeOrder": 9,
+   "measures": {
+    "foot": [
+     28.2,
+     28.7
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11",
+   "sizeOrder": 10,
+   "measures": {
+    "foot": [
+     28.7,
+     29.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 11.5",
+   "sizeOrder": 11,
+   "measures": {
+    "foot": [
+     29.2,
+     29.7
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 12",
+   "sizeOrder": 12,
+   "measures": {
+    "foot": [
+     29.7,
+     30.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 13",
+   "sizeOrder": 13,
+   "measures": {
+    "foot": [
+     30.5,
+     31.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 14",
+   "sizeOrder": 14,
+   "measures": {
+    "foot": [
+     31.5,
+     32.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 15",
+   "sizeOrder": 15,
+   "measures": {
+    "foot": [
+     32.5,
+     33.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "sneakers",
+   "fit": "regular",
+   "sizeLabel": "US 16",
+   "sizeOrder": 16,
+   "measures": {
+    "foot": [
+     33.5,
+     34.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XS",
+   "sizeOrder": 1,
+   "measures": {
+    "chest": [
+     73.7,
+     81.3
+    ],
+    "hips": [
+     80.0,
+     86.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "S",
+   "sizeOrder": 2,
+   "measures": {
+    "chest": [
+     83.8,
+     91.4
+    ],
+    "hips": [
+     87.6,
+     94.0
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "M",
+   "sizeOrder": 3,
+   "measures": {
+    "chest": [
+     94.0,
+     101.6
+    ],
+    "hips": [
+     95.3,
+     101.6
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "L",
+   "sizeOrder": 4,
+   "measures": {
+    "chest": [
+     104.1,
+     111.8
+    ],
+    "hips": [
+     102.9,
+     109.2
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XL",
+   "sizeOrder": 5,
+   "measures": {
+    "chest": [
+     114.3,
+     121.9
+    ],
+    "hips": [
+     113.0,
+     119.4
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  },
+  {
+   "brand": "Vans",
+   "line": "men",
+   "garment": "t-shirt",
+   "fit": "regular",
+   "sizeLabel": "XXL",
+   "sizeOrder": 6,
+   "measures": {
+    "chest": [
+     124.5,
+     132.1
+    ],
+    "hips": [
+     121.9,
+     129.5
+    ]
+   },
+   "sourceUrl": "https://www.vans.com/en-us/help/size-charts?category=men&product=shoes",
+   "checkedOn": "2026-12-05"
+  }
+ ]
+}
