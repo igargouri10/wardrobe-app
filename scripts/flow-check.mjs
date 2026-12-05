@@ -110,5 +110,37 @@ await p2.getByRole("option", { name: "Monday" }).click();
 await p2.waitForTimeout(300);
 check((await weekText()).includes("Grey joggers"), "after Monday laundry, the joggers come back later in the week");
 
+// 8. Size at other brands: estimated from a piece you own, then from your measurements.
+const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p3 = await ctx3.newPage();
+p3.on("pageerror", (e) => errors.push(String(e)));
+await p3.goto(`${base}/wardrobe`);
+await p3.getByText("These 15 pieces are an example").waitFor();
+const openJeans = async () => {
+  await p3.getByRole("button", { name: /^Indigo denim jeans/ }).focus();
+  await p3.keyboard.press("Enter");
+  return p3.getByRole("region", { name: "Your size at other brands" });
+};
+let fit = await openJeans();
+await fit.getByText("Levi's: 30").waitFor();
+check(await fit.getByText("Estimated from your Levi's 30W x 32L").isVisible(), "jeans sheet estimates sizes from the Levi's you own");
+check(!(await fit.innerText()).includes("High fit confidence"), "an estimate is never High confidence");
+check((await fit.getByRole("link", { name: /size guide/ }).count()) >= 5, "every brand row links its size guide");
+await p3.keyboard.press("Escape");
+await p3.goto(`${base}/profile`);
+await p3.getByRole("radio", { name: "Centimeters" }).click();
+for (const [name, v] of [["Waist", "83"], ["Hips", "98.5"]]) {
+  const input = p3.getByRole("spinbutton", { name: new RegExp(name) }).or(p3.getByLabel(new RegExp(`^${name}`))).first();
+  await input.fill(v);
+  await input.press("Enter");
+}
+await p3.waitForTimeout(500);
+await p3.goto(`${base}/wardrobe`);
+fit = await openJeans();
+await fit.getByText("Levi's: 32").waitFor();
+check(!(await fit.innerText()).includes("Estimated from"), "with measurements, sizes come from your body, not an owned piece");
+check(await fit.getByText("Waist 83 cm fits 32").isVisible(), "Levi's 32 explained by waist 83 cm");
+await ctx3.close();
+
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();

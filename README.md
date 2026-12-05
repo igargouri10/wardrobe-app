@@ -37,6 +37,9 @@ cd data && pip install -r requirements.txt && cp profiles.example.yml profiles.y
 
 ## Data sources
 - Size charts: entered by hand from brands' public size guides, each row with its source URL and date checked.
+  Covered now: Adidas, Converse, Levi's, New Balance, Nike, Reebok, Vans (men's tops, bottoms and sneakers, read on 2026-12-05).
+  Not yet: Gap (chart did not render), H&M and Uniqlo (per-product guides only), Puma (no public body-measurement chart found).
+  After `dbt build`, `python export_json.py` writes `public/data/size_charts.json`; CI fails if the committed file differs.
 - Listings (M4): eBay Browse API, called from the server only. No retailer site is scraped.
 
 ## Privacy
