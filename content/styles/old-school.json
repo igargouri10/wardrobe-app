@@ -1,0 +1,8 @@
+{ "id": "old-school", "label": "Old school", "order": 7,
+  "blurb": "Straight denim, crewnecks, canvas sneakers, earthy and primary colors.",
+  "fits": ["regular", "straight"],
+  "palette": ["white", "cream", "navy", "indigo", "red", "yellow", "green", "brown", "camel", "beige"],
+  "patterns": ["plain", "striped"],
+  "types": ["t-shirt", "crewneck", "polo", "shirt", "jeans", "chinos", "jacket", "sneakers", "cap"],
+  "shoes": ["sneakers", "boots"],
+  "formality": [1, 3] }

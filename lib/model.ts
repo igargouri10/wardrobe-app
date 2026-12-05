@@ -127,15 +127,38 @@ export const itemSchema = z.object({
 });
 export type Item = z.infer<typeof itemSchema>;
 
-export const EXPORT_VERSION = 1;
-export const exportSchema = z.object({
+export const EXPORT_VERSION = 2;
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const wearEntrySchema = z.object({ itemId: z.string().min(1).max(64), date: isoDate });
+export const planSchema = z.object({
+  weekStart: isoDate,
+  styles: z.array(z.string().regex(/^[a-z-]+$/)).length(7),
+  locked: z.record(z.string().regex(/^[0-6]$/), z.array(z.string().max(64)).max(6)),
+  laundryDay: z.number().int().min(0).max(6).nullable(),
+  seed: z.number().int().min(0).max(1_000_000),
+});
+export type Plan = z.infer<typeof planSchema>;
+
+const exportV2 = z.object({
   app: z.literal("wardrobe"),
-  version: z.literal(EXPORT_VERSION),
+  version: z.literal(2),
   exportedAt: z.string(),
   profile: profileSchema,
   items: z.array(itemSchema).max(2000),
+  wearLog: z.array(wearEntrySchema).max(20000),
+  plan: planSchema.nullable(),
 });
-export type ExportFile = z.infer<typeof exportSchema>;
+/** Version 1 files (M1) had no wear log or plan; they import with empty ones. */
+const exportV1 = z.object({
+  app: z.literal("wardrobe"),
+  version: z.literal(1),
+  exportedAt: z.string(),
+  profile: profileSchema,
+  items: z.array(itemSchema).max(2000),
+}).transform((v) => ({ ...v, version: 2 as const, wearLog: [], plan: null }));
+export const exportSchema = z.union([exportV2, exportV1]);
+export type ExportFile = z.output<typeof exportV2>;
 
 export const typeInfo = (type: string) => TYPES.find((t) => t.value === type);
 export const colorInfo = (color: string) => COLORS.find((c) => c.value === color);
