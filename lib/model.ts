@@ -1,0 +1,169 @@
+import { z } from "zod";
+import type { GarmentKind } from "./garments";
+import { hashSeed, pickBackdrop, type Tile } from "./garments";
+
+// Wardrobe data model (design doc §4). Measurements are stored in centimeters.
+
+export const CATEGORIES = [
+  { value: "top", label: "Top", plural: "Tops" },
+  { value: "bottom", label: "Bottom", plural: "Bottoms" },
+  { value: "outer", label: "Outerwear", plural: "Outer" },
+  { value: "shoes", label: "Shoes", plural: "Shoes" },
+  { value: "accessory", label: "Accessory", plural: "Accessories" },
+] as const;
+export type Category = (typeof CATEGORIES)[number]["value"];
+
+export const TYPES: { value: string; label: string; category: Category; kind: GarmentKind }[] = [
+  { value: "t-shirt", label: "T-shirt", category: "top", kind: "tee" },
+  { value: "polo", label: "Polo", category: "top", kind: "tee" },
+  { value: "shirt", label: "Shirt", category: "top", kind: "shirt" },
+  { value: "sweater", label: "Sweater", category: "top", kind: "sweater" },
+  { value: "crewneck", label: "Crewneck sweatshirt", category: "top", kind: "sweater" },
+  { value: "hoodie", label: "Hoodie", category: "top", kind: "hoodie" },
+  { value: "jeans", label: "Jeans", category: "bottom", kind: "jeans" },
+  { value: "chinos", label: "Chinos", category: "bottom", kind: "jeans" },
+  { value: "trousers", label: "Trousers", category: "bottom", kind: "jeans" },
+  { value: "joggers", label: "Joggers", category: "bottom", kind: "jeans" },
+  { value: "cargo", label: "Cargo pants", category: "bottom", kind: "jeans" },
+  { value: "shorts", label: "Shorts", category: "bottom", kind: "shorts" },
+  { value: "jacket", label: "Jacket", category: "outer", kind: "jacket" },
+  { value: "coat", label: "Coat", category: "outer", kind: "jacket" },
+  { value: "blazer", label: "Blazer", category: "outer", kind: "jacket" },
+  { value: "track-jacket", label: "Track jacket", category: "outer", kind: "jacket" },
+  { value: "sneakers", label: "Sneakers", category: "shoes", kind: "sneaker" },
+  { value: "boots", label: "Boots", category: "shoes", kind: "boot" },
+  { value: "loafers", label: "Loafers", category: "shoes", kind: "loafer" },
+  { value: "cap", label: "Cap", category: "accessory", kind: "cap" },
+  { value: "beanie", label: "Beanie", category: "accessory", kind: "cap" },
+  { value: "belt", label: "Belt", category: "accessory", kind: "belt" },
+];
+
+/** Named colors: the name is always shown next to the swatch (never color alone). */
+export const COLORS: { value: string; label: string; hex: string }[] = [
+  { value: "white", label: "White", hex: "#FAFAF7" },
+  { value: "cream", label: "Cream", hex: "#EFE6D6" },
+  { value: "beige", label: "Beige", hex: "#D8C3A0" },
+  { value: "camel", label: "Camel", hex: "#C08A52" },
+  { value: "brown", label: "Brown", hex: "#6B4428" },
+  { value: "grey", label: "Grey", hex: "#9A9A9A" },
+  { value: "charcoal", label: "Charcoal", hex: "#3C3C3C" },
+  { value: "black", label: "Black", hex: "#141414" },
+  { value: "navy", label: "Navy", hex: "#1F2A4D" },
+  { value: "indigo", label: "Indigo denim", hex: "#24346B" },
+  { value: "light-blue", label: "Light blue", hex: "#A8C8E8" },
+  { value: "cobalt", label: "Cobalt", hex: "#2E55D9" },
+  { value: "green", label: "Green", hex: "#2F7D4F" },
+  { value: "olive", label: "Olive", hex: "#6B7440" },
+  { value: "yellow", label: "Yellow", hex: "#F2C94C" },
+  { value: "orange", label: "Orange", hex: "#E8762E" },
+  { value: "red", label: "Red", hex: "#C8322D" },
+  { value: "burgundy", label: "Burgundy", hex: "#6E1F2E" },
+  { value: "pink", label: "Pink", hex: "#F2A7B8" },
+  { value: "purple", label: "Purple", hex: "#6C4A9E" },
+];
+
+export const PATTERNS = ["plain", "striped", "checked", "graphic", "print"] as const;
+export const FITS = ["slim", "straight", "regular", "relaxed", "baggy", "oversized"] as const;
+export const SEASONS = ["spring", "summer", "fall", "winter"] as const;
+export const STATUSES = ["clean", "laundry", "worn_out"] as const;
+export const STATUS_LABELS: Record<(typeof STATUSES)[number], string> = {
+  clean: "Clean",
+  laundry: "In the laundry",
+  worn_out: "Worn out",
+};
+
+/** Brands offered in the brand picker; also the M3 size-chart list. Free text is allowed too. */
+export const BRANDS = [
+  "Adidas", "Converse", "Gap", "H&M", "Levi's", "New Balance", "Nike", "Puma", "Reebok", "Uniqlo", "Vans",
+] as const;
+
+const cm = (min: number, max: number) => z.number().min(min).max(max).optional();
+
+export const profileSchema = z.object({
+  unitSystem: z.enum(["metric", "us"]).default("us"),
+  heightCm: cm(120, 230),
+  chestCm: cm(60, 160),
+  waistCm: cm(50, 180),
+  hipsCm: cm(60, 180),
+  inseamCm: cm(50, 110),
+  neckCm: cm(25, 60),
+  sleeveCm: cm(40, 100),
+  footCm: cm(18, 34),
+  fitPreference: z.enum(["slim", "regular", "relaxed"]).default("regular"),
+});
+export type Profile = z.infer<typeof profileSchema>;
+
+/** Plausible ranges in cm, shared with the form so typed values are checked the same way. */
+export const MEASUREMENTS = [
+  { key: "heightCm", label: "Height", min: 120, max: 230, help: "Standing, without shoes." },
+  { key: "chestCm", label: "Chest", min: 60, max: 160, help: "Around the fullest part, under the arms." },
+  { key: "waistCm", label: "Waist", min: 50, max: 180, help: "Where you wear your trousers." },
+  { key: "hipsCm", label: "Hips", min: 60, max: 180, help: "Around the widest part." },
+  { key: "inseamCm", label: "Inseam", min: 50, max: 110, help: "Crotch to ankle, inside of the leg." },
+  { key: "neckCm", label: "Neck", min: 25, max: 60, help: "Around the base of the neck." },
+  { key: "sleeveCm", label: "Sleeve", min: 40, max: 100, help: "Shoulder to wrist, arm relaxed." },
+  { key: "footCm", label: "Foot length", min: 18, max: 34, help: "Heel to longest toe, standing." },
+] as const;
+export type MeasurementKey = (typeof MEASUREMENTS)[number]["key"];
+
+export const itemSchema = z.object({
+  id: z.string().min(1).max(64),
+  category: z.enum(["top", "bottom", "outer", "shoes", "accessory"]),
+  type: z.string().refine((t) => TYPES.some((x) => x.value === t), "Unknown clothing type"),
+  color: z.string().refine((c) => COLORS.some((x) => x.value === c), "Unknown color"),
+  pattern: z.enum(PATTERNS),
+  sizeLabel: z.string().trim().min(1, "Enter a size").max(20),
+  waistIn: z.number().min(24).max(60).optional(),
+  inseamIn: z.number().min(24).max(40).optional(),
+  fit: z.enum(FITS),
+  brand: z.string().trim().max(40).optional(),
+  formality: z.number().int().min(1).max(5),
+  seasons: z.array(z.enum(SEASONS)).max(4),
+  status: z.enum(STATUSES),
+  addedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+}).refine((i) => TYPES.find((t) => t.value === i.type)?.category === i.category, {
+  message: "Type does not belong to this category",
+  path: ["type"],
+});
+export type Item = z.infer<typeof itemSchema>;
+
+export const EXPORT_VERSION = 1;
+export const exportSchema = z.object({
+  app: z.literal("wardrobe"),
+  version: z.literal(EXPORT_VERSION),
+  exportedAt: z.string(),
+  profile: profileSchema,
+  items: z.array(itemSchema).max(2000),
+});
+export type ExportFile = z.infer<typeof exportSchema>;
+
+export const typeInfo = (type: string) => TYPES.find((t) => t.value === type);
+export const colorInfo = (color: string) => COLORS.find((c) => c.value === color);
+export const categoryInfo = (c: Category) => CATEGORIES.find((x) => x.value === c)!;
+
+/** "Blue jeans", "White t-shirt": what people call the item. */
+export function itemName(item: Pick<Item, "color" | "type">): string {
+  const color = colorInfo(item.color)?.label ?? item.color;
+  const type = typeInfo(item.type)?.label ?? item.type;
+  return `${color} ${type.toLowerCase()}`;
+}
+
+/** "30W × 32L · straight fit" */
+export function itemSizeLine(item: Pick<Item, "sizeLabel" | "fit" | "category" | "waistIn" | "inseamIn">): string {
+  const size = item.category === "bottom" && item.waistIn && item.inseamIn
+    ? `${item.waistIn}W × ${item.inseamIn}L`
+    : item.sizeLabel;
+  return `${size} · ${item.fit} fit`;
+}
+
+/** The illustration for an item: its garment shape, color, pattern and a readable backdrop. */
+export function tileFor(item: Pick<Item, "id" | "type" | "color" | "pattern">): Tile {
+  const color = colorInfo(item.color) ?? COLORS[0];
+  return {
+    kind: typeInfo(item.type)?.kind ?? "tee",
+    colorName: color.label,
+    colorHex: color.hex,
+    pattern: item.pattern,
+    backdrop: pickBackdrop(color.hex, hashSeed(item.id)),
+  };
+}
