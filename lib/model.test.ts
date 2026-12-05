@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { itemName, itemSchema, itemSizeLine, profileSchema, TYPES, COLORS, CATEGORIES } from "./model";
+import { sampleWardrobe } from "./sample";
+import { pickBackdrop, contrast, BACKDROPS, GARMENT_PATHS } from "./garments";
+
+describe("sample wardrobe", () => {
+  const items = sampleWardrobe(new Date("2026-12-05T12:00:00Z"));
+  it("has 15 valid items across every category", () => {
+    expect(items).toHaveLength(15);
+    for (const i of items) expect(itemSchema.safeParse(i).success, i.id).toBe(true);
+    for (const c of CATEGORIES) expect(items.some((i) => i.category === c.value)).toBe(true);
+  });
+  it("uses unique ids", () => {
+    expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
+  });
+});
+
+describe("item rules", () => {
+  const base = sampleWardrobe()[6]; // indigo jeans
+  it("names and sizes items the way people say them", () => {
+    expect(itemName(base)).toBe("Indigo denim jeans");
+    expect(itemSizeLine(base)).toBe("30W × 32L · straight fit");
+  });
+  it("rejects a type from another category", () => {
+    expect(itemSchema.safeParse({ ...base, category: "top" }).success).toBe(false);
+  });
+  it("rejects implausible sizes and empty labels", () => {
+    expect(itemSchema.safeParse({ ...base, waistIn: 12 }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...base, sizeLabel: "  " }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...base, formality: 6 }).success).toBe(false);
+  });
+  it("has a garment drawing for every type", () => {
+    for (const t of TYPES) expect(GARMENT_PATHS[t.kind], t.value).toBeTruthy();
+  });
+});
+
+describe("profile rules", () => {
+  it("defaults to US units and regular fit", () => {
+    expect(profileSchema.parse({})).toEqual({ unitSystem: "us", fitPreference: "regular" });
+  });
+  it("rejects out-of-range measurements", () => {
+    expect(profileSchema.safeParse({ waistCm: 20 }).success).toBe(false);
+    expect(profileSchema.safeParse({ waistCm: 81 }).success).toBe(true);
+  });
+});
+
+describe("pickBackdrop", () => {
+  it("keeps every named color visible on its backdrop, whatever the seed", () => {
+    for (const c of COLORS) for (let seed = 0; seed < 8; seed++) {
+      const b = pickBackdrop(c.hex, seed);
+      expect(b).not.toBe("ink");
+      expect(contrast(c.hex, BACKDROPS[b]), `${c.value} seed ${seed}`).toBeGreaterThanOrEqual(1.8);
+    }
+  });
+});
