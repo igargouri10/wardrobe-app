@@ -1,0 +1,19 @@
+name: wardrobe
+version: "0.1.0"
+config-version: 2
+profile: wardrobe
+
+seed-paths: ["seeds"]
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+seeds:
+  wardrobe:
+    +column_types:
+      chest_min_cm: double
+      chest_max_cm: double
+      waist_min_cm: double
+      waist_max_cm: double
+      inseam_cm: double
