@@ -52,5 +52,10 @@ Guardrails: 30 searches per IP per hour, a daily cap on eBay calls (`EBAY_DAILY_
 These counters are in memory per server instance, so they are a backstop, not a global quota.
 CI runs the flow check against `scripts/mock-ebay.mjs`, a local stand-in shaped like eBay's published spec.
 
+## Photos
+Add a photo when you add or edit an item. It is shrunk to 640 px and saved in your browser with the item; it is never uploaded.
+The main color is read from the center of the photo on your device (a white background is ignored) and pre-fills the Color field.
+No AI service is used.
+
 ## Privacy
 No cookies, no analytics, no session replay. Fonts are self-hosted. Measurements never leave the device.

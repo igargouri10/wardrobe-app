@@ -170,5 +170,36 @@ check([...sent.keys()].every((k) => ["type", "size", "color", "brand", "maxPrice
   `only labels go to the server (${[...sent.keys()].join(",")})`);
 await ctx4.close();
 
+// 10. Photo: picked on the device, color read from it, saved with the item, nothing uploaded.
+const ctx5 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p5 = await ctx5.newPage();
+p5.on("pageerror", (e) => errors.push(String(e)));
+const uploads = [];
+p5.on("request", (r) => r.method() !== "GET" && uploads.push(r.url()));
+await p5.goto(`${base}/wardrobe`);
+await p5.getByText("These 15 pieces are an example").waitFor();
+// A navy garment on a white studio background, drawn in the page so no file ships with the repo.
+const png = await p5.evaluate(() => {
+  const c = document.createElement("canvas"); c.width = 400; c.height = 300;
+  const g = c.getContext("2d"); g.fillStyle = "#fafafa"; g.fillRect(0, 0, 400, 300);
+  g.fillStyle = "#1f2a4d"; g.fillRect(110, 70, 180, 160);
+  return c.toDataURL("image/png").split(",")[1];
+});
+await p5.getByRole("button", { name: "Add an item" }).click();
+const form5 = p5.getByRole("dialog");
+await form5.locator('input[type="file"]').setInputFiles({ name: "jacket.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+await form5.getByText(/Color set to Navy from your photo/).first().waitFor();
+check(true, "photo sets the color to Navy (white background ignored)");
+check(await form5.locator('img[src^="data:image/jpeg"]').count() === 1, "photo preview is a local JPEG");
+await form5.getByLabel("Size on the label").fill("M");
+await form5.getByRole("button", { name: "Add to wardrobe" }).click();
+await form5.waitFor({ state: "detached" });
+await p5.waitForTimeout(500);
+await p5.reload();
+await p5.getByText("1 piece, saved in this browser.").waitFor();
+check(await p5.getByRole("main").locator('img[src^="data:image/jpeg"]').count() === 1, "photo survives reload in the wardrobe grid");
+check(uploads.length === 0, `no request uploads anything (${uploads.join(", ")})`);
+await ctx5.close();
+
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();

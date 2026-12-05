@@ -9,18 +9,25 @@ export default function Privacy() {
     <VStack gap={4} maxWidth={720}>
       <Heading level={1}>Privacy</Heading>
       <Text type="body">
-        Draft, for the version in development. The app has no accounts. Your clothes, body measurements and
-        outfit plans are stored in your own browser (IndexedDB) and are not sent to our server.
+        The app has no accounts. Your clothes, photos, body measurements, wear log and outfit plans are stored in
+        your own browser (IndexedDB) and are not sent to our server. A backup file you download contains the same
+        data; keep it somewhere private.
       </Text>
       <Text type="body">
-        When the replacement search is added, the server will receive only the search itself (for example
-        &ldquo;jeans, size 32 × 32, blue&rdquo;), never your measurements. It passes that search to the eBay
-        Browse API and keeps no copy beyond a short cache.
+        Photos are shrunk and saved in your browser. The main color is read from the photo on your device. No photo
+        is uploaded, and no AI service sees it.
       </Text>
       <Text type="body">
-        The site sets no cookies, uses no analytics or session recording, and loads its fonts from this site,
-        not from a third party. You can delete everything the app saved with one button once the wardrobe
-        feature ships.
+        When you look for a replacement, the server receives only the search: the kind of item, the size label, the
+        color, the brand and a price cap (for example &ldquo;Levi&apos;s jeans, size 32, indigo, under $150&rdquo;).
+        It never receives your measurements. It passes that search to the eBay Browse API, keeps a copy for up to
+        15 minutes so repeat searches are fast, and counts searches per IP address for one hour to prevent abuse.
+        Buying happens on eBay, under eBay&apos;s privacy policy.
+      </Text>
+      <Text type="body">
+        Size charts come from each brand&apos;s public size guide, with a link to the source. The site sets no
+        cookies, uses no analytics or session recording, and loads its fonts from this site. &ldquo;Delete all my
+        data&rdquo; on My measurements erases everything the app saved in this browser.
       </Text>
     </VStack>
   );

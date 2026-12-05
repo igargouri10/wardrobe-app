@@ -1,7 +1,7 @@
 import { HStack, VStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import GarmentTile from "@/components/GarmentTile";
-import { itemName, itemSizeLine, tileFor } from "@/lib/model";
+import ItemVisual from "@/components/ItemVisual";
+import { itemName, itemSizeLine } from "@/lib/model";
 import type { Outfit } from "@/lib/outfits";
 
 /** The outfit as a fan of slightly tilted tiles (design doc §9b), with every piece named below. */
@@ -14,7 +14,7 @@ export default function OutfitFan({ outfit, size = 150, hasDetails = true }: { o
           const tilt = (i - (n - 1) / 2) * 5;
           return (
             <span key={item.id} role="listitem" style={{ transform: `rotate(${tilt}deg) translateY(${Math.abs(tilt) * 1.5}px)`, marginInline: "calc(var(--spacing-2) * -1)" }}>
-              <GarmentTile tile={tileFor(item)} size={size} label={itemName(item)} />
+              <ItemVisual item={item} size={size} label={itemName(item)} />
             </span>
           );
         })}

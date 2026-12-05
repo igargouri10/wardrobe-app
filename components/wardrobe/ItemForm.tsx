@@ -8,13 +8,15 @@ import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { FileInput } from "@astryxdesign/core/FileInput";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
-import GarmentTile from "@/components/GarmentTile";
+import ItemVisual from "@/components/ItemVisual";
 import MeasureInput from "@/components/MeasureInput";
+import { PHOTO_MAX_BYTES, processPhoto } from "@/lib/photo";
 import {
-  BRANDS, CATEGORIES, COLORS, FITS, PATTERNS, SEASONS, STATUSES, STATUS_LABELS, TYPES,
-  itemName, itemSchema, tileFor, type Category, type Item,
+  BRANDS, CATEGORIES, COLORS, colorInfo, FITS, PATTERNS, SEASONS, STATUSES, STATUS_LABELS, TYPES,
+  itemName, itemSchema, type Category, type Item,
 } from "@/lib/model";
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -37,6 +39,24 @@ export default function ItemForm({ initial, onCancel, onSave }: {
   const [brandMode, setBrandMode] = useState<"list" | "other">(
     draft.brand && !(BRANDS as readonly string[]).includes(draft.brand) ? "other" : "list");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoNote, setPhotoNote] = useState<{ type: "success" | "error"; message: string } | undefined>();
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const onPhoto = async (f: File | File[] | null) => {
+    const file = Array.isArray(f) ? f[0] ?? null : f;
+    setPhotoFile(file);
+    if (!file) { setPhotoNote(undefined); return; }
+    setPhotoBusy(true);
+    try {
+      const { dataUrl, color } = await processPhoto(file);
+      set({ photo: dataUrl, color });
+      setPhotoNote({ type: "success", message: `Color set to ${colorInfo(color)?.label ?? color} from your photo. Change it below if it's off.` });
+    } catch {
+      setPhotoNote({ type: "error", message: "This photo couldn't be read. Try a JPEG or PNG." });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
   const set = (patch: Partial<Item>) => setDraft((d) => ({ ...d, ...patch }));
   const typeOptions = useMemo(() => TYPES.filter((t) => t.category === draft.category).map((t) => ({ value: t.value, label: t.label })), [draft.category]);
   const isBottom = draft.category === "bottom";
@@ -63,12 +83,19 @@ export default function ItemForm({ initial, onCancel, onSave }: {
       <DialogHeader title={initial ? `Edit ${itemName(initial).toLowerCase()}` : "Add an item"} onOpenChange={(o) => !o && onCancel()} />
       <VStack gap={5} padding={4}>
         <HStack gap={4} vAlign="center">
-          <GarmentTile tile={tileFor(draft)} size={88} />
+          <ItemVisual item={draft} size={88} />
           <VStack gap={0.5}>
             <Text type="large">{itemName(draft)}</Text>
-            <Text type="supporting" color="secondary">Preview. Pick the closest type and color.</Text>
+            <Text type="supporting" color="secondary">
+              {draft.photo ? "Your photo." : "Preview. Pick the closest type and color, or add a photo."}
+            </Text>
+            {draft.photo && <Button label="Remove photo" variant="ghost" size="sm" onClick={() => { set({ photo: undefined }); setPhotoFile(null); setPhotoNote(undefined); }} />}
           </VStack>
         </HStack>
+
+        <FileInput label="Photo" isOptional accept="image/jpeg,image/png,image/webp,image/heic" maxSize={PHOTO_MAX_BYTES}
+          description="Stays on this device: it is shrunk and saved in your browser, never uploaded. The main color is picked from it."
+          value={photoFile} onChange={(f) => { void onPhoto(f); }} isLoading={photoBusy} status={photoNote} />
 
         <Grid columns={{ minWidth: 220, max: 2 }} gap={4}>
           <Selector label="Category" value={draft.category} isRequired
