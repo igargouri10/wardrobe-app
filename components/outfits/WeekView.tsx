@@ -8,11 +8,11 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Divider } from "@astryxdesign/core/Divider";
 import { useWardrobe } from "@/components/WardrobeProvider";
-import GarmentTile from "@/components/GarmentTile";
+import ItemVisual from "@/components/ItemVisual";
 import OutlinedLabel from "./OutlinedLabel";
 import { STYLES } from "@/lib/styles";
 import { addDays, mondayOf, planWeek } from "@/lib/planner";
-import { itemName, tileFor, type Plan } from "@/lib/model";
+import { itemName, type Plan } from "@/lib/model";
 import { localToday, monthDay, weekdayLong, weekdayShort } from "@/lib/dates";
 
 const STYLE_OPTIONS = STYLES.map((s) => ({ value: s.id, label: s.label }));
@@ -80,7 +80,7 @@ export default function WeekView() {
                     <HStack gap={2} wrap="wrap" role="list" aria-label={`Outfit for ${weekdayLong(day.date)}`}>
                       {day.outfit.items.map((it) => (
                         <VStack key={it.id} gap={1} hAlign="center" width={88} role="listitem">
-                          <GarmentTile tile={tileFor(it)} size={76} />
+                          <ItemVisual item={it} size={76} />
                           <Text type="supporting" justify="center">{itemName(it)}</Text>
                         </VStack>
                       ))}
