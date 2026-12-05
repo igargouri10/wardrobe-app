@@ -29,8 +29,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: axe accessibility + end-to-end flow checks against next start
         run: |
-          npx next start -p 3000 &
-          npx --yes wait-on@8 http://localhost:3000 --timeout 60000
+          node scripts/mock-ebay.mjs &
+          EBAY_CLIENT_ID=ci EBAY_CLIENT_SECRET=ci EBAY_API_ROOT=http://localhost:4010 npx next start -p 3000 &
+          npx --yes wait-on@8 http://localhost:3000 http://localhost:4010/health --timeout 60000
           BASE_URL=http://localhost:3000 npm run axe
           BASE_URL=http://localhost:3000 npm run flow
 
