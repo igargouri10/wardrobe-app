@@ -1,0 +1,8 @@
+{ "id": "baggy", "label": "Baggy", "order": 5,
+  "blurb": "Wide legs, oversized tops, chunky shoes. Any color goes.",
+  "fits": ["baggy", "oversized", "relaxed"],
+  "palette": [],
+  "patterns": ["plain", "graphic", "striped", "checked", "print"],
+  "types": ["t-shirt", "hoodie", "crewneck", "jeans", "cargo", "joggers", "shorts", "jacket", "sneakers", "boots", "cap", "beanie"],
+  "shoes": ["sneakers", "boots"],
+  "formality": [1, 2] }

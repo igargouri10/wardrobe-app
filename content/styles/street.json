@@ -1,0 +1,8 @@
+{ "id": "street", "label": "Street", "order": 1,
+  "blurb": "Loose shapes, sneakers, black and white with one loud color.",
+  "fits": ["relaxed", "oversized", "baggy"],
+  "palette": ["black", "white", "grey", "charcoal", "orange", "red", "cobalt", "olive", "yellow"],
+  "patterns": ["plain", "graphic"],
+  "types": ["t-shirt", "hoodie", "crewneck", "cargo", "joggers", "jeans", "track-jacket", "jacket", "sneakers", "cap", "beanie"],
+  "shoes": ["sneakers", "boots"],
+  "formality": [1, 2] }

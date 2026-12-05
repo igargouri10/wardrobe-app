@@ -1,0 +1,8 @@
+{ "id": "old-money", "label": "Old money", "order": 2,
+  "blurb": "Tailored but relaxed: navy, cream, camel, olive and white, no logos.",
+  "fits": ["regular", "slim", "straight"],
+  "palette": ["navy", "cream", "camel", "white", "olive", "beige", "brown", "light-blue", "burgundy", "grey"],
+  "patterns": ["plain", "striped"],
+  "types": ["polo", "shirt", "sweater", "chinos", "trousers", "blazer", "coat", "loafers", "belt"],
+  "shoes": ["loafers", "boots", "sneakers"],
+  "formality": [3, 5] }

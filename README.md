@@ -3,8 +3,10 @@
 Plan outfits from clothes you already own, find your size at other brands, and replace worn-out pieces.
 Your wardrobe and body measurements stay in your browser: there are no accounts.
 
-**Status:** M1. You can enter your measurements and build your wardrobe (with an example wardrobe on first
-visit), back it up as JSON, and delete it. Outfits, fit matching and replacement search arrive in M2 to M5.
+**Status:** M2. Build your wardrobe (or try the example one), get today's outfit in one of 7 styles, and plan
+a week with few repeats and a laundry day. Fit matching and replacement search arrive in M3 to M5.
+
+Style modes live in `content/styles/*.json`: add a file to add a style, no code change needed.
 
 ## What it will do
 - **Wardrobe:** each item with type, color, pattern, size and fit (e.g. "blue jeans, straight fit, 30W × 32L").
