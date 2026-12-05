@@ -121,6 +121,8 @@ export const itemSchema = z.object({
   seasons: z.array(z.enum(SEASONS)).max(4),
   status: z.enum(STATUSES),
   addedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** Downscaled JPEG taken or picked on this device; stored only in IndexedDB and your backups. */
+  photo: z.string().max(600_000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),
 }).refine((i) => TYPES.find((t) => t.value === i.type)?.category === i.category, {
   message: "Type does not belong to this category",
   path: ["type"],

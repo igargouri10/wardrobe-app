@@ -7,10 +7,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
-import GarmentTile from "@/components/GarmentTile";
+import ItemVisual from "@/components/ItemVisual";
 import OtherBrands from "@/components/fit/OtherBrands";
 import Replacements from "@/components/listings/Replacements";
-import { categoryInfo, colorInfo, itemName, itemSizeLine, STATUS_LABELS, tileFor, type Item } from "@/lib/model";
+import { categoryInfo, colorInfo, itemName, itemSizeLine, STATUS_LABELS, type Item } from "@/lib/model";
 
 /** Item detail (design doc §9b): big illustration, index, size and fit, color name, status actions. */
 export default function ItemSheet({
@@ -29,7 +29,6 @@ export default function ItemSheet({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [shoppingFor, setShoppingFor] = useState<string | null>(null);
   const shopping = shoppingFor === item.id;
-  const tile = tileFor(item);
   const name = itemName(item);
   const onKeyDown = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement;
@@ -52,7 +51,7 @@ export default function ItemSheet({
         <DialogHeader title={name} subtitle={`${String(position).padStart(2, "0")} / ${String(total).padStart(2, "0")} · ${categoryInfo(item.category).plural}`} onOpenChange={(o) => !o && onClose()} />
         <Grid columns={{ minWidth: 240, max: 2 }} gap={6} align="start">
           <VStack gap={3} padding={4}>
-            <GarmentTile tile={tile} size="100%" label={`Drawing of a ${name.toLowerCase()}`} />
+            <ItemVisual item={item} size="100%" label={item.photo ? `Photo of your ${name.toLowerCase()}` : `Drawing of a ${name.toLowerCase()}`} />
             <HStack gap={2} hAlign="between">
               <Button label="Previous item" isIconOnly icon={<Icon icon="chevronLeft" />} variant="secondary" onClick={onPrev} />
               <Text type="supporting" color="secondary">Use ← and → to switch</Text>

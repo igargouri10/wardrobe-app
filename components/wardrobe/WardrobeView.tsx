@@ -7,9 +7,9 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
-import GarmentTile from "@/components/GarmentTile";
+import ItemVisual from "@/components/ItemVisual";
 import { useWardrobe } from "@/components/WardrobeProvider";
-import { CATEGORIES, STATUS_LABELS, itemName, itemSizeLine, tileFor, type Item } from "@/lib/model";
+import { CATEGORIES, STATUS_LABELS, itemName, itemSizeLine, type Item } from "@/lib/model";
 import ItemSheet from "./ItemSheet";
 import ItemForm from "./ItemForm";
 
@@ -68,7 +68,7 @@ export default function WardrobeView() {
             return (
               <ClickableCard key={item.id} label={`${name}, ${itemSizeLine(item)}`} onClick={() => setOpenId(item.id)} padding={2}>
                 <VStack gap={2}>
-                  <GarmentTile tile={tileFor(item)} size="100%" />
+                  <ItemVisual item={item} size="100%" />
                   <VStack gap={0.5}>
                     <Text type="label">{name}</Text>
                     <Text type="supporting" color="secondary">{itemSizeLine(item)}</Text>
