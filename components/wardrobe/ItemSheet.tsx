@@ -8,6 +8,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import GarmentTile from "@/components/GarmentTile";
+import OtherBrands from "@/components/fit/OtherBrands";
 import { categoryInfo, colorInfo, itemName, itemSizeLine, STATUS_LABELS, tileFor, type Item } from "@/lib/model";
 
 /** Item detail (design doc §9b): big illustration, index, size and fit, color name, status actions. */
@@ -46,7 +47,7 @@ export default function ItemSheet({
     <Dialog isOpen onOpenChange={(o) => !o && onClose()} width={760} purpose="info">
       <VStack gap={0} onKeyDown={onKeyDown}>
         <DialogHeader title={name} subtitle={`${String(position).padStart(2, "0")} / ${String(total).padStart(2, "0")} · ${categoryInfo(item.category).plural}`} onOpenChange={(o) => !o && onClose()} />
-        <Grid columns={{ minWidth: 240, max: 2 }} gap={6} >
+        <Grid columns={{ minWidth: 240, max: 2 }} gap={6} align="start">
           <VStack gap={3} padding={4}>
             <GarmentTile tile={tile} size="100%" label={`Drawing of a ${name.toLowerCase()}`} />
             <HStack gap={2} hAlign="between">
@@ -64,6 +65,7 @@ export default function ItemSheet({
                 </HStack>
               ))}
             </VStack>
+            <OtherBrands item={item} />
             <HStack gap={2} wrap="wrap">
               <Button label="Edit" variant="primary" onClick={onEdit} />
               {item.status !== "clean" && <Button label="Mark clean" variant="secondary" onClick={() => onStatus("clean")} />}
