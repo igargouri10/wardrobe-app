@@ -1,14 +1,31 @@
 version: 2
-models:
-  - name: size_chart
-    description: Body-measurement ranges per brand, garment, fit and size label (cm).
+
+seeds:
+  - name: size_chart_raw
+    description: Hand-entered from each brand's own size guide; one row per size x measure.
     columns:
       - name: brand
+        tests: [not_null, { relationships: { arguments: { to: ref('brand_domains'), field: brand } } }]
+      - name: measure
+        tests: [not_null, { accepted_values: { arguments: { values: [chest, waist, hips, inseam, foot] } } }]
+      - name: unit
+        tests: [not_null, { accepted_values: { arguments: { values: [cm, in] } } }]
+      - name: source_url
         tests: [not_null]
+      - name: checked_on
+        tests: [not_null]
+  - name: brand_domains
+    columns:
+      - name: brand
+        tests: [unique, not_null]
+
+models:
+  - name: size_chart
+    description: Body-measurement ranges per brand, line, garment, fit and size (cm).
+    tests:
+      - dbt_utils_unique_combination: { arguments: { columns: [brand, line, garment, fit, size_label] } }
+    columns:
       - name: size_label
         tests: [not_null]
       - name: source_url
-        description: Every chart row cites the brand's public size guide.
-        tests: [not_null]
-      - name: checked_on
         tests: [not_null]

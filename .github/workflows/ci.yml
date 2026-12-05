@@ -50,6 +50,10 @@ jobs:
         run: |
           cp profiles.example.yml profiles.yml
           dbt build --profiles-dir .
+      - name: Size-chart JSON matches the seed
+        run: |
+          python export_json.py
+          git diff --exit-code -- ../public/data/size_charts.json
 
   secrets:
     runs-on: ubuntu-latest
