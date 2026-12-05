@@ -1,0 +1,12 @@
+# Default gitleaks ruleset plus a small allowlist for the empty template.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Template and lockfiles"
+paths = [
+  '''\.env\.example$''',
+  '''package-lock\.json$''',
+  '''(^|/)\.next/''',
+  '''(^|/)node_modules/''',
+]

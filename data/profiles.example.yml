@@ -1,0 +1,8 @@
+# Copy to profiles.yml (git-ignored) or run with --profiles-dir . using this file's name.
+wardrobe:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: target/wardrobe.duckdb
+      threads: 2
