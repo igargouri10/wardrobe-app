@@ -1,0 +1,78 @@
+{
+  "name": "wardrobe",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "--color-background-body",
+      "value": "#f4f2ee",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f4f2ee",
+      "source": "property",
+      "on": "app-shell",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f4f2ee",
+      "source": "property",
+      "on": "layout-content",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#141414",
+      "source": "property",
+      "on": "button",
+      "when": "variant:primary"
+    },
+    {
+      "thing": "color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "button",
+      "when": "variant:primary",
+      "mode": "dark"
+    },
+    {
+      "thing": "corners",
+      "value": "pill",
+      "source": "dial",
+      "on": "button"
+    },
+    {
+      "thing": "font-weight",
+      "value": "900",
+      "source": "property",
+      "on": "heading"
+    },
+    {
+      "thing": "font",
+      "value": "\"Archivo Variable\", system-ui, sans-serif",
+      "source": "dial",
+      "on": "heading"
+    },
+    {
+      "thing": "--text-heading-1-weight",
+      "value": "900",
+      "source": "token"
+    },
+    {
+      "thing": "--text-display-1-weight",
+      "value": "900",
+      "source": "token"
+    }
+  ],
+  "lifted": [
+    "heading level:1 font-weight",
+    "heading level:2 font-weight",
+    "heading level:3 font-weight",
+    "heading level:4 font-weight",
+    "heading level:5 font-weight",
+    "heading level:6 font-weight"
+  ]
+}
