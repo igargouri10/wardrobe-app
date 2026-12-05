@@ -15,6 +15,8 @@ import { WardrobeProvider } from "@/components/WardrobeProvider";
 export const REPO_URL = "https://github.com/igargouri10/wardrobe-app";
 
 const NAV = [
+  { href: "/today", label: "Today" },
+  { href: "/week", label: "This week" },
   { href: "/wardrobe", label: "My wardrobe" },
   { href: "/profile", label: "My measurements" },
 ];

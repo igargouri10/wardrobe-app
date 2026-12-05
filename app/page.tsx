@@ -21,7 +21,7 @@ const STEPS: { title: string; body: string; tile: Tile }[] = [
   },
   {
     title: "Replace what wears out",
-    body: "See which size fits you at other brands, from their size charts and your measurements, then open the listing on the store's own site to buy.",
+    body: "Coming next: see which size fits you at other brands, from their size charts and your measurements, then open the listing on the store's own site to buy.",
     tile: { kind: "sneaker", colorName: "white", colorHex: "#FAFAF7", backdrop: "olive" },
   },
 ];
@@ -40,17 +40,18 @@ export default function Home() {
           </Heading>
           <Text type="body" color="secondary" justify="center" textWrap="balance">
             A free planner for your closet. Nothing to sign up for: your clothes and measurements are saved in
-            this browser only. The app is being built now; this page shows the plan.
+            this browser only. Try it with the example wardrobe, then add your own.
           </Text>
         </VStack>
         <HStack gap={3} wrap="wrap" hAlign="center">
-          <Button label="Follow the build on GitHub" variant="primary" href={REPO_URL} />
-          <Button label="How your data is handled" variant="secondary" href="/privacy" />
+          <Button label="See today's outfit" variant="primary" href="/today" />
+          <Button label="Plan my week" variant="secondary" href="/week" />
+          <Button label="Source on GitHub" variant="ghost" href={REPO_URL} />
         </HStack>
       </VStack>
 
       <VStack gap={6}>
-        <Heading level={2}>How it will work</Heading>
+        <Heading level={2}>How it works</Heading>
         <Grid columns={{ minWidth: 260, max: 3 }} gap={8}>
           {STEPS.map((s, i) => (
             <VStack key={s.title} gap={3}>

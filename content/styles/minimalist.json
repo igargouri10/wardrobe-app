@@ -1,0 +1,8 @@
+{ "id": "minimalist", "label": "Minimalist", "order": 4,
+  "blurb": "Two or three neutrals, plain fabrics, clean lines.",
+  "fits": ["regular", "slim", "straight"],
+  "palette": ["white", "black", "grey", "charcoal", "navy", "cream", "beige"],
+  "patterns": ["plain"],
+  "types": ["t-shirt", "shirt", "sweater", "trousers", "chinos", "jeans", "coat", "jacket", "sneakers", "loafers", "boots"],
+  "shoes": ["sneakers", "loafers", "boots"],
+  "formality": [2, 4] }

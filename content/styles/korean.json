@@ -1,0 +1,8 @@
+{ "id": "korean", "label": "Korean", "order": 3,
+  "blurb": "Relaxed top over straight or wide trousers, soft neutrals, clean sneakers.",
+  "fits": ["relaxed", "oversized", "straight"],
+  "palette": ["cream", "beige", "white", "grey", "light-blue", "pink", "black", "navy", "brown"],
+  "patterns": ["plain"],
+  "types": ["sweater", "shirt", "t-shirt", "crewneck", "trousers", "jeans", "chinos", "coat", "jacket", "sneakers", "loafers"],
+  "shoes": ["sneakers", "loafers"],
+  "formality": [2, 4] }

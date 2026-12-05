@@ -1,5 +1,7 @@
 import { createStore, get, set, del, type UseStore } from "idb-keyval";
-import { EXPORT_VERSION, exportSchema, itemSchema, profileSchema, type ExportFile, type Item, type Profile } from "./model";
+import { z } from "zod";
+import { EXPORT_VERSION, exportSchema, itemSchema, planSchema, profileSchema, wearEntrySchema, type ExportFile, type Item, type Plan, type Profile } from "./model";
+import type { WearEntry } from "./outfits";
 
 // Browser-only storage (design doc §3): IndexedDB, nothing is sent to a server.
 
@@ -8,9 +10,11 @@ export interface WardrobeState {
   items: Item[];
   /** True while the example wardrobe is shown and the user has not added their own items. */
   isSample: boolean;
+  wearLog: WearEntry[];
+  plan: Plan | null;
 }
 
-const KEYS = { profile: "profile", items: "items", meta: "meta" } as const;
+const KEYS = { profile: "profile", items: "items", meta: "meta", wearLog: "wearLog", plan: "plan" } as const;
 let store: UseStore | undefined;
 const db = () => (store ??= createStore("wardrobe", "kv"));
 
@@ -19,7 +23,7 @@ export const defaultProfile = (): Profile => profileSchema.parse({});
 export async function loadState(sample: () => Item[]): Promise<WardrobeState> {
   const meta = (await get<{ initialized: boolean; isSample: boolean }>(KEYS.meta, db())) ?? null;
   if (!meta) {
-    const state = { profile: defaultProfile(), items: sample(), isSample: true };
+    const state: WardrobeState = { profile: defaultProfile(), items: sample(), isSample: true, wearLog: [], plan: null };
     await saveState(state);
     return state;
   }
@@ -30,21 +34,31 @@ export async function loadState(sample: () => Item[]): Promise<WardrobeState> {
     const p = itemSchema.safeParse(r);
     return p.success ? [p.data] : [];
   });
-  return { profile: profile.success ? profile.data : defaultProfile(), items, isSample: meta.isSample };
+  const wearLog = z.array(wearEntrySchema).safeParse((await get(KEYS.wearLog, db())) ?? []);
+  const plan = planSchema.nullable().safeParse((await get(KEYS.plan, db())) ?? null);
+  return {
+    profile: profile.success ? profile.data : defaultProfile(),
+    items,
+    isSample: meta.isSample,
+    wearLog: wearLog.success ? wearLog.data : [],
+    plan: plan.success ? plan.data : null,
+  };
 }
 
 export async function saveState(state: WardrobeState): Promise<void> {
   await set(KEYS.profile, state.profile, db());
   await set(KEYS.items, state.items, db());
+  await set(KEYS.wearLog, state.wearLog, db());
+  await set(KEYS.plan, state.plan, db());
   await set(KEYS.meta, { initialized: true, isSample: state.isSample }, db());
 }
 
 export async function deleteAll(): Promise<void> {
-  await Promise.all([del(KEYS.profile, db()), del(KEYS.items, db()), del(KEYS.meta, db())]);
+  await Promise.all(Object.values(KEYS).map((k) => del(k, db())));
 }
 
 export function toExport(state: WardrobeState, now = new Date()): ExportFile {
-  return { app: "wardrobe", version: EXPORT_VERSION, exportedAt: now.toISOString(), profile: state.profile, items: state.items };
+  return { app: "wardrobe", version: EXPORT_VERSION, exportedAt: now.toISOString(), profile: state.profile, items: state.items, wearLog: state.wearLog, plan: state.plan };
 }
 
 export type ImportResult = { ok: true; data: ExportFile } | { ok: false; error: string };
