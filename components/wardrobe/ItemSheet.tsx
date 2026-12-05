@@ -9,6 +9,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import GarmentTile from "@/components/GarmentTile";
 import OtherBrands from "@/components/fit/OtherBrands";
+import Replacements from "@/components/listings/Replacements";
 import { categoryInfo, colorInfo, itemName, itemSizeLine, STATUS_LABELS, tileFor, type Item } from "@/lib/model";
 
 /** Item detail (design doc §9b): big illustration, index, size and fit, color name, status actions. */
@@ -26,6 +27,8 @@ export default function ItemSheet({
   onDelete: () => void;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [shoppingFor, setShoppingFor] = useState<string | null>(null);
+  const shopping = shoppingFor === item.id;
   const tile = tileFor(item);
   const name = itemName(item);
   const onKeyDown = (e: KeyboardEvent) => {
@@ -72,8 +75,10 @@ export default function ItemSheet({
               {item.status !== "laundry" && <Button label="Put in laundry" variant="secondary" onClick={() => onStatus("laundry")} />}
               {item.status !== "worn_out" && <Button label="Mark worn out" variant="secondary" onClick={() => onStatus("worn_out")} />}
             </HStack>
-            {item.status === "worn_out" && (
-              <Text type="supporting" color="secondary">Replacement suggestions in your size arrive in a later version.</Text>
+            {shopping || item.status === "worn_out" ? (
+              <Replacements item={item} />
+            ) : (
+              <Button label="Find a replacement" variant="secondary" onClick={() => setShoppingFor(item.id)} />
             )}
             {confirmDelete ? (
               <HStack gap={2} wrap="wrap" vAlign="center">

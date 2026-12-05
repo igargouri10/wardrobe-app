@@ -40,7 +40,17 @@ cd data && pip install -r requirements.txt && cp profiles.example.yml profiles.y
   Covered now: Adidas, Converse, Levi's, New Balance, Nike, Reebok, Vans (men's tops, bottoms and sneakers, read on 2026-12-05).
   Not yet: Gap (chart did not render), H&M and Uniqlo (per-product guides only), Puma (no public body-measurement chart found).
   After `dbt build`, `python export_json.py` writes `public/data/size_charts.json`; CI fails if the committed file differs.
-- Listings (M4): eBay Browse API, called from the server only. No retailer site is scraped.
+- Listings: eBay Browse API, called from `/api/listings` on the server only. No retailer site is scraped.
+  The browser sends only garment type, size label, color, brand and a price cap; body measurements never leave the device.
+
+### eBay keys
+1. Create a free eBay Developers Program account and a production keyset (App ID and Cert ID).
+2. Copy `.env.example` to `.env.local` and fill in `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`. On Vercel, set the same names as project env vars.
+3. Without keys, or with `EBAY_SEARCH_ENABLED=false`, the app shows a plain "Search eBay" link instead of live listings.
+
+Guardrails: 30 searches per IP per hour, a daily cap on eBay calls (`EBAY_DAILY_CAP`, default 2000), and a 15-minute cache.
+These counters are in memory per server instance, so they are a backstop, not a global quota.
+CI runs the flow check against `scripts/mock-ebay.mjs`, a local stand-in shaped like eBay's published spec.
 
 ## Privacy
 No cookies, no analytics, no session replay. Fonts are self-hosted. Measurements never leave the device.

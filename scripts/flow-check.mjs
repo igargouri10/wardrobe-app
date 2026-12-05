@@ -142,5 +142,33 @@ check(!(await fit.innerText()).includes("Estimated from"), "with measurements, s
 check(await fit.getByText("Waist 83 cm fits 32").isVisible(), "Levi's 32 explained by waist 83 cm");
 await ctx3.close();
 
+// 9. Replacement: live listings (mock eBay in CI), cheapest total first, checkout on eBay.
+const ctx4 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p4 = await ctx4.newPage();
+p4.on("pageerror", (e) => errors.push(String(e)));
+const apiCalls = [];
+p4.on("request", (r) => r.url().includes("/api/listings") && apiCalls.push(r.url()));
+await p4.goto(`${base}/wardrobe`);
+await p4.getByText("These 15 pieces are an example").waitFor();
+await p4.getByRole("button", { name: /^Indigo denim jeans/ }).focus();
+await p4.keyboard.press("Enter");
+await p4.getByRole("button", { name: "Find a replacement" }).click();
+const rep = p4.getByRole("region", { name: "Replacements in your size" });
+await rep.getByText(/Listings from eBay|not switched on|did not answer/).first().waitFor();
+const listing = rep.getByRole("listitem");
+if (await listing.count()) {
+  const titles = await listing.locator("span, p").filter({ hasText: /^Mock/ }).allInnerTexts();
+  check(titles[0]?.includes("501") && titles.at(-1)?.includes("514"), `cheapest total first, calculated shipping last (${titles.join(" | ")})`);
+  check((await rep.getByRole("link", { name: /View on eBay/ }).first().getAttribute("href"))?.startsWith("https://www.ebay.com/itm/"), "View on eBay opens the listing on eBay");
+} else {
+  check(await rep.getByRole("link", { name: /Search eBay for size 30/ }).isVisible(), "with search off, a plain eBay search link is shown");
+}
+const axeRep = await new AxeBuilder({ page: p4 }).include("dialog").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+check(axeRep.violations.length === 0, `replacements panel has no axe violations ${axeRep.violations.map((v) => v.id).join(",")}`);
+const sent = new URL(apiCalls[0]).searchParams;
+check([...sent.keys()].every((k) => ["type", "size", "color", "brand", "maxPrice"].includes(k)) && sent.get("size") === "30",
+  `only labels go to the server (${[...sent.keys()].join(",")})`);
+await ctx4.close();
+
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();
