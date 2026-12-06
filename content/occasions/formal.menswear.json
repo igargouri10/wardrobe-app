@@ -35,14 +35,6 @@
         "oxfords"
       ],
       "why": "R4"
-    },
-    {
-      "slot": "accessory",
-      "required": false,
-      "types": [
-        "tie"
-      ],
-      "why": "R5"
     }
   ],
   "avoid": [
@@ -64,15 +56,20 @@
         "sandals"
       ],
       "why": "R6"
+    },
+    {
+      "types": [
+        "tie"
+      ],
+      "why": "R5"
     }
   ],
   "palette": {
     "prefer": [
       "black",
-      "navy",
       "white",
-      "charcoal",
-      "burgundy"
+      "navy",
+      "charcoal"
     ],
     "why": "R7"
   },
@@ -86,23 +83,23 @@
   ],
   "rules": {
     "R1": {
-      "text": "Under the jacket, wear a crisp white evening shirt as a clean backdrop for the bow tie.",
+      "text": "Wear a proper tuxedo shirt, cut slimmer than you might expect.",
       "source": "S2"
     },
     "R2": {
-      "text": "Trousers should match the jacket, ideally with a silk stripe running down each outer leg.",
-      "source": "S2"
+      "text": "Keep jacket and trousers a matching pair rather than mixing separates.",
+      "source": "S1"
     },
     "R3": {
       "text": "A formal invitation means a tuxedo-style dinner jacket rather than an ordinary suit or blazer.",
       "source": "S1"
     },
     "R4": {
-      "text": "Polished black oxfords (or patent evening pumps) with thin dark socks finish the look.",
+      "text": "Finish with clean leather dress shoes.",
       "source": "S2"
     },
     "R5": {
-      "text": "Formal dress takes a bow tie, ideally one you tie yourself, not a regular long tie.",
+      "text": "Formal dress takes a bow tie, not a regular long tie.",
       "source": "S1"
     },
     "R6": {
@@ -110,7 +107,7 @@
       "source": "S1"
     },
     "R7": {
-      "text": "Keep the suit black or midnight blue; richer shades like burgundy velvet suit festive evenings.",
+      "text": "A well-fitting black tuxedo is hard to get wrong; a white jacket is only for the boldest.",
       "source": "S2"
     },
     "R8": {
@@ -129,12 +126,12 @@
       "updated": "2025-09-10"
     },
     "S2": {
-      "publisher": "Permanent Style",
-      "author": "Mickael Korausch",
-      "title": "Four invites: A guide to black tie",
-      "url": "https://www.permanentstyle.com/2026/12/four-invites-a-guide-to-black-tie.html",
-      "published": "2026-12-02",
-      "checked_on": "2026-12-05"
+      "publisher": "InsideHook",
+      "author": "Paolo Sandoval",
+      "title": "How to Buy Your Perfect Wedding Suit, According to a Style Editor",
+      "url": "https://www.insidehook.com/style-guides/wedding-suit-buying-guide",
+      "published": "2026-04-06",
+      "checked_on": "2026-12-06"
     }
   }
 }

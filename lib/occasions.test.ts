@@ -66,7 +66,7 @@ describe("occasion rules", () => {
   it("rulesFor finds a real pair and throws for an impossible one; lastChecked is the latest checked_on", () => {
     expect(rulesFor("formal", "womenswear").label).toBe("Formal");
     expect(() => rulesFor("picnic" as never, "menswear")).toThrow(/picnic\/menswear/);
-    expect(rulesLastChecked()).toBe("2026-12-05");
+    expect(rulesLastChecked()).toBe("2026-12-06");
   });
   it("rulebook is complete", () => {
     expect(validateRulebook(RULE_FILES)).toEqual([]);
