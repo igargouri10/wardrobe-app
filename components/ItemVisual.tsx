@@ -11,6 +11,8 @@ export default function ItemVisual({ item, size = 96, label }: {
   label?: string;
 }) {
   if (!item.photo) return <GarmentTile tile={tileFor(item)} size={size} label={label} />;
+  // A cut-out (WebP, transparent) or a bundled sample sits whole on a neutral surface; an uploaded JPEG fills the square.
+  const cutout = item.photo.startsWith("data:image/webp") || item.photo.startsWith("/sample/");
   return (
     // A data: URL from this device; next/image adds nothing for it.
     // eslint-disable-next-line @next/next/no-img-element
@@ -19,7 +21,12 @@ export default function ItemVisual({ item, size = 96, label }: {
       alt={label ?? ""}
       width={typeof size === "number" ? size : undefined}
       height={typeof size === "number" ? size : undefined}
-      style={{ display: "block", width: size, aspectRatio: "1", objectFit: "cover", borderRadius: "18%" }}
+      style={{
+        display: "block", width: size, aspectRatio: "1", borderRadius: "18%",
+        ...(cutout
+          ? { objectFit: "contain", boxSizing: "border-box", padding: "var(--spacing-2)", backgroundColor: "var(--color-background-muted)" }
+          : { objectFit: "cover" }),
+      }}
     />
   );
 }
