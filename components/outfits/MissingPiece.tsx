@@ -23,6 +23,9 @@ export default function MissingPiece({ missing, rules, wardrobe, profile, line }
   if (missing.inLaundry) return <Text type="body">{`Your ${itemName(missing.inLaundry)} is in the laundry.`}</Text>;
 
   const label = slotLabel(missing);
+  // Owned and clean but left out of this plan (weekly usage limit): never suggest buying what you already have.
+  const owned = wardrobe.find((i) => i.status === "clean" && i.category === missing.slot && missing.types.includes(i.type));
+  if (owned) return <Text type="body">{`Your ${itemName(owned)} is already used this week.`}</Text>;
   const rule = rules.rules[missing.ruleId];
   const src = rule ? rules.sources[rule.source] : undefined;
   const q = queryForSlot(missing, wardrobe, profile, line);

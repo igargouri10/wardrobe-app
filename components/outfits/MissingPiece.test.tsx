@@ -24,4 +24,11 @@ describe("MissingPiece", () => {
     expect(out).toMatch(/is in the laundry\./);
     expect(out).not.toMatch(/<button/);
   });
+  it("never offers a purchase for a clean piece you own that the plan left out", () => {
+    const dress = { ...TEST_WARDROBE[0], id: "d", category: "dress" as const, type: "dress", status: "clean" as const };
+    const m = { slot: "dress" as const, types: ["dress"], ruleId: "x", inLaundry: null };
+    const out = renderToStaticMarkup(<MissingPiece missing={m} rules={rulesFor("casual", "womenswear")} wardrobe={[dress]} profile={profile} line="womenswear" />);
+    expect(out).toMatch(/already used this week/);
+    expect(out).not.toMatch(/<button|Find |Search eBay/);
+  });
 });

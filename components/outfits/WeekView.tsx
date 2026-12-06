@@ -43,6 +43,16 @@ export default function WeekView() {
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
   if (!state || !plan) return <Text type="body" color="secondary">Planning your week…</Text>;
 
+  if (state.items.length === 0) {
+    return (
+      <VStack gap={3} hAlign="center">
+        <Heading level={1}>Your week</Heading>
+        <Text type="body">Add clothes to get outfits</Text>
+        <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
+      </VStack>
+    );
+  }
+
   const change = (patch: Partial<Plan>) => setPlan({ ...plan, ...patch });
   const allSame = plan.days.every((d) => d.occasion === plan.days[0].occasion);
   const outfitsFor = state.profile.outfitsFor;

@@ -327,6 +327,7 @@ await p8.getByRole("button", { name: /^White sneakers/ }).focus();
 await p8.keyboard.press("Enter");
 await p8.getByRole("button", { name: "Put in laundry" }).click();
 await p8.keyboard.press("Escape");
+await p8.waitForTimeout(500); // the wardrobe write lands a moment after the click
 await p8.goto(`${base}/today`);
 await p8.getByRole("heading", { name: /^Made for / }).waitFor();
 await p8.getByRole("radio", { name: "Athletic" }).click();
@@ -337,6 +338,12 @@ await p8.getByRole("button", { name: "What your wardrobe can't dress for yet" })
 check((await p8.getByRole("list", { name: "Wardrobe gaps" }).getByRole("listitem").count()) >= 1, "the wardrobe lists its gaps");
 const axeGaps = await new AxeBuilder({ page: p8 }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
 check(axeGaps.violations.length === 0, `Wardrobe with gaps open has no axe violations ${axeGaps.violations.map((v) => v.id).join(",")}`);
+// An empty wardrobe never gets a purchase suggestion on the week view.
+await p8.getByRole("button", { name: "Clear the example" }).click();
+await p8.waitForTimeout(500);
+await p8.goto(`${base}/week`);
+await p8.getByText("Add clothes to get outfits").waitFor();
+check((await p8.getByRole("button", { name: /^Find .* in your size$/ }).count()) === 0 && (await p8.getByText(/^Missing:/).count()) === 0, "empty wardrobe: week offers no purchase suggestion");
 await ctx8.close();
 
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
