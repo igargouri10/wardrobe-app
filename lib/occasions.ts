@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COLORS, TYPES } from "./model";
+import { COLORS, TYPES, OCCASION_IDS, LINES, type OccasionId, type Line } from "./model";
 import athleticMenswear from "../content/occasions/athletic.menswear.json";
 import athleticWomenswear from "../content/occasions/athletic.womenswear.json";
 import businessMenswear from "../content/occasions/business.menswear.json";
@@ -15,10 +15,8 @@ import streetwearWomenswear from "../content/occasions/streetwear.womenswear.jso
 
 // Occasion rules are data (content/occasions/<occasion>.<line>.json), validated by zod (spec §6.2).
 // Task 6 adds the 12 real files: import each below and add it to RULE_FILES.
-export const OCCASION_IDS = ["casual", "business", "formal", "date", "athletic", "streetwear"] as const;
-export type OccasionId = (typeof OCCASION_IDS)[number];
-export const LINES = ["menswear", "womenswear"] as const;
-export type Line = (typeof LINES)[number];
+// Defined in model.ts (the plan schema needs them) and re-exported here to avoid an import cycle.
+export { OCCASION_IDS, LINES, type OccasionId, type Line };
 export const SLOTS = ["top", "bottom", "dress", "outer", "shoes", "accessory"] as const;
 export type Slot = (typeof SLOTS)[number];
 
