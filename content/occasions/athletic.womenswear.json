@@ -1,0 +1,105 @@
+{
+  "occasion": "athletic",
+  "line": "womenswear",
+  "label": "Athletic",
+  "blurb": "Built for movement: a light wicking top, shorts or leggings, proper athletic shoes.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "tank",
+        "t-shirt"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "leggings",
+        "shorts"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "running-shoes",
+        "sneakers"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [
+    {
+      "types": [
+        "jeans",
+        "hoodie",
+        "crewneck",
+        "sweater",
+        "sandals"
+      ],
+      "why": "R5"
+    }
+  ],
+  "palette": {
+    "prefer": [],
+    "why": "R1"
+  },
+  "patterns": {
+    "max_bold": 2,
+    "why": "R3"
+  },
+  "formality": [
+    1,
+    1
+  ],
+  "rules": {
+    "R1": {
+      "text": "Choose moisture-wicking fabrics for sweaty sessions and leave heavy cotton in the closet.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Fit should be neither too tight nor too loose so you can move through a full range of motion.",
+      "source": "S2"
+    },
+    "R4": {
+      "text": "A good pair of athletic shoes is a must for everyone who trains.",
+      "source": "S2"
+    },
+    "R5": {
+      "text": "Jeans, sweatshirts and clogs are poor gym choices: they trap heat and restrict movement.",
+      "source": "S2"
+    },
+    "R6": {
+      "text": "Snug layers move less against the skin, and seamless socks and tagless tops cut down on rubbing.",
+      "source": "S1"
+    },
+    "R2": {
+      "text": "Leggings or shorts with a light, breathable top both work well for training.",
+      "source": "S2"
+    },
+    "R7": {
+      "text": "Pay special attention to the fit of bras and underwear, which cover chafe-prone skin.",
+      "source": "S1"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Cleveland Clinic",
+      "title": "Skin Protection: Tips To Prevent Chafing",
+      "url": "https://health.clevelandclinic.org/prevent-chafing",
+      "published": "2025-07-24",
+      "checked_on": "2026-12-05"
+    },
+    "S2": {
+      "publisher": "OSF HealthCare",
+      "title": "Don’t throw your weight around, part two",
+      "url": "https://newsroom.osfhealthcare.org/dont-throw-your-weight-around-part-two/",
+      "published": "2025-07-29",
+      "checked_on": "2026-12-05"
+    }
+  }
+}

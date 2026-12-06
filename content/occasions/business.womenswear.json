@@ -1,0 +1,148 @@
+{
+  "occasion": "business",
+  "line": "womenswear",
+  "label": "Business",
+  "blurb": "Polished business casual: a shift dress, or a shirt or knit with tailored trousers or a midi skirt, under a blazer, with leather flats, loafers or a low heel.",
+  "slots": [
+    {
+      "slot": "dress",
+      "required": true,
+      "types": [
+        "dress"
+      ],
+      "oneOf": [
+        [
+          "dress"
+        ],
+        [
+          "top",
+          "bottom"
+        ]
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "top",
+      "required": false,
+      "types": [
+        "blouse",
+        "shirt",
+        "dress-shirt",
+        "sweater",
+        "turtleneck"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "bottom",
+      "required": false,
+      "types": [
+        "trousers",
+        "skirt",
+        "jeans"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "blazer",
+        "suit-jacket",
+        "cardigan"
+      ],
+      "why": "R4"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "loafers",
+        "flats",
+        "heels"
+      ],
+      "why": "R5"
+    }
+  ],
+  "avoid": [
+    {
+      "types": [
+        "sneakers",
+        "high-top-sneakers",
+        "running-shoes"
+      ],
+      "why": "R6"
+    }
+  ],
+  "palette": {
+    "prefer": [
+      "black",
+      "grey",
+      "camel",
+      "navy",
+      "white"
+    ],
+    "why": "R7"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R8"
+  },
+  "formality": [
+    3,
+    4
+  ],
+  "rules": {
+    "R1": {
+      "text": "A shift dress is a year-round work staple, layered over a shirt or roll neck when it is cold.",
+      "source": "S2"
+    },
+    "R2": {
+      "text": "A button-up shirt or a cardigan or light sweater is a core business casual top.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Polished bottoms mean tailored trousers, a midi skirt or dark-wash jeans.",
+      "source": "S1"
+    },
+    "R4": {
+      "text": "A blazer pulls a smart-casual work outfit together, even over a simpler dress or jeans.",
+      "source": "S2"
+    },
+    "R5": {
+      "text": "Finish with leather shoes: loafers, ballet flats or a low heel.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "A traditional business casual wardrobe leaves sneakers out; save them for more casual offices.",
+      "source": "S1"
+    },
+    "R7": {
+      "text": "Choose versatile tailoring colours such as black, grey, camel or navy.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "There is no single formula, so let one confident personal touch show through.",
+      "source": "S2"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Who What Wear",
+      "author": "Bobby Schuessler",
+      "title": "I Work in Fashion—My 5-Piece Business Casual Capsule Wardrobe Never Includes This One Item",
+      "url": "https://www.whowhatwear.com/fashion/trends/what-is-business-casual-2026",
+      "published": "2026-06-08",
+      "checked_on": "2026-12-05"
+    },
+    "S2": {
+      "publisher": "Grazia",
+      "author": "Hannah Banks-Walker",
+      "title": "Easy, Chic Spring Work Outfits To Try If You’re Out Of Ideas: For Every Dress Code, Budget And Style",
+      "url": "https://graziadaily.co.uk/fashion/how-to/workwear-outfits/",
+      "published": "2025-01-13",
+      "checked_on": "2026-12-05",
+      "updated": "2025-01-13"
+    }
+  }
+}

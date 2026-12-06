@@ -1,0 +1,139 @@
+{
+  "occasion": "date",
+  "line": "menswear",
+  "label": "Date",
+  "blurb": "Nicely dressed, not flashy: dark jeans or trousers, a knit, oxford or good tee, an easy jacket, clean shoes.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "shirt",
+        "sweater",
+        "t-shirt",
+        "polo"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "jeans",
+        "chinos",
+        "trousers"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "blazer",
+        "cardigan",
+        "jacket",
+        "coat"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "loafers",
+        "chelsea-boots",
+        "boots",
+        "sneakers"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [
+    {
+      "types": [
+        "joggers",
+        "sweatpants",
+        "tank"
+      ],
+      "why": "R5"
+    },
+    {
+      "types": [
+        "tie"
+      ],
+      "why": "R6"
+    }
+  ],
+  "palette": {
+    "prefer": [
+      "navy",
+      "indigo",
+      "white",
+      "grey",
+      "light-blue",
+      "black",
+      "brown"
+    ],
+    "why": "R7"
+  },
+  "patterns": {
+    "max_bold": 0,
+    "why": "R8"
+  },
+  "formality": [
+    2,
+    3
+  ],
+  "rules": {
+    "R1": {
+      "text": "Blue jeans with a navy knit over an oxford shirt or white tee is a reliable first-date formula.",
+      "source": "S2"
+    },
+    "R2": {
+      "text": "When unsure, lean smart casual: well-fitting trousers or dark jeans suit most first dates.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Add an unstructured blazer for a nicer restaurant, or an overshirt, denim jacket or bomber for drinks.",
+      "source": "S1"
+    },
+    "R4": {
+      "text": "Finish with clean shoes: leather or suede sneakers, loafers or Chelsea boots.",
+      "source": "S1"
+    },
+    "R5": {
+      "text": "Gym clothes, tracksuit bottoms and singlets are too casual, even for a coffee date.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Even a dressier date look can skip the tie: a shirt and jacket reads respectful yet approachable.",
+      "source": "S2"
+    },
+    "R7": {
+      "text": "Classic menswear blues, or a black tee with dark indigo jeans, look good without drawing focus.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "Save loud or statement pieces for later dates so the clothes never become the centre of attention.",
+      "source": "S2"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Man of Many",
+      "author": "Ally Burnie",
+      "title": "What to Wear on a First Date: Your Style Guide for Every Occasion",
+      "url": "https://manofmany.com/culture/dating/what-to-wear-on-a-first-date",
+      "published": "2026-10-16",
+      "checked_on": "2026-12-05",
+      "updated": "2026-10-16"
+    },
+    "S2": {
+      "publisher": "Permanent Style",
+      "title": "What do you wear on a date?",
+      "url": "https://www.permanentstyle.com/2025/12/what-do-you-wear-on-a-date.html",
+      "published": "2025-12-31",
+      "checked_on": "2026-12-05"
+    }
+  }
+}

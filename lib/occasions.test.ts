@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/occasion.casual.menswear.json";
-import { OCCASIONS, occasionSchema, rulesFor, rulesLastChecked, validateRulebook } from "./occasions";
+import { LINES, OCCASION_IDS, OCCASIONS, RULE_FILES, occasionSchema, rulesFor, rulesLastChecked, validateRulebook } from "./occasions";
 
 const clone = () => structuredClone(fixture) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -46,11 +46,31 @@ describe("occasion rules", () => {
     f.slots.push({ slot: "dress", required: true, types: ["dress"], oneOf: [["dress"], ["top", "bottom"]], why: "R1" });
     expect(validateRulebook([f])).toEqual([]);
   });
-  it("rulesFor throws for a missing pair; lastChecked is empty with no files", () => {
-    if (OCCASIONS.length === 0) {
-      expect(() => rulesFor("casual", "menswear")).toThrow(/casual\/menswear/);
-      expect(rulesLastChecked()).toBe("");
-    }
+  it("flags an unknown palette color", () => {
+    const f = clone();
+    f.palette.prefer.push("chartreuse");
+    expect(validateRulebook([f]).join()).toMatch(/palette color "chartreuse"/);
   });
-  it.todo("rulebook is complete");
+  it("counts publishers only over sources that rules cite", () => {
+    const f = clone();
+    f.rules.R2.source = "S1";
+    f.rules.R4.source = "S1";
+    const problems = validateRulebook([f]).join();
+    expect(problems).toMatch(/publishers/);
+  });
+  it("flags an orphan source no rule cites", () => {
+    const f = clone();
+    f.sources.S3 = { ...f.sources.S2, url: "https://example.net/three" };
+    expect(validateRulebook([f]).join()).toMatch(/source S3 is not cited/);
+  });
+  it("rulesFor finds a real pair and throws for an impossible one; lastChecked is the latest checked_on", () => {
+    expect(rulesFor("formal", "womenswear").label).toBe("Formal");
+    expect(() => rulesFor("picnic" as never, "menswear")).toThrow(/picnic\/menswear/);
+    expect(rulesLastChecked()).toBe("2026-12-05");
+  });
+  it("rulebook is complete", () => {
+    expect(validateRulebook(RULE_FILES)).toEqual([]);
+    for (const o of OCCASION_IDS) for (const l of LINES) expect(() => rulesFor(o, l)).not.toThrow();
+    expect(OCCASIONS).toHaveLength(OCCASION_IDS.length * LINES.length);
+  });
 });
