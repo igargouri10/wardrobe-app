@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "src/themes/**",
     // ONNX Runtime WASM loader, copied from node_modules by scripts/copy-ort.mjs.
     "public/ort/**",
+    // Planning notes and throwaway reference scripts.
+    ".superpowers/**",
   ]),
 ]);
 

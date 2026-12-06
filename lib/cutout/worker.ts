@@ -1,7 +1,7 @@
 import { AutoProcessor, RawImage, SamModel, env, pipeline } from "@huggingface/transformers";
 import { dominantColor, blobToDataUrl, canvasToDataUrl, downscale } from "../photo";
 import type { CutoutResult, Guess, Stage, TouchPoint, WorkerReply, WorkerRequest } from "./client";
-import { combine, cropBox, keepLargePieces, pickPoints, type Point } from "./mask";
+import { backgroundColor, combine, cropBox, garmentPixels, keepLargePieces, pickMask, pickPoints, pickPrompts, type Point } from "./mask";
 import { MODELS, clipLabels } from "./models";
 
 // Web Worker: background removal (ormbg) -> prompt points -> SlimSAM -> mask cleanup -> WebP -> CLIP.
@@ -19,6 +19,9 @@ env.backends.onnx.wasm!.wasmPaths = "/ort/";
 
 const MAX_WEBP_BYTES = 600_000; // binary; the item schema allows 800,000 base64 chars
 const CACHE_SIZE = 8; // photos whose embeddings are kept for touch-up
+// Lighting-tolerant color distance beyond which a pixel differs from the background (ruling R8).
+// Measured on the 14 test photos: 20-25 keeps the bed out; 30+ loses white shoe uppers on wood.
+const BG_DISTANCE = 25;
 
 type Device = "webgpu" | "wasm";
 /* eslint-disable @typescript-eslint/no-explicit-any -- Transformers.js pipeline/model types are too loose to be useful here. */
@@ -89,7 +92,8 @@ type Entry = {
   rgba: Uint8ClampedArray;
   raw: RawImage;
   alpha: Uint8Array;
-  auto: Point[];
+  auto: { points: Point[]; labels: (0 | 1)[]; guided: boolean };
+  bg: [number, number, number];
   embeddings: Record<string, unknown> | null;
   guesses: Guess[];
 };
@@ -127,8 +131,8 @@ async function alphaOf(out: unknown, w: number, h: number): Promise<Uint8Array> 
   return a;
 }
 
-/** SlimSAM mask (1 = garment) for the given points, best IoU of its three proposals. */
-async function samMask(m: Models, e: Entry, points: Point[], labels: number[]): Promise<Uint8Array> {
+/** SlimSAM's three mask proposals (1 = garment) for the given points, and the index of the best IoU. */
+async function samMasks(m: Models, e: Entry, points: Point[], labels: number[]): Promise<{ masks: Uint8Array[]; best: number }> {
   const inputs = await m.processor(e.raw, { input_points: [[points]], input_labels: [[labels]] });
   e.embeddings ??= await m.sam.get_image_embeddings(inputs);
   const out = await m.sam({ ...inputs, ...e.embeddings });
@@ -138,9 +142,35 @@ async function samMask(m: Models, e: Entry, points: Point[], labels: number[]): 
   for (let k = 1; k < scores.length; k++) if (scores[k] > scores[best]) best = k;
   const plane = e.w * e.h;
   const data = masks[0].data as Uint8Array;
-  const mask = new Uint8Array(plane);
-  for (let i = 0; i < plane; i++) mask[i] = data[best * plane + i] ? 1 : 0;
-  return mask;
+  const out3: Uint8Array[] = [];
+  for (let k = 0; k < scores.length; k++) {
+    const mask = new Uint8Array(plane);
+    for (let i = 0; i < plane; i++) mask[i] = data[k * plane + i] ? 1 : 0;
+    out3.push(mask);
+  }
+  return { masks: out3, best };
+}
+
+/** Best-IoU SlimSAM mask for the given points. */
+async function samMask(m: Models, e: Entry, points: Point[], labels: number[]): Promise<Uint8Array> {
+  const { masks, best } = await samMasks(m, e, points, labels);
+  return masks[best];
+}
+
+/**
+ * First cut (ruling R8). When color separates garment from background, SAM runs twice (the
+ * color-guided points and the alpha-only points; the image embeddings are shared, so the second run
+ * is cheap) and the proposal that keeps the most garment-like and fewest bed/floor-like pixels wins.
+ * Negative points are not used: on the test photos they made SAM keep more of the bed, not less.
+ */
+async function autoMask(m: Models, e: Entry): Promise<Uint8Array | null> {
+  if (!e.auto.points.length) return null;
+  if (!e.auto.guided) return samMask(m, e, e.auto.points, e.auto.labels);
+  const guided = await samMasks(m, e, e.auto.points, e.auto.labels);
+  const plain = pickPoints(e.alpha, e.w, e.h);
+  const alt = await samMasks(m, e, plain, plain.map(() => 1));
+  const all = [...guided.masks, ...alt.masks];
+  return all[pickMask(all, e.alpha, garmentPixels(e.alpha, e.rgba, e.w, e.h, e.bg, BG_DISTANCE))];
 }
 
 /** Cropped WebP with alpha, quality stepped down from 0.85 until it fits. */
@@ -203,9 +233,10 @@ async function cut(id: string, bitmap: ImageBitmap, stage: (s: Stage) => void): 
     return await withModels(async (m) => {
       const raw = toRgb(rgba, w, h);
       const alpha = await alphaOf(await m.background(raw), w, h);
-      const auto = pickPoints(alpha, w, h);
-      const e: Entry = { w, h, rgba, raw, alpha, auto, embeddings: null, guesses: [] };
-      const sam = auto.length ? await samMask(m, e, auto, auto.map(() => 1)) : null;
+      const bg = backgroundColor(rgba, w, h);
+      const auto = pickPrompts(alpha, rgba, w, h, bg, BG_DISTANCE, 0);
+      const e: Entry = { w, h, rgba, raw, alpha, auto, bg, embeddings: null, guesses: [] };
+      const sam = await autoMask(m, e);
       stage("naming");
       e.guesses = await name(m, raw); // also for "no-garment", so a touch-up result has guesses
       remember(id, e);
@@ -225,8 +256,8 @@ async function touchUp(id: string, taps: TouchPoint[]): Promise<CutoutResult | "
   remember(id, e);
   try {
     return await withModels(async (m) => {
-      const points: Point[] = [...e.auto, ...taps.map((t): Point => [Math.round(t.x * (e.w - 1)), Math.round(t.y * (e.h - 1))])];
-      const labels = [...e.auto.map(() => 1), ...taps.map((t) => (t.positive ? 1 : 0))];
+      const points: Point[] = [...e.auto.points, ...taps.map((t): Point => [Math.round(t.x * (e.w - 1)), Math.round(t.y * (e.h - 1))])];
+      const labels = [...e.auto.labels, ...taps.map((t) => (t.positive ? 1 : 0))];
       if (!points.length) return { ok: false, id, reason: "no-garment", fallbackDataUrl: await fallbackFor(e.rgba, e.w, e.h) } as CutoutResult;
       return finish(id, e, await samMask(m, e, points, labels));
     });
