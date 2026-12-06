@@ -110,7 +110,7 @@ export default function ReviewCard({ entry, onChange, onUseWhole, onRemove }: {
         </HStack>
 
         {touchUp && entry.first && !entry.whole && (
-          <TouchUp photoUrl={entry.url} first={entry.first} points={entry.taps ?? []} onPoints={(taps) => onChange({ taps })}
+          <TouchUp photoUrl={entry.url} file={entry.file} first={entry.first} points={entry.taps ?? []} onPoints={(taps) => onChange({ taps })}
             onResult={(cut) => onChange({ cut })}
             onWhole={() => { setTouchUp(false); onUseWhole(); }} />
         )}

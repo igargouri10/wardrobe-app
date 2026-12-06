@@ -14,8 +14,10 @@ type Cut = Extract<CutoutResult, { ok: true }>;
  * the photo. A garment tap on the background brings the background back; the switch says which
  * tap is which. Keyboard users have "Use the whole photo".
  */
-export default function TouchUp({ photoUrl, first, points, onPoints, onResult, onWhole }: {
+export default function TouchUp({ photoUrl, file, first, points, onPoints, onResult, onWhole }: {
   photoUrl: string;
+  /** The photo itself: sent again if the worker has dropped it from its cache. */
+  file: File;
   /** The taps so far. Kept by the card, so closing and reopening touch-up keeps Undo and Reset working. */
   points: TouchPoint[];
   onPoints: (points: TouchPoint[]) => void;
@@ -37,7 +39,7 @@ export default function TouchUp({ photoUrl, first, points, onPoints, onResult, o
       setBusy(false);
       return;
     }
-    const r = await refine(first.id, next);
+    const r = await refine(first.id, next, file);
     setBusy(false);
     if (r.ok) {
       onPoints(next);

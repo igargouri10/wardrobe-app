@@ -261,9 +261,18 @@ async function cut(id: string, bitmap: ImageBitmap, stage: (s: Stage) => void): 
   }
 }
 
-async function touchUp(id: string, taps: TouchPoint[]): Promise<CutoutResult | "restart"> {
-  const e = cache.get(id);
-  if (!e) return { ok: false, id, reason: "model-failed" };
+async function touchUp(id: string, taps: TouchPoint[], bitmap: ImageBitmap | undefined, stage: (s: Stage) => void): Promise<CutoutResult | "restart" | "miss"> {
+  let found = cache.get(id);
+  if (found) bitmap?.close();
+  else {
+    // Evicted (or this worker is new): redo the same cut from the re-sent photo, then apply the taps to it.
+    if (!bitmap) return "miss";
+    const first = await cut(id, bitmap, stage);
+    if (first === "restart") return first;
+    found = cache.get(id);
+    if (!found) return first; // the cut failed before it could be remembered
+  }
+  const e: Entry = found;
   remember(id, e);
   try {
     return await withModels(async (m) => {
@@ -293,8 +302,8 @@ scope.onmessage = (ev) => {
   const stage = (s: Stage) => scope.postMessage({ id: req.id, stage: s });
   queue = queue
     .then(async () => {
-      const result = req.kind === "cut" ? await cut(req.id, req.bitmap, stage) : await touchUp(req.id, req.points);
-      scope.postMessage(result === "restart" ? { id: req.id, restart: true } : { id: req.id, result });
+      const result = req.kind === "cut" ? await cut(req.id, req.bitmap, stage) : await touchUp(req.id, req.points, req.bitmap, stage);
+      scope.postMessage(result === "restart" ? { id: req.id, restart: true } : result === "miss" ? { id: req.id, miss: true } : { id: req.id, result });
     })
     .catch((err) => {
       // Never leave the caller waiting, and keep the queue usable for the next photo.
