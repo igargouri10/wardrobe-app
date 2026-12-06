@@ -25,7 +25,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - name: Build (cut-out mock so the photo flow check runs in CI)
+        env:
+          NEXT_PUBLIC_CUTOUT_MOCK: "1"
+        run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: axe accessibility + end-to-end flow checks against next start
         run: |
