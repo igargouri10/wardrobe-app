@@ -301,5 +301,43 @@ await p7.getByRole("heading", { name: /^Made for / }).waitFor();
 check((await p7.getByRole("radio", { name: "Womenswear", exact: true }).count()) === 0, "profile Menswear: the line switch is hidden");
 await ctx7.close();
 
+// 13. Missing pieces: Formal on the sample names oxfords and a suit jacket, offers a size search with allowed keys only;
+// a pair in the laundry shows the laundry line and no button.
+const ctx8 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p8 = await ctx8.newPage();
+p8.on("pageerror", (e) => errors.push(String(e)));
+const listingCalls = [];
+p8.on("request", (r) => r.url().includes("/api/listings") && listingCalls.push(r.url()));
+await p8.goto(`${base}/today`);
+await p8.getByRole("heading", { name: /^Made for / }).waitFor();
+await p8.getByRole("radio", { name: "Formal" }).click();
+// The sample owns loafers but no oxfords, dress shirt, trousers or suit jacket, so those four are missing.
+await p8.getByText("Missing: oxfords").waitFor();
+check((await p8.getByText("Missing: suit jacket").count()) === 1, "Formal names the missing suit jacket");
+const findOxfords = p8.getByRole("button", { name: "Find oxfords in your size" });
+await findOxfords.focus();
+await p8.keyboard.press("Enter");
+await p8.getByRole("region", { name: "Replacements in your size" }).waitFor();
+check(listingCalls.length >= 1, "Find oxfords calls /api/listings");
+const sent8 = new URL(listingCalls[0] ?? `${base}/x`).searchParams;
+check(sent8.get("type") === "oxfords", `the query asks for oxfords (${sent8.get("type")})`);
+check([...sent8.keys()].every((k) => ["type", "size", "color", "brand", "maxPrice"].includes(k)), `the query sends only allowed keys (${[...sent8.keys()].join(",")})`);
+await p8.goto(`${base}/wardrobe`);
+await p8.getByRole("button", { name: /^White sneakers/ }).focus();
+await p8.keyboard.press("Enter");
+await p8.getByRole("button", { name: "Put in laundry" }).click();
+await p8.keyboard.press("Escape");
+await p8.goto(`${base}/today`);
+await p8.getByRole("heading", { name: /^Made for / }).waitFor();
+await p8.getByRole("radio", { name: "Athletic" }).click();
+await p8.getByText(/is in the laundry\./).waitFor();
+check((await p8.getByRole("button", { name: /^Find .* in your size$/ }).count()) === 0, "a piece in the laundry offers no purchase button");
+await p8.goto(`${base}/wardrobe`);
+await p8.getByRole("button", { name: "What your wardrobe can't dress for yet" }).click();
+check((await p8.getByRole("list", { name: "Wardrobe gaps" }).getByRole("listitem").count()) >= 1, "the wardrobe lists its gaps");
+const axeGaps = await new AxeBuilder({ page: p8 }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+check(axeGaps.violations.length === 0, `Wardrobe with gaps open has no axe violations ${axeGaps.violations.map((v) => v.id).join(",")}`);
+await ctx8.close();
+
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();
