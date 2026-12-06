@@ -11,7 +11,7 @@ import { useWardrobe } from "@/components/WardrobeProvider";
 import ItemVisual from "@/components/ItemVisual";
 import OutlinedLabel from "./OutlinedLabel";
 import LineSwitch from "./LineSwitch";
-import MissingList from "./MissingList";
+import MissingPieces from "./MissingPieces";
 import { OCCASION_IDS, rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { defaultLine } from "@/lib/migrate";
 import { addDays, mondayOf, planWeek } from "@/lib/planner";
@@ -97,7 +97,7 @@ export default function WeekView() {
                   )}
                   {day.outfit && day.missing.length > 0 && <Text type="label">Incomplete outfit</Text>}
                   {!day.outfit && day.missing.length === 0 && <Text type="body">No outfit: add more clean clothes.</Text>}
-                  <MissingList missing={day.missing} rules={rulesFor(day.occasion, day.line)} />
+                  <MissingPieces missing={day.missing} rules={rulesFor(day.occasion, day.line)} line={day.line} />
                   {day.outfit && !day.isLocked && <Text type="supporting" color="secondary">{day.outfit.reason}</Text>}
                   {day.relaxed && <Text type="supporting">{day.relaxed}</Text>}
                 </VStack>

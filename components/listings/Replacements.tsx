@@ -6,6 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { ebaySearchUrl, queryFor, type Listing, type ListingsResponse } from "@/lib/listings";
 import type { Item } from "@/lib/model";
+import type { ListingQuery } from "@/lib/listings";
 
 type State =
   | { kind: "loading" }
@@ -24,8 +25,8 @@ const OFF_TEXT = {
 } as const;
 
 /** New listings in your size from eBay, cheapest total first. Buying happens on eBay. */
-export default function Replacements({ item }: { item: Item }) {
-  const q = queryFor(item);
+export default function Replacements({ item, query }: { item?: Item; query?: ListingQuery }) {
+  const q = query ?? queryFor(item!);
   const params = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
   const url = `/api/listings?${params}`;
   const [result, setResult] = useState<{ url: string; state: State } | null>(null);
