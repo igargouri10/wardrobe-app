@@ -165,11 +165,6 @@ export function rng(seed: number): () => number {
 
 export interface Suggestion { best: Outfit | null; alternatives: Outfit[]; missing: MissingSlot[] }
 
-const MISSING_LABELS: Record<Slot, string> = {
-  top: "a clean top", bottom: "clean bottoms", dress: "a dress", shoes: "a pair of shoes", outer: "an outer layer", accessory: "an accessory",
-};
-export const missingLabel = (m: MissingSlot) => MISSING_LABELS[m.slot];
-
 /**
  * Best outfit plus 2 alternatives that differ in top, bottom or dress (design doc §5.2).
  * Unfillable required slots are reported in `missing`; the outfit is built from the slots that can be filled.

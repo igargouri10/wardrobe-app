@@ -59,8 +59,8 @@ The main color is read from the center of the photo on your device (a white back
 No AI service is used.
 
 ### Add from photos
-"Add from photos" on the wardrobe page cuts garments out of your own photos on the device, then lists them for review (type, color and size, with a touch-up for a bad cut). Only the cut-out is saved; the original photo is kept in memory during the review and never stored or uploaded.
-The first use downloads three models from huggingface.co (about 250 MB, cached in the browser); after that it works offline. Each is pinned to a commit in `lib/cutout/models.ts`.
+"Add from photos" on the wardrobe page cuts garments out of your own photos on the device, then lists them for review (type, color and size, with a touch-up for a bad cut). Only the cut-out is saved; the original photo is kept in memory during the review and never uploaded. "Use the whole photo" saves a downscaled copy of the photo instead, on this device only.
+The first use downloads three models from huggingface.co (about 250 MB, cached in the browser). That is an ordinary request to huggingface.co, which sees your IP address and browser like any website, but no photo or wardrobe data is sent. After that it works offline. Each is pinned to a commit in `lib/cutout/models.ts`.
 - Background removal: ormbg (`onnx-community/ormbg-ONNX`), Apache-2.0.
 - Segmentation: SlimSAM (`Xenova/slimsam-77-uniform`), Apache-2.0.
 - Clothing type: CLIP ViT-B/32 (`Xenova/clip-vit-base-patch32`), MIT.
