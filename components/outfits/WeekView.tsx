@@ -10,16 +10,19 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { useWardrobe } from "@/components/WardrobeProvider";
 import ItemVisual from "@/components/ItemVisual";
 import OutlinedLabel from "./OutlinedLabel";
-import { STYLES } from "@/lib/styles";
+import { OCCASIONS } from "@/lib/occasions";
+import { missingLabel } from "@/lib/outfits";
+import { defaultLine } from "@/lib/migrate";
 import { addDays, mondayOf, planWeek } from "@/lib/planner";
 import { itemName, type Plan } from "@/lib/model";
 import { localToday, monthDay, weekdayLong, weekdayShort } from "@/lib/dates";
 
-const STYLE_OPTIONS = STYLES.map((s) => ({ value: s.id, label: s.label }));
+// Minimal occasion picker until Task 9 builds the real one.
+const OCCASION_OPTIONS = OCCASIONS.filter((o) => o.line === "menswear").map((o) => ({ value: o.occasion, label: o.label }));
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-function freshPlan(weekStart: string, style = "minimalist"): Plan {
-  return { weekStart, styles: Array(7).fill(style), locked: {}, laundryDay: null, seed: 1 };
+function freshPlan(weekStart: string, days: Plan["days"]): Plan {
+  return { weekStart, days, locked: {}, laundryDay: null, seed: 1 };
 }
 
 export default function WeekView() {
@@ -30,17 +33,17 @@ export default function WeekView() {
 
   // A plan from an earlier week starts over, keeping the styles the person picked.
   useEffect(() => {
-    if (state && !plan) setPlan({ ...freshPlan(monday), styles: state.plan?.styles ?? Array(7).fill("minimalist") });
+    if (state && !plan) setPlan(freshPlan(monday, state.plan?.days ?? Array(7).fill({ occasion: "casual", line: defaultLine(state.profile.outfitsFor) })));
   }, [state, plan, monday, setPlan]);
 
-  const days = useMemo(() => (state && plan ? planWeek(state.items, { ...plan, line: state.profile.outfitsFor === "womenswear" ? "womenswear" : "menswear" }, state.wearLog.filter((w) => w.date < monday)) : []),
+  const days = useMemo(() => (state && plan ? planWeek(state.items, plan, state.wearLog.filter((w) => w.date < monday)) : []),
     [state, plan, monday]);
 
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
   if (!state || !plan) return <Text type="body" color="secondary">Planning your week…</Text>;
 
   const change = (patch: Partial<Plan>) => setPlan({ ...plan, ...patch });
-  const allSame = plan.styles.every((s) => s === plan.styles[0]);
+  const allSame = plan.days.every((d) => d.occasion === plan.days[0].occasion);
 
   return (
     <VStack gap={8}>
@@ -52,8 +55,8 @@ export default function WeekView() {
       </VStack>
 
       <HStack gap={4} wrap="wrap" vAlign="end">
-        <Selector label="Style for the whole week" value={allSame ? plan.styles[0] : undefined} placeholder="Mixed"
-          options={STYLE_OPTIONS} onChange={(v) => v && change({ styles: Array(7).fill(v) })} />
+        <Selector label="Occasion for the whole week" value={allSame ? plan.days[0].occasion : undefined} placeholder="Mixed"
+          options={OCCASION_OPTIONS} onChange={(v) => v && change({ days: plan.days.map((d) => ({ line: d.line, occasion: v as Plan["days"][number]["occasion"] })) })} />
         <Selector label="Laundry day" value={plan.laundryDay === null ? "none" : String(plan.laundryDay)}
           description="Clothes in the laundry come back the next day."
           options={[{ value: "none", label: "No laundry this week" }, ...DAY_NAMES.map((d, i) => ({ value: String(i), label: d }))]}
@@ -86,7 +89,7 @@ export default function WeekView() {
                       ))}
                     </HStack>
                   ) : (
-                    <Text type="body">{`No outfit: the app needs ${day.missing.join(", ") || "more clean clothes"}.`}</Text>
+                    <Text type="body">{`No outfit: the app needs ${day.missing.map(missingLabel).join(", ") || "more clean clothes"}.`}</Text>
                   )}
                   {day.outfit && !day.isLocked && <Text type="supporting" color="secondary">{day.outfit.reason}</Text>}
                   {day.relaxed && <Text type="supporting">{day.relaxed}</Text>}
@@ -94,8 +97,8 @@ export default function WeekView() {
               </HStack>
 
               <HStack gap={3} wrap="wrap" vAlign="end">
-                <Selector label={`Style for ${weekdayLong(day.date)}`} size="sm" value={plan.styles[i]} options={STYLE_OPTIONS}
-                  onChange={(v) => v && change({ styles: plan.styles.map((s, j) => (j === i ? v : s)) })} />
+                <Selector label={`Occasion for ${weekdayLong(day.date)}`} size="sm" value={plan.days[i].occasion} options={OCCASION_OPTIONS}
+                  onChange={(v) => v && change({ days: plan.days.map((d, j) => (j === i ? { line: d.line, occasion: v as Plan["days"][number]["occasion"] } : d)) })} />
                 <ToggleButton label={locked ? "Locked" : "Lock this day"} size="sm" isPressed={locked} isDisabled={!day.outfit}
                   onPressedChange={(pressed) => {
                     const next = { ...plan.locked };

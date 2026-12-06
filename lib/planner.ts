@@ -1,27 +1,29 @@
-import { missingLabel, slotsOf, suggest, type Outfit, type WearEntry } from "./outfits";
-import { rulesFor, type Line } from "./occasions";
-import type { Item } from "./model";
-import { styleById } from "./styles";
+import { slotsOf, suggest, type MissingSlot, type Outfit, type WearEntry } from "./outfits";
+import { rulesFor, type Line, type OccasionId } from "./occasions";
+import type { Item, Plan } from "./model";
+import { STYLES } from "./styles";
 
 // Weekly planner (design doc §5.4): greedy, deterministic for a seed, laundry aware.
 
 export interface PlanInput {
   weekStart: string; // a Monday, YYYY-MM-DD
-  styles: string[]; // 7 style ids, Monday first
+  days: Plan["days"]; // 7 occasion days, Monday first
   locked: Record<number, string[]>; // day index -> item ids the user locked
   laundryDay: number | null; // 0 = Monday; laundry items come back the day after
   seed: number;
-  /** Which rulebook to use; "both" is menswear until Task 9 adds the occasion picker. */
-  line?: Line;
 }
 
 export interface PlanDay {
   date: string;
-  styleId: string;
+  occasion: OccasionId;
+  line: Line;
+  /** Optional style refinement (old style mode id), if the day has one. */
+  style?: string;
   outfit: Outfit | null;
   isLocked: boolean;
   relaxed: string | null; // which rule was loosened, in plain words
-  missing: string[];
+  /** Required slots that could not be filled; inLaundry says whether a laundry item would fill it. */
+  missing: MissingSlot[];
 }
 
 /** Max uses per week by category, then the order rules are loosened when the wardrobe is small. */
@@ -51,7 +53,9 @@ export function planWeek(wardrobe: Item[], input: PlanInput, wearLog: WearEntry[
   const log: WearEntry[] = [...wearLog];
   const days: PlanDay[] = Array.from({ length: 7 }, (_, i) => ({
     date: addDays(input.weekStart, i),
-    styleId: styleById(input.styles[i] ?? input.styles[0]).id,
+    occasion: (input.days[i] ?? input.days[0]).occasion,
+    line: (input.days[i] ?? input.days[0]).line,
+    style: (input.days[i] ?? input.days[0]).style,
     outfit: null,
     isLocked: false,
     relaxed: null,
@@ -76,11 +80,13 @@ export function planWeek(wardrobe: Item[], input: PlanInput, wearLog: WearEntry[
 
   for (let d = 0; d < 7; d++) {
     if (days[d].isLocked) continue;
-    const pool = availableOn(d).map((i) => (i.status === "laundry" ? { ...i, status: "clean" as const } : i));
+    // Laundry items that are not back yet stay in the pool as "laundry", so a missing slot can say "in the laundry".
+    const back = new Set(availableOn(d).map((i) => i.id));
+    const pool = wardrobe.filter((i) => i.status !== "worn_out").map((i) => (i.status === "laundry" && back.has(i.id) ? { ...i, status: "clean" as const } : i));
     for (const step of RELAX_STEPS) {
       const limit = (c: Item["category"]) => step.limits[c] ?? LIMITS[c];
       const exclude = new Set(pool.filter((i) => (uses.get(i.id) ?? 0) >= limit(i.category)).map((i) => i.id));
-      const s = suggest(pool, { rules: rulesFor("casual", input.line ?? "menswear"), style: styleById(days[d].styleId), date: days[d].date, wearLog: log, exclude, seed: input.seed * 31 + d });
+      const s = suggest(pool, { rules: rulesFor(days[d].occasion, days[d].line), style: STYLES.find((x) => x.id === days[d].style), date: days[d].date, wearLog: log, exclude, seed: input.seed * 31 + d });
       // A partial outfit (a required slot is missing) is not planned, as before.
       if (s.best && !s.missing.length) {
         days[d].outfit = s.best;
@@ -88,8 +94,8 @@ export function planWeek(wardrobe: Item[], input: PlanInput, wearLog: WearEntry[
         count(s.best.items, days[d].date);
         break;
       }
-      days[d].missing = s.missing.map(missingLabel);
-      if (s.missing.length && step === RELAX_STEPS[0] && pool.length === 0) break;
+      days[d].missing = s.missing;
+      if (s.missing.length && step === RELAX_STEPS[0] && !pool.some((i) => i.status === "clean")) break;
     }
   }
   return days;

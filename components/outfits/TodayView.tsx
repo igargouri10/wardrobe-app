@@ -13,26 +13,27 @@ import { missingLabel, suggest, type Outfit } from "@/lib/outfits";
 import { rulesFor } from "@/lib/occasions";
 import { styleById } from "@/lib/styles";
 import { localToday, monthDay, weekdayLong } from "@/lib/dates";
+import { defaultLine } from "@/lib/migrate";
 import { mondayOf } from "@/lib/planner";
 
 export default function TodayView() {
   const { status, state, logWear } = useWardrobe();
   const today = useMemo(() => localToday(), []);
   const planned = state?.plan && state.plan.weekStart === mondayOf(today)
-    ? state.plan.styles[(new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7] : undefined;
+    ? state.plan.days[(new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7] : undefined;
   const [styleId, setStyleId] = useState<string | null>(null);
   const [seed, setSeed] = useState(0);
   const [worn, setWorn] = useState<string | null>(null);
-  const style = styleById(styleId ?? planned ?? "minimalist");
+  const style = styleById(styleId ?? planned?.style ?? "minimalist"); // Task 9 replaces this with the occasion picker
 
   const result = useMemo(
     () => {
       if (!state) return null;
-      const line = state.profile.outfitsFor === "womenswear" ? "womenswear" : "menswear"; // "both" -> menswear until Task 9
-      const s = suggest(state.items, { rules: rulesFor("casual", line), style, date: today, wearLog: state.wearLog, offset: seed });
+      const line = planned?.line ?? defaultLine(state.profile.outfitsFor); // "both" -> menswear until Task 9
+      const s = suggest(state.items, { rules: rulesFor(planned?.occasion ?? "casual", line), style, date: today, wearLog: state.wearLog, offset: seed });
       return s.missing.length ? { best: null, alternatives: [], missing: s.missing } : s; // no partial outfits yet
     },
-    [state, style, today, seed],
+    [state, style, planned, today, seed],
   );
 
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
