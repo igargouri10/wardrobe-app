@@ -32,9 +32,15 @@ const RELAX_STEPS: { limits: Partial<Record<Item["category"], number>>; note: st
   { limits: {}, note: "" },
   { limits: { bottom: 3, shoes: 3 }, note: "Bottoms or shoes repeat a third time this week." },
   { limits: { bottom: 4, shoes: 4 }, note: "Bottoms or shoes repeat often this week: add more for more variety." },
-  { limits: { top: 2, bottom: 4, shoes: 4 }, note: "A top repeats this week: add more tops for more variety." },
-  { limits: { top: 7, bottom: 7, shoes: 7 }, note: "Repeats allowed: the wardrobe is too small for a varied week." },
+  { limits: { top: 2, bottom: 4, shoes: 4, dress: 2 }, note: "A top repeats this week: add more tops for more variety." },
+  { limits: { top: 7, bottom: 7, shoes: 7, dress: 7 }, note: "Repeats allowed: the wardrobe is too small for a varied week." },
 ];
+
+/** The profile decides the line unless it says "both": then each day keeps its own. */
+export function withProfileLine(days: Plan["days"], outfitsFor: string | undefined): Plan["days"] {
+  if (outfitsFor !== "menswear" && outfitsFor !== "womenswear") return days;
+  return days.map((d) => (d.line === outfitsFor ? d : { ...d, line: outfitsFor }));
+}
 
 export const addDays = (date: string, n: number) => {
   const d = new Date(`${date}T12:00:00Z`);

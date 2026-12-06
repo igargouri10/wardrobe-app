@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, mondayOf, planWeek, type PlanInput } from "./planner";
+import { addDays, mondayOf, planWeek, withProfileLine, type PlanInput } from "./planner";
 import { sampleWardrobe } from "./sample";
 import type { OccasionId } from "./occasions";
 import type { Item } from "./model";
@@ -22,7 +22,8 @@ describe("dates", () => {
 
 describe("planWeek", () => {
   it("plans 7 days and never repeats a top when there are enough", () => {
-    const many: Item[] = [...wardrobe, ...wardrobe.map((i) => ({ ...i, id: `${i.id}-b` }))];
+    // M6d: the sample has only 3 casual tops (2 tees, a sweater), so copy it three times to get 9.
+    const many: Item[] = [0, 1, 2].flatMap((n) => wardrobe.map((i) => ({ ...i, id: n ? `${i.id}-${n}` : i.id })));
     const days = planWeek(many, input());
     expect(days.every((d) => d.outfit)).toBe(true);
     const t = tops(days);
@@ -30,23 +31,25 @@ describe("planWeek", () => {
     expect(days.every((d) => d.relaxed === null)).toBe(true);
   });
   it("loosens rules in order and says so when the wardrobe is small", () => {
-    const days = planWeek(wardrobe, input()); // only 5 clean tops for 7 days
+    const days = planWeek(wardrobe, input()); // only 3 casual tops for 7 days
     expect(days.every((d) => d.outfit)).toBe(true);
     expect(days.some((d) => d.relaxed?.includes("A top repeats"))).toBe(true);
   });
   it("brings laundry back the day after laundry day", () => {
-    // Athletic/menswear allows shorts (not sweatpants, per the shipped rulebook) and the sample has one pair: wash it.
-    const shorts = wardrobe.find((i) => i.type === "shorts")!.id;
-    const wash = wardrobe.map((i) => (i.id === shorts ? { ...i, status: "laundry" as const } : i));
-    const without = planWeek(wash, input({ days: week("athletic") }));
-    expect(without.some((d) => d.outfit?.items.some((i) => i.id === shorts))).toBe(false);
-    const withLaundry = planWeek(wash, input({ days: week("athletic"), laundryDay: 2 }));
-    const daysWithShorts = withLaundry.map((d, i) => (d.outfit?.items.some((x) => x.id === shorts) ? i : -1)).filter((i) => i >= 0);
-    expect(daysWithShorts.length).toBeGreaterThan(0);
-    expect(Math.min(...daysWithShorts)).toBeGreaterThan(2);
-    // Before the shorts come back, those days are not dressed and say which slot is missing, with the laundry hint kept.
+    // M6d: the sample has no shorts any more. Casual takes jeans, chinos or trousers; wash every pair so the
+    // week has no bottom until the laundry comes back.
+    const bottoms = wardrobe.filter((i) => ["jeans", "chinos"].includes(i.type)).map((i) => i.id);
+    expect(bottoms.length).toBeGreaterThan(1);
+    const wash = wardrobe.map((i) => (bottoms.includes(i.id) ? { ...i, status: "laundry" as const } : i));
+    const uses = (days: ReturnType<typeof planWeek>) => days.map((d, n) => (d.outfit?.items.some((x) => bottoms.includes(x.id)) ? n : -1)).filter((n) => n >= 0);
+    expect(uses(planWeek(wash, input()))).toHaveLength(0);
+    const withLaundry = planWeek(wash, input({ laundryDay: 2 }));
+    const back = uses(withLaundry);
+    expect(back.length).toBeGreaterThan(0);
+    expect(Math.min(...back)).toBeGreaterThan(2);
+    // Before the pants come back, those days are not dressed and say which slot is missing, with the laundry hint kept.
     expect(withLaundry[0].outfit).toBeNull();
-    expect(withLaundry[0].missing.find((m) => m.slot === "bottom")?.inLaundry?.id).toBe(shorts);
+    expect(bottoms).toContain(withLaundry[0].missing.find((m) => m.slot === "bottom")?.inLaundry?.id);
   });
   it("keeps locked days and counts their pieces", () => {
     const locked = { 0: ["sample-01", "sample-07", "sample-13"] };
@@ -65,11 +68,14 @@ describe("planWeek", () => {
     const b = planWeek(wardrobe, input({ seed: 5 })).map((d) => d.outfit!.items.map((i) => i.id).join());
     expect(a).toEqual(b);
   });
-  it("plans a week from the sample wardrobe for casual, athletic and streetwear", () => {
-    for (const o of ["casual", "athletic", "streetwear"] as const) {
+  it("plans a week from the sample wardrobe for casual and streetwear", () => {
+    for (const o of ["casual", "streetwear"] as const) {
       const days = planWeek(wardrobe, input({ days: week(o) }));
       expect(days.filter((d) => d.outfit).length, o).toBe(7);
     }
+    // M6d: no shorts in the sample, so athletic is a missing-piece demo (bottom) rather than a planned week.
+    const athletic = planWeek(wardrobe, input({ days: week("athletic") }));
+    expect(athletic.every((d) => d.outfit === null && d.missing.some((m) => m.slot === "bottom"))).toBe(true);
   });
   it("mixes occasions, lines and styles per day", () => {
     const days: PlanInput["days"] = [
@@ -88,5 +94,37 @@ describe("planWeek", () => {
     const days = planWeek([], input());
     expect(days[0].outfit).toBeNull();
     expect(days[0].missing.some((m) => m.slot === "top")).toBe(true);
+  });
+});
+
+describe("withProfileLine", () => {
+  const menDays = week("casual", "menswear");
+  it("forces the profile's line on every day unless the profile says both", () => {
+    expect(withProfileLine(menDays, "womenswear").every((d) => d.line === "womenswear")).toBe(true);
+    expect(withProfileLine(week("casual", "womenswear"), "menswear").every((d) => d.line === "menswear")).toBe(true);
+    expect(withProfileLine(menDays, "both")).toBe(menDays);
+    expect(withProfileLine(menDays, undefined)).toBe(menDays);
+  });
+  it("keeps occasion and style", () => {
+    const out = withProfileLine(week("formal", "menswear", "minimalist"), "womenswear");
+    expect(out[0]).toEqual({ occasion: "formal", line: "womenswear", style: "minimalist" });
+  });
+  it("makes the planner use womenswear rules for a stored menswear plan", () => {
+    const days = planWeek(wardrobe, input({ days: withProfileLine(week("casual", "menswear"), "womenswear") }));
+    expect(days.every((d) => d.line === "womenswear")).toBe(true);
+  });
+});
+
+describe("dress repeats", () => {
+  const base = { addedOn: "2026-12-01", status: "clean" as const, seasons: ["spring", "summer", "fall", "winter"] as Item["seasons"], pattern: "plain" as const, fit: "regular" as const, sizeLabel: "M", formality: 2 };
+  const dressWardrobe: Item[] = [
+    { ...base, id: "d1", category: "dress", type: "dress", color: "navy" },
+    { ...base, id: "s1", category: "shoes", type: "sneakers", color: "white" },
+    { ...base, id: "s2", category: "shoes", type: "sneakers", color: "black" },
+  ];
+  it("allows the only dress to repeat once repeats are allowed", () => {
+    const days = planWeek(dressWardrobe, input({ days: week("casual", "womenswear") }));
+    expect(days.filter((d) => d.outfit?.items.some((i) => i.id === "d1")).length).toBeGreaterThan(1);
+    expect(days.some((d) => d.relaxed?.includes("Repeats allowed"))).toBe(true);
   });
 });

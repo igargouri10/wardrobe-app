@@ -26,7 +26,8 @@ describe("listing query", () => {
       sizeLabel: "32W x 30L", waistIn: 32, inseamIn: 30, fit: "slim", brand: "Levi's", formality: 2 } as Item;
     const q = queryFor(item);
     expect(q.size).toBe("32");
-    expect(keywords(q)).toBe("Levi's men's Indigo denim Jeans");
+    expect(keywords(q)).toBe("Levi's Indigo denim Jeans");
+    expect(keywords({ type: "heels", maxPrice: 150 })).toBe("Heels"); // no gendered word, so womenswear searches read right
     expect(ebaySearchUrl(q)).toMatch(/^https:\/\/www\.ebay\.com\/sch\/i\.html\?_nkw=Levi%27s/);
   });
 });

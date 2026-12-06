@@ -65,11 +65,11 @@ export function queryForSlot(m: MissingSlot, wardrobe: Item[], _profile: Profile
   return { type, ...(ok ? { size: ok } : {}), maxPrice: 150 };
 }
 
-/** Keywords for the search box: brand, men's, type, color. */
+/** Keywords for the search box: brand, color, type. No gendered word: the line is not part of the query. */
 export function keywords(q: SlotQuery): string {
   const type = TYPES.find((t) => t.value === q.type)!.label;
   const color = q.color ? colorInfo(q.color)?.label : undefined;
-  return [q.brand, "men's", color, type].filter(Boolean).join(" ");
+  return [q.brand, color, type].filter(Boolean).join(" ");
 }
 
 /** Plain eBay search link: the fallback when the API route is off or over quota. */

@@ -45,7 +45,7 @@ describe("import", () => {
     if (!r.ok) return;
     expect(r.data.version).toBe(3);
     expect(r.data.plan?.days[0]).toEqual({ occasion: "streetwear", line: "womenswear" });
-    expect(r.data.items).toHaveLength(15);
+    expect(r.data.items).toHaveLength(16);
   });
   it("v2 export with a style that no longer exists, or hand-edited, migrates that day to casual", () => {
     const r = parseImport(JSON.stringify(v2File(["gone-style", "Street!", "street", "street", "street", "street", "street"])));
@@ -53,6 +53,13 @@ describe("import", () => {
     if (!r.ok) return;
     expect(r.data.plan?.days.slice(0, 2).map((d) => d.occasion)).toEqual(["casual", "casual"]);
     expect(r.data.plan?.days[2].occasion).toBe("streetwear");
+  });
+  it("v2 export with a non-string or very long style imports, and that day becomes casual", () => {
+    const styles = [42, null, { a: 1 }, "x".repeat(100), "street", "street", "street"];
+    const r = parseImport(JSON.stringify({ ...v2File([]), plan: { ...old([]), styles } }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.data.plan?.days.map((d) => d.occasion)).toEqual(["casual", "casual", "casual", "casual", "streetwear", "streetwear", "streetwear"]);
   });
   it("v2 export without a plan imports with plan null", () => {
     const r = parseImport(JSON.stringify({ ...v2File([]), plan: null }));
@@ -79,5 +86,12 @@ describe("saved plan on load", () => {
     expect(s.plan?.days.map((d) => d.occasion)).toEqual(["streetwear", "business", "casual", "casual", "athletic", "casual", "casual"]);
     expect(s.plan?.days[1]).toEqual({ occasion: "business", line: "menswear", style: "old-money" });
     expect(s.plan?.seed).toBe(7);
+  });
+  it("a saved v2 plan with a hand-edited style still loads", async () => {
+    await deleteAll();
+    await loadState(sampleWardrobe);
+    await set("plan", { ...old([]), styles: [7, "y".repeat(100), "street", "street", "street", "street", "street"] }, (await import("idb-keyval")).createStore("wardrobe", "kv"));
+    const s = await loadState(sampleWardrobe);
+    expect(s.plan?.days.slice(0, 3).map((d) => d.occasion)).toEqual(["casual", "casual", "streetwear"]);
   });
 });

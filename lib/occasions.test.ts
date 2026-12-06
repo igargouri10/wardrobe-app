@@ -46,6 +46,24 @@ describe("occasion rules", () => {
     f.slots.push({ slot: "dress", required: true, types: ["dress"], oneOf: [["dress"], ["top", "bottom"]], why: "R1" });
     expect(validateRulebook([f])).toEqual([]);
   });
+  it("flags a oneOf option naming a slot the file does not define", () => {
+    const f = clone();
+    f.slots = f.slots.filter((s: { slot: string }) => s.slot !== "dress");
+    f.slots.push({ slot: "top", required: true, types: ["t-shirt"], oneOf: [["top", "bottom"], ["dress"]], why: "R1" });
+    expect(validateRulebook([f]).join()).toMatch(/oneOf names slot "dress"/);
+  });
+  it("flags an impossible date", () => {
+    const f = clone();
+    f.sources.S1.checked_on = "2025-13-45";
+    expect(validateRulebook([f]).join()).toMatch(/does not exist/);
+    f.sources.S1.checked_on = "2026-02-30";
+    expect(validateRulebook([f]).join()).toMatch(/does not exist/);
+  });
+  it("flags formality min above max", () => {
+    const f = clone();
+    f.formality = [4, 2];
+    expect(validateRulebook([f]).join()).toMatch(/formality min 4 is above max 2/);
+  });
   it("flags an unknown palette color", () => {
     const f = clone();
     f.palette.prefer.push("chartreuse");

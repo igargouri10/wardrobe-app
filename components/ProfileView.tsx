@@ -14,7 +14,7 @@ import MeasureInput from "@/components/MeasureInput";
 import { useWardrobe } from "@/components/WardrobeProvider";
 import { MEASUREMENTS, type Profile } from "@/lib/model";
 import { displayRange, fromDisplay, toDisplay } from "@/lib/units";
-import { parseImport, toExport } from "@/lib/store";
+import { IMPORT_MAX_CHARS, parseImport, toExport } from "@/lib/store";
 
 export default function ProfileView() {
   const { status, state, setProfile, importData, deleteAll } = useWardrobe();
@@ -118,7 +118,7 @@ export default function ProfileView() {
           <Button label="Delete all my data" variant="destructive" onClick={() => setConfirmOpen(true)} />
         </HStack>
         <FileInput label="Restore from a backup" accept="application/json,.json" value={importFile} onChange={onImport}
-          maxSize={5_000_000} status={message ? { type: message.type, message: message.text } : undefined}
+          maxSize={IMPORT_MAX_CHARS} status={message ? { type: message.type, message: message.text } : undefined}
           description="Replaces the clothes and measurements saved in this browser." />
       </VStack>
 

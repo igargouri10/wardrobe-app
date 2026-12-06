@@ -21,9 +21,11 @@ export default function Privacy() {
       </Text>
       <Text type="body">
         &ldquo;Add from photos&rdquo; cuts the clothing out of a photo on your device. The first time you use it,
-        your browser downloads three small models from huggingface.co (about 250 MB, saved in this browser). That
-        download sends no photo and nothing about you; the photos are still processed on your device. Only the
-        cut-out is saved, never the original photo.
+        your browser downloads three models from huggingface.co (about 250 MB, saved in this browser). That
+        download is an ordinary request to huggingface.co, which sees your IP address and browser like any website
+        you visit, but it carries no photo and no wardrobe data; the photos are still processed on your device. Only
+        the cut-out is saved. If you choose &ldquo;Use the whole photo&rdquo;, a downscaled copy of the photo is
+        saved instead, on this device only.
       </Text>
       <Text type="body">
         When you look for a replacement, the server receives only the search: the kind of item, the size label, the

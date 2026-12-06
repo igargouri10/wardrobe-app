@@ -184,8 +184,8 @@ export const planSchema = z.object({
 });
 export type Plan = z.infer<typeof planSchema>;
 
-/** Plans saved before M6 (v2): one style id per day. Migrated by migratePlan(). */
-export const planV2Schema = z.object({ ...planBase, styles: z.array(z.string().max(40)).length(7) });
+/** Plans saved before M6 (v2): one style id per day. Migrated by migratePlan(), which turns anything unknown into Casual. */
+export const planV2Schema = z.object({ ...planBase, styles: z.array(z.unknown()).length(7) });
 export type PlanV2 = z.infer<typeof planV2Schema>;
 
 const exportBase = {

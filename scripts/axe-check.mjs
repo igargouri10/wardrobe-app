@@ -26,7 +26,7 @@ for (const p of paths) {
 {
   const page = await (await browser.newContext()).newPage();
   await page.goto(`${base}/wardrobe`);
-  await page.getByText("These 15 pieces are an example").waitFor();
+  await page.getByText("These 16 pieces are an example").waitFor();
   await page.getByRole("button", { name: "Add from photos" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
