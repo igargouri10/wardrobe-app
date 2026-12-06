@@ -69,3 +69,6 @@ data/logs/
 data/profiles.yml
 .venv/
 __pycache__/
+
+# ONNX Runtime WASM, copied from node_modules by scripts/copy-ort.mjs
+public/ort/

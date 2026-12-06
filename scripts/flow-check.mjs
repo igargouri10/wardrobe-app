@@ -201,5 +201,51 @@ check(await p5.getByRole("main").locator('img[src^="data:image/jpeg"]').count() 
 check(uploads.length === 0, `no request uploads anything (${uploads.join(", ")})`);
 await ctx5.close();
 
+// 11. Add from photos (cut-out mocked in CI): review cards, type and color pre-filled, only valid cards are added.
+const ctx6 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p6 = await ctx6.newPage();
+p6.on("pageerror", (e) => errors.push(String(e)));
+const writes = [];
+p6.on("request", (r) => r.method() !== "GET" && writes.push(r.url()));
+await p6.goto(`${base}/wardrobe`);
+await p6.getByText("These 15 pieces are an example").waitFor();
+const shots = await p6.evaluate(() => ["#1f2a4d", "#7a1f1f"].map((fill) => {
+  const c = document.createElement("canvas"); c.width = 400; c.height = 300;
+  const g = c.getContext("2d"); g.fillStyle = "#fafafa"; g.fillRect(0, 0, 400, 300);
+  g.fillStyle = fill; g.fillRect(110, 70, 180, 160);
+  return c.toDataURL("image/png").split(",")[1];
+}));
+await p6.getByRole("button", { name: "Add from photos" }).click();
+const photosDialog = p6.getByRole("dialog");
+await photosDialog.locator('input[type="file"]').setInputFiles(shots.map((b, i) => ({ name: `shirt-${i}.png`, mimeType: "image/png", buffer: Buffer.from(b, "base64") })));
+const reviewCards = photosDialog.getByRole("group", { name: /^Photo \d of 2/ });
+await reviewCards.nth(1).getByLabel("Size on the label").waitFor();
+check((await reviewCards.count()) === 2, "two review cards appear");
+for (const [i, color] of [[0, /Navy/], [1, /Burgundy|Red/]]) {
+  check(await reviewCards.nth(i).getByRole("button", { name: /T-shirt/ }).isVisible(), `card ${i + 1} type preset is T-shirt`);
+  check(await reviewCards.nth(i).getByRole("button", { name: color }).isVisible(), `card ${i + 1} color is read from the photo`);
+}
+// Touch-up taps survive closing and reopening the panel, so Undo and Reset still work.
+await reviewCards.first().getByRole("button", { name: "Fix the cut-out" }).click();
+await reviewCards.first().getByRole("img", { name: /Tap it to fix/ }).click({ position: { x: 5, y: 5 } });
+await reviewCards.first().getByRole("button", { name: "Undo" }).and(p6.locator(":not([aria-disabled=true])")).waitFor();
+await reviewCards.first().getByRole("button", { name: "Close touch-up" }).click();
+await reviewCards.first().getByRole("button", { name: "Fix the cut-out" }).click();
+check(await reviewCards.first().getByRole("button", { name: "Reset" }).getAttribute("aria-disabled") !== "true", "Undo and Reset stay enabled after reopening touch-up");
+await reviewCards.first().getByRole("button", { name: "Close touch-up" }).click();
+await reviewCards.nth(1).getByLabel("Size on the label").fill("M");
+await photosDialog.getByRole("button", { name: "Add 2 to wardrobe" }).click();
+await reviewCards.first().getByText("Enter a size").first().waitFor();
+check((await reviewCards.count()) === 1, "the card without a size stays");
+await photosDialog.getByRole("button", { name: "Cancel" }).click();
+await photosDialog.waitFor({ state: "detached" });
+await p6.getByText("1 piece, saved in this browser.").waitFor();
+await p6.waitForTimeout(500);
+await p6.reload();
+await p6.getByText("1 piece, saved in this browser.").waitFor();
+check(await p6.getByRole("main").locator('img[src^="data:image/webp"], img[src^="data:image/jpeg"]').count() === 1, "cut-out photo survives reload in the grid");
+check(writes.length === 0, `no request uploads anything (${writes.join(", ")})`);
+await ctx6.close();
+
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();

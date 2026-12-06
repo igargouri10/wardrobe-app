@@ -23,7 +23,7 @@ describe("store", () => {
 
 describe("export / import", () => {
   const state = {
-    profile: { unitSystem: "us" as const, fitPreference: "regular" as const, waistCm: 81 }, items: sampleWardrobe(), isSample: false,
+    profile: { unitSystem: "us" as const, fitPreference: "regular" as const, outfitsFor: "both" as const, waistCm: 81 }, items: sampleWardrobe(), isSample: false,
     wearLog: [{ itemId: "sample-01", date: "2026-12-04" }],
     plan: { weekStart: "2026-11-30", styles: Array(7).fill("street"), locked: { "2": ["sample-01"] }, laundryDay: 3, seed: 4 },
   };
