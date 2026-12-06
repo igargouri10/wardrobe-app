@@ -112,6 +112,23 @@ await p2.getByRole("option", { name: "Monday" }).click();
 await p2.waitForTimeout(300);
 check((await weekText()).includes("Grey joggers"), "after Monday laundry, the joggers come back later in the week");
 
+// A day missing pieces (Business, loafers in the laundry; the planner plans no partial outfit) says why and offers no log or lock.
+await p2.goto(`${base}/wardrobe`);
+await p2.getByRole("button", { name: /^Brown loafers/ }).focus();
+await p2.keyboard.press("Enter");
+await p2.getByRole("button", { name: "Put in laundry" }).click();
+await p2.keyboard.press("Escape");
+await p2.goto(`${base}/week`);
+await p2.getByRole("heading", { name: "Your week" }).waitFor();
+await p2.getByRole("combobox", { name: /Laundry day/ }).click();
+await p2.getByRole("option", { name: "No laundry this week" }).click();
+await p2.getByRole("combobox", { name: /Occasion for the whole week/ }).click();
+await p2.getByRole("option", { name: "Business" }).click();
+await p2.waitForTimeout(300);
+check((await p2.getByText(/in the laundry/).count()) >= 1, "the partial day names the piece in the laundry");
+check((await p2.getByRole("button", { name: "I'm wearing this today" }).count()) === 0, "a partial day cannot be logged as worn");
+check((await p2.getByRole("button", { name: "Lock this day" }).first().isDisabled()), "a partial day cannot be locked");
+
 // 8. Size at other brands: estimated from a piece you own, then from your measurements.
 const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const p3 = await ctx3.newPage();
