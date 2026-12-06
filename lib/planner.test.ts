@@ -33,10 +33,12 @@ describe("planWeek", () => {
     expect(days.some((d) => d.relaxed?.includes("A top repeats"))).toBe(true);
   });
   it("brings laundry back the day after laundry day", () => {
-    const joggers = "sample-09"; // in the laundry in the sample
-    const without = planWeek(wardrobe, input({ styles: Array(7).fill("athletic") }));
+    // Casual rules allow jeans, chinos and trousers (not the sample's joggers): put the chinos in the laundry.
+    const joggers = "sample-08";
+    const wash = wardrobe.map((i) => (i.id === joggers ? { ...i, status: "laundry" as const } : i));
+    const without = planWeek(wash, input({ styles: Array(7).fill("athletic") }));
     expect(without.some((d) => d.outfit?.items.some((i) => i.id === joggers))).toBe(false);
-    const withLaundry = planWeek(wardrobe, input({ styles: Array(7).fill("athletic"), laundryDay: 2 }));
+    const withLaundry = planWeek(wash, input({ styles: Array(7).fill("athletic"), laundryDay: 2 }));
     const daysWithJoggers = withLaundry.map((d, i) => (d.outfit?.items.some((x) => x.id === joggers) ? i : -1)).filter((i) => i >= 0);
     expect(daysWithJoggers.length).toBeGreaterThan(0);
     expect(Math.min(...daysWithJoggers)).toBeGreaterThan(2);

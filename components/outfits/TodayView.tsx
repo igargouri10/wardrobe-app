@@ -9,7 +9,8 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { useWardrobe } from "@/components/WardrobeProvider";
 import OutfitFan from "./OutfitFan";
 import StylePicker from "./StylePicker";
-import { suggest, type Outfit } from "@/lib/outfits";
+import { missingLabel, suggest, type Outfit } from "@/lib/outfits";
+import { rulesFor } from "@/lib/occasions";
 import { styleById } from "@/lib/styles";
 import { localToday, monthDay, weekdayLong } from "@/lib/dates";
 import { mondayOf } from "@/lib/planner";
@@ -25,7 +26,12 @@ export default function TodayView() {
   const style = styleById(styleId ?? planned ?? "minimalist");
 
   const result = useMemo(
-    () => (state ? suggest(state.items, { style, date: today, wearLog: state.wearLog, offset: seed }) : null),
+    () => {
+      if (!state) return null;
+      const line = state.profile.outfitsFor === "womenswear" ? "womenswear" : "menswear"; // "both" -> menswear until Task 9
+      const s = suggest(state.items, { rules: rulesFor("casual", line), style, date: today, wearLog: state.wearLog, offset: seed });
+      return s.missing.length ? { best: null, alternatives: [], missing: s.missing } : s; // no partial outfits yet
+    },
     [state, style, today, seed],
   );
 
@@ -63,7 +69,7 @@ export default function TodayView() {
         </VStack>
       ) : (
         <VStack gap={3} hAlign="start">
-          <Text type="body">{`To suggest an outfit the app needs ${result.missing.join(", ")}.`}</Text>
+          <Text type="body">{`To suggest an outfit the app needs ${result.missing.map(missingLabel).join(", ") || "pieces that fit the rules"}.`}</Text>
           <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
         </VStack>
       )}
