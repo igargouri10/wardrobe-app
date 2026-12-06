@@ -77,11 +77,11 @@
       "source": "S1"
     },
     "R2": {
-      "text": "Beige chinos, olive military trousers or dark indigo denim are easy weekend bottoms.",
-      "source": "S2"
+      "text": "A straight or relaxed-taper jean in rigid denim is the most versatile casual trouser.",
+      "source": "S1"
     },
     "R3": {
-      "text": "A longer casual jacket, like a chore coat or field jacket, covers an untucked shirt or long cardigan neatly.",
+      "text": "A boxy work jacket that sits at the waist, or a textured knit, is the easy casual layer.",
       "source": "S2"
     },
     "R4": {
@@ -97,7 +97,11 @@
       "source": "S1"
     },
     "R7": {
-      "text": "A T-shirt under an untucked flannel shirt is a dependable weekend base.",
+      "text": "A mid-weight cotton button-up, a classic oxford or blue stripes, is a staple you can style as you like.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "When it turns cold, roomy corduroy trousers are a soft, hard-wearing casual option.",
       "source": "S2"
     }
   },
@@ -112,11 +116,13 @@
       "updated": "2026-07-09"
     },
     "S2": {
-      "publisher": "Permanent Style",
-      "title": "A weekend outfit: Chinos and chore",
-      "url": "https://www.permanentstyle.com/2026/11/a-weekend-outfit-chinos-and-chore.html",
-      "published": "2026-11-30",
-      "checked_on": "2026-12-05"
+      "publisher": "InsideHook",
+      "author": "Paolo Sandoval",
+      "title": "The Fall Essentials That Every Well-Dressed Guy Needs to Own",
+      "url": "https://www.insidehook.com/style/fall-style-essentials-men",
+      "published": "2026-10-26",
+      "checked_on": "2026-12-06",
+      "updated": "2026-10-26"
     }
   }
 }

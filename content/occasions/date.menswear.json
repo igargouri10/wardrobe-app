@@ -66,12 +66,11 @@
   ],
   "palette": {
     "prefer": [
-      "navy",
-      "indigo",
-      "white",
-      "grey",
-      "light-blue",
       "black",
+      "white",
+      "indigo",
+      "navy",
+      "grey",
       "brown"
     ],
     "why": "R7"
@@ -86,7 +85,7 @@
   ],
   "rules": {
     "R1": {
-      "text": "Blue jeans with a navy knit over an oxford shirt or white tee is a reliable first-date formula.",
+      "text": "A layered knit, like a cable sweater, or a relaxed button-down worn slightly open strikes the right balance.",
       "source": "S2"
     },
     "R2": {
@@ -106,15 +105,15 @@
       "source": "S1"
     },
     "R6": {
-      "text": "Even a dressier date look can skip the tie: a shirt and jacket reads respectful yet approachable.",
+      "text": "For a smarter dinner, drop the tie and office jacket; a leather jacket or good cardigan works better.",
       "source": "S2"
     },
     "R7": {
-      "text": "Classic menswear blues, or a black tee with dark indigo jeans, look good without drawing focus.",
+      "text": "A quality black or white tee with dark-wash jeans is a classic base for a night out.",
       "source": "S2"
     },
     "R8": {
-      "text": "Save loud or statement pieces for later dates so the clothes never become the centre of attention.",
+      "text": "Keep shoes and details subtle rather than flashy, so the outfit never looks try-hard.",
       "source": "S2"
     }
   },
@@ -129,11 +128,12 @@
       "updated": "2026-10-16"
     },
     "S2": {
-      "publisher": "Permanent Style",
-      "title": "What do you wear on a date?",
-      "url": "https://www.permanentstyle.com/2025/12/what-do-you-wear-on-a-date.html",
-      "published": "2025-12-31",
-      "checked_on": "2026-12-05"
+      "publisher": "InsideHook",
+      "author": "Dani Brand",
+      "title": "Take It From a Woman: Date-Night Outfits That Actually Hit",
+      "url": "https://www.insidehook.com/take-it-from-a-woman/good-date-night-outfits",
+      "published": "2026-10-14",
+      "checked_on": "2026-12-06"
     }
   }
 }
