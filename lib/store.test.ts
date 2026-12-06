@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
-import { deleteAll, loadState, parseImport, saveState, toExport } from "./store";
+import { IMPORT_MAX_CHARS, deleteAll, loadState, parseImport, saveState, toExport } from "./store";
 import { sampleWardrobe } from "./sample";
 
 describe("store", () => {
@@ -33,6 +33,19 @@ describe("export / import", () => {
     expect(r.ok && r.data.profile.waistCm).toBe(81);
     expect(r.ok && r.data.wearLog).toHaveLength(1);
     expect(r.ok && r.data.plan?.laundryDay).toBe(3);
+    expect(r.ok && r.data.plan?.days).toEqual(state.plan.days);
+    expect(r.ok && r.data.plan?.locked).toEqual({ "2": ["sample-01"] });
+    expect(r.ok && r.data.plan?.seed).toBe(4);
+  });
+  it("imports a backup of many photo items, larger than the old 5 MB limit", () => {
+    const photo = `data:image/webp;base64,${"A".repeat(40_000)}`;
+    const items = Array.from({ length: 100 }, (_, i) => ({ ...state.items[0], id: `p-${i}`, photo, photoSource: "cutout" as const }));
+    const text = JSON.stringify(toExport({ ...state, items }));
+    expect(text.length).toBeGreaterThan(4_000_000);
+    const r = parseImport(text);
+    expect(r.ok && r.data.items).toHaveLength(100);
+    const huge = parseImport("x".repeat(IMPORT_MAX_CHARS + 1));
+    expect(huge).toEqual({ ok: false, error: expect.stringContaining("too large") });
   });
   it("still imports version 1 backups (from M1)", () => {
     const v1 = { app: "wardrobe", version: 1, exportedAt: "2026-12-05T00:00:00Z", profile: state.profile, items: state.items };
