@@ -39,3 +39,6 @@ export function sampleWardrobe(today = new Date()): Item[] {
     ...r,
   }));
 }
+
+/** True for the sample wardrobe's illustrated pieces (no photo): the UI labels them "Example". */
+export const isExampleItem = (item: { id: string; photo?: string }): boolean => item.id.startsWith("sample-") && !item.photo;
