@@ -1,7 +1,10 @@
 import { AutoProcessor, RawImage, SamModel, env, pipeline } from "@huggingface/transformers";
 import { dominantColor, blobToDataUrl, canvasToDataUrl, downscale } from "../photo";
 import type { CutoutResult, Guess, Stage, TouchPoint, WorkerReply, WorkerRequest } from "./client";
-import { backgroundColor, combine, cropBox, garmentPixels, keepLargePieces, pickMask, pickPoints, pickPrompts, type Point } from "./mask";
+import {
+  backgroundColor, chooseProposal, combine, cropBox, garmentPixels, keepLargePieces, pickMask, pickPoints, pickPrompts,
+  touchUpPrompts, type Point,
+} from "./mask";
 import { MODELS, clipLabels } from "./models";
 
 // Web Worker: background removal (ormbg) -> prompt points -> SlimSAM -> mask cleanup -> WebP -> CLIP.
@@ -94,6 +97,10 @@ type Entry = {
   alpha: Uint8Array;
   auto: { points: Point[]; labels: (0 | 1)[]; guided: boolean };
   bg: [number, number, number];
+  /** Garment/background-like classes when color guided the first cut, else null. */
+  cls: Uint8Array | null;
+  /** The point set whose proposal the user saw; touch-ups start from it. */
+  base: { points: Point[]; labels: (0 | 1)[] };
   embeddings: Record<string, unknown> | null;
   guesses: Guess[];
 };
@@ -132,7 +139,7 @@ async function alphaOf(out: unknown, w: number, h: number): Promise<Uint8Array> 
 }
 
 /** SlimSAM's three mask proposals (1 = garment) for the given points, and the index of the best IoU. */
-async function samMasks(m: Models, e: Entry, points: Point[], labels: number[]): Promise<{ masks: Uint8Array[]; best: number }> {
+async function samMasks(m: Models, e: Entry, points: Point[], labels: number[]): Promise<{ masks: Uint8Array[]; best: number; scores: number[] }> {
   const inputs = await m.processor(e.raw, { input_points: [[points]], input_labels: [[labels]] });
   e.embeddings ??= await m.sam.get_image_embeddings(inputs);
   const out = await m.sam({ ...inputs, ...e.embeddings });
@@ -148,7 +155,7 @@ async function samMasks(m: Models, e: Entry, points: Point[], labels: number[]):
     for (let i = 0; i < plane; i++) mask[i] = data[k * plane + i] ? 1 : 0;
     out3.push(mask);
   }
-  return { masks: out3, best };
+  return { masks: out3, best, scores: Array.from(scores) };
 }
 
 /** Best-IoU SlimSAM mask for the given points. */
@@ -170,7 +177,11 @@ async function autoMask(m: Models, e: Entry): Promise<Uint8Array | null> {
   const plain = pickPoints(e.alpha, e.w, e.h);
   const alt = await samMasks(m, e, plain, plain.map(() => 1));
   const all = [...guided.masks, ...alt.masks];
-  return all[pickMask(all, e.alpha, garmentPixels(e.alpha, e.rgba, e.w, e.h, e.bg, BG_DISTANCE))];
+  e.cls = garmentPixels(e.alpha, e.rgba, e.w, e.h, e.bg, BG_DISTANCE);
+  const k = pickMask(all, e.alpha, e.cls);
+  // Remember which point set won, so a touch-up edits this cut rather than a different one.
+  if (k >= guided.masks.length) e.base = { points: plain, labels: plain.map(() => 1 as const) };
+  return all[k];
 }
 
 /** Cropped WebP with alpha, quality stepped down from 0.85 until it fits. */
@@ -235,7 +246,7 @@ async function cut(id: string, bitmap: ImageBitmap, stage: (s: Stage) => void): 
       const alpha = await alphaOf(await m.background(raw), w, h);
       const bg = backgroundColor(rgba, w, h);
       const auto = pickPrompts(alpha, rgba, w, h, bg, BG_DISTANCE, 0);
-      const e: Entry = { w, h, rgba, raw, alpha, auto, bg, embeddings: null, guesses: [] };
+      const e: Entry = { w, h, rgba, raw, alpha, auto, bg, cls: null, base: auto, embeddings: null, guesses: [] };
       const sam = await autoMask(m, e);
       stage("naming");
       e.guesses = await name(m, raw); // also for "no-garment", so a touch-up result has guesses
@@ -256,10 +267,13 @@ async function touchUp(id: string, taps: TouchPoint[]): Promise<CutoutResult | "
   remember(id, e);
   try {
     return await withModels(async (m) => {
-      const points: Point[] = [...e.auto.points, ...taps.map((t): Point => [Math.round(t.x * (e.w - 1)), Math.round(t.y * (e.h - 1))])];
-      const labels = [...e.auto.labels, ...taps.map((t) => (t.positive ? 1 : 0))];
+      const { points, labels } = touchUpPrompts(e.base, taps, e.w, e.h);
       if (!points.length) return { ok: false, id, reason: "no-garment", fallbackDataUrl: await fallbackFor(e.rgba, e.w, e.h) } as CutoutResult;
-      return finish(id, e, await samMask(m, e, points, labels));
+      const tapPoints = points.slice(e.base.points.length);
+      const pos = tapPoints.filter((_, j) => taps[j].positive);
+      const neg = tapPoints.filter((_, j) => !taps[j].positive);
+      const { masks, scores } = await samMasks(m, e, points, labels);
+      return finish(id, e, masks[chooseProposal(masks, scores, e.alpha, e.cls, pos, neg, e.w)]);
     });
   } catch (err) {
     if (err instanceof RestartOnWasm) return "restart";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backgroundColor, combine, cropBox, keepLargePieces, pickMask, pickPoints, pickPrompts } from "./mask";
+import { backgroundColor, chooseProposal, colorDistance, combine, cropBox, keepLargePieces, pickMask, pickPoints, pickPrompts, touchUpPrompts } from "./mask";
 
 const W = 20;
 const H = 20;
@@ -189,5 +189,57 @@ describe("pickMask", () => {
     const clean = new Uint8Array([1, 1, 0, 0]);
     const tooSmall = new Uint8Array([1, 0, 0, 0]);
     expect(pickMask([withBed, clean, tooSmall], alpha, cls)).toBe(1);
+  });
+});
+
+describe("colorDistance", () => {
+  const bed: [number, number, number] = [190, 183, 168];
+  it("ignores lighting at normal brightness: shadowed and lit white sheet are close", () => {
+    expect(colorDistance(245, 240, 232, bed)).toBeLessThan(15);
+  });
+  it("separates a colored garment from the bed at normal brightness", () => {
+    expect(colorDistance(40, 70, 150, bed)).toBeGreaterThan(60);
+  });
+  it("treats near-black pixels as far from a light background, stably", () => {
+    const d = [colorDistance(2, 1, 0, bed), colorDistance(10, 10, 10, bed), colorDistance(0, 0, 0, bed)];
+    for (const x of d) expect(x).toBeGreaterThan(100);
+    expect(Math.max(...d) - Math.min(...d)).toBeLessThan(30);
+  });
+});
+
+describe("touch-up", () => {
+  it("starts from the point set that won the first cut, then the taps", () => {
+    const base = { points: [[3, 3], [6, 6]] as [number, number][], labels: [1, 1] as (0 | 1)[] };
+    const { points, labels } = touchUpPrompts(base, [{ x: 0, y: 1, positive: false }], 11, 21);
+    expect(points).toEqual([[3, 3], [6, 6], [0, 20]]);
+    expect(labels).toEqual([1, 1, 0]);
+  });
+
+  it("keeps the bed out on a touch-up when color guided the first cut", () => {
+    const alpha = new Uint8Array(4).fill(255);
+    const cls = new Uint8Array([1, 1, 2, 2]); // sleeve, body, bed, bed
+    const withBed = new Uint8Array([1, 1, 1, 1]);
+    const clean = new Uint8Array([1, 1, 0, 0]);
+    // IoU prefers the mask with bed; the tap at pixel 0 (sleeve) is in both.
+    expect(chooseProposal([withBed, clean], [0.99, 0.9], alpha, cls, [[0, 0]], [], 4)).toBe(1);
+  });
+
+  it("never picks a proposal that ignores a tap", () => {
+    const alpha = new Uint8Array(4).fill(255);
+    const cls = new Uint8Array([2, 1, 1, 2]);
+    const keepsTap = new Uint8Array([1, 1, 1, 0]); // keeps the positive tap at pixel 0
+    const dropsTap = new Uint8Array([0, 1, 1, 0]); // cleaner, but drops the tapped pixel
+    expect(chooseProposal([dropsTap, keepsTap], [0.99, 0.5], alpha, cls, [[0, 0]], [], 4)).toBe(1);
+    // A negative tap at pixel 2 rules out proposals that keep it.
+    const keepsBed = new Uint8Array([1, 1, 1, 0]);
+    const dropsBed = new Uint8Array([1, 1, 0, 0]);
+    expect(chooseProposal([keepsBed, dropsBed], [0.99, 0.5], alpha, null, [], [[2, 0]], 4)).toBe(1);
+  });
+
+  it("uses IoU when color didn't guide the first cut", () => {
+    const alpha = new Uint8Array(4).fill(255);
+    const a = new Uint8Array([1, 1, 1, 1]);
+    const b = new Uint8Array([1, 1, 0, 0]);
+    expect(chooseProposal([a, b], [0.7, 0.9], alpha, null, [], [], 4)).toBe(1);
   });
 });
