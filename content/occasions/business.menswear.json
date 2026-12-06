@@ -1,0 +1,156 @@
+{
+  "occasion": "business",
+  "line": "menswear",
+  "label": "Business",
+  "blurb": "Office-ready business casual: a collared shirt, tailored trousers or chinos, a blazer or knit, leather shoes.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "dress-shirt",
+        "shirt",
+        "sweater"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "trousers",
+        "chinos",
+        "jeans"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "blazer",
+        "suit-jacket",
+        "cardigan"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "loafers",
+        "oxfords",
+        "derbies",
+        "chelsea-boots"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [
+    {
+      "types": [
+        "t-shirt",
+        "polo",
+        "graphic-tee",
+        "hoodie"
+      ],
+      "why": "R5"
+    },
+    {
+      "types": [
+        "shorts",
+        "joggers",
+        "sweatpants",
+        "cargo",
+        "leggings"
+      ],
+      "why": "R6"
+    },
+    {
+      "types": [
+        "sneakers",
+        "high-top-sneakers",
+        "running-shoes",
+        "sandals"
+      ],
+      "why": "R7"
+    }
+  ],
+  "palette": {
+    "prefer": [
+      "navy",
+      "grey",
+      "charcoal",
+      "white",
+      "light-blue",
+      "pink",
+      "brown"
+    ],
+    "why": "R8"
+  },
+  "patterns": {
+    "max_bold": 0,
+    "why": "R9"
+  },
+  "formality": [
+    3,
+    4
+  ],
+  "rules": {
+    "R1": {
+      "text": "Start from a long-sleeved collared button-down; a fitted knit over the collar can stand in for a jacket.",
+      "source": "S1"
+    },
+    "R2": {
+      "text": "Choose sharp trousers or chinos; jeans only pass when dark, very good quality and allowed by the office.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "A good blazer anchors the look, with a cardigan or light sweater as the softer alternative.",
+      "source": "S2"
+    },
+    "R4": {
+      "text": "Leather dress shoes such as loafers, oxfords or derbies are the safe pick, with suede boots once confident.",
+      "source": "S1"
+    },
+    "R5": {
+      "text": "Polo shirts and tees fall below business casual, so leave them for the weekend.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Shorts and athletic trousers are out of place at the office.",
+      "source": "S1"
+    },
+    "R7": {
+      "text": "A traditional business casual wardrobe leaves sneakers out; save them for more casual offices.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "Begin with neutrals: navy or grey tailoring, white or pale blue shirts, brown leather.",
+      "source": "S1"
+    },
+    "R9": {
+      "text": "Add simple patterns only once comfortable, and skip loud or busy ones.",
+      "source": "S1"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Man of Many",
+      "author": "Jacob Osborn",
+      "title": "The Definitive Guide to Business Casual for Men",
+      "url": "https://manofmany.com/style/business-casual-for-men",
+      "published": "2025-11-15",
+      "checked_on": "2026-12-05",
+      "updated": "2025-11-15"
+    },
+    "S2": {
+      "publisher": "Who What Wear",
+      "author": "Bobby Schuessler",
+      "title": "I Work in Fashion—My 5-Piece Business Casual Capsule Wardrobe Never Includes This One Item",
+      "url": "https://www.whowhatwear.com/fashion/trends/what-is-business-casual-2026",
+      "published": "2026-06-08",
+      "checked_on": "2026-12-05"
+    }
+  }
+}

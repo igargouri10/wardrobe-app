@@ -1,0 +1,142 @@
+{
+  "occasion": "date",
+  "line": "womenswear",
+  "label": "Date",
+  "blurb": "Polished but relaxed: a slip or little red dress, or jeans with a nice top, under a sleek coat, with heels or smart flats.",
+  "slots": [
+    {
+      "slot": "dress",
+      "required": true,
+      "types": [
+        "dress",
+        "jumpsuit"
+      ],
+      "oneOf": [
+        [
+          "dress"
+        ],
+        [
+          "top",
+          "bottom"
+        ]
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "top",
+      "required": false,
+      "types": [
+        "blouse",
+        "tank",
+        "t-shirt",
+        "sweater"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "bottom",
+      "required": false,
+      "types": [
+        "jeans",
+        "skirt",
+        "trousers"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "coat",
+        "jacket",
+        "blazer",
+        "cardigan"
+      ],
+      "why": "R4"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "heels",
+        "flats",
+        "boots",
+        "loafers"
+      ],
+      "why": "R5"
+    }
+  ],
+  "avoid": [],
+  "palette": {
+    "prefer": [
+      "black",
+      "red",
+      "pink",
+      "burgundy",
+      "cream",
+      "indigo"
+    ],
+    "why": "R6"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R7"
+  },
+  "formality": [
+    2,
+    4
+  ],
+  "rules": {
+    "R1": {
+      "text": "A slip dress or a little red dress makes an easy one-piece date look, topped with a statement jacket.",
+      "source": "S1"
+    },
+    "R2": {
+      "text": "Jeans and a nice top is the dependable high-low date formula that rarely looks out of place.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Balance a dressier top with dark straight-leg jeans.",
+      "source": "S1"
+    },
+    "R4": {
+      "text": "In cold weather, a sleek topcoat or leather trench looks far more elegant than a padded jacket.",
+      "source": "S2"
+    },
+    "R5": {
+      "text": "Comfort matters, so a smart flat is a perfectly good swap for heels.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Red and pink suit a romantic evening, and head-to-toe black is a comfortable, chic fallback.",
+      "source": "S1"
+    },
+    "R7": {
+      "text": "Interest comes from details such as lace or a sheer layer rather than from loud prints.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "Match the outfit to the plan: a baby tee and straight jeans for coffee, a slinky black dress for a gala.",
+      "source": "S2"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Marie Claire UK",
+      "author": "Clementina Jackson",
+      "title": "6 Simple Yet Impactful Date Night Outfit Ideas to Bookmark Now for Valentine's Day",
+      "url": "https://www.marieclaire.co.uk/fashion/shopping/date-night-outfits",
+      "published": "2026-02-10",
+      "checked_on": "2026-12-05",
+      "updated": "2026-02-10"
+    },
+    "S2": {
+      "publisher": "Who What Wear",
+      "author": "Ruby Ford-Dunker",
+      "title": "6 Celebrity Date-Night Outfits I'm Stealing for Fall",
+      "url": "https://www.whowhatwear.com/fashion/outfit-ideas/fall-date-night-outfits",
+      "published": "2026-10-28",
+      "checked_on": "2026-12-05"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { VStack } from "@astryxdesign/core/Stack";
 import { Heading, Text } from "@astryxdesign/core/Text";
+import { rulesLastChecked } from "@/lib/occasions";
+import { longDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -34,6 +36,10 @@ export default function Privacy() {
         Size charts come from each brand&apos;s public size guide, with a link to the source. The site sets no
         cookies, uses no analytics or session recording, and loads its fonts from this site. &ldquo;Delete all my
         data&rdquo; on My measurements erases everything the app saved in this browser.
+      </Text>
+      <Text type="body">
+        Outfit rules come from published dress-code guides, each linked under &ldquo;Why this works&rdquo;. They are
+        applied on your device. {`Rules last checked: ${longDate(rulesLastChecked())}`}
       </Text>
     </VStack>
   );
