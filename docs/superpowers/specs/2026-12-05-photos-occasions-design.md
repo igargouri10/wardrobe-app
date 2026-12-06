@@ -85,7 +85,7 @@ The test code is throwaway; the pipeline gets rebuilt properly in the app.
 2. Run ormbg to get an alpha mask A.
 3. Pick 4 positive points inside A, each the mask pixel nearest one of the quadrant centres (30%/70% across, 25%/75% down) of A's bounding box.
 4. Run SlimSAM with those points and take the mask M with the best IoU score.
-5. Final mask = M ∧ (A > 100). Keep the largest 4-connected component.
+5. Final mask = M ∧ (A > 100). Keep every 4-connected component at least 25% the size of the largest, so both shoes of a pair survive and specks are dropped.
 6. Crop to the mask's bounding box plus 4% padding. Encode as WebP with alpha, quality 0.85, max 600 KB.
 7. Run CLIP zero-shot over the app's type list as "a photo of {label}". Keep the top 3.
 
@@ -199,11 +199,11 @@ The engine is the existing scorer (`lib/outfits.ts`) with the occasion rules app
 - **Wardrobe gaps:** the Wardrobe page gets a section, collapsed by default. It lists the occasions the wardrobe can't dress for and the single piece that would unlock each one.
 
 ## 8. Sample wardrobe
-First visitors see real photos, not illustrations. **User decision (2026-12-05): use the user's own 11 photos** (white tee, purple tee, blue sweater, navy quarter-zip, black hoodie, red hoodie, varsity jacket, Lee jeans, light jeans, khaki chinos, brown sweatpants).
+First visitors see real photos, not illustrations. **User decision (2026-12-05): use the user's own 14 photos** (white tee, purple tee, blue sweater, navy quarter-zip, black hoodie, red hoodie, varsity jacket, Lee jeans, light jeans, khaki chinos, brown sweatpants, orange running shoes, Adidas low-top sneakers, white Converse high-tops).
 - **Only the cut-outs ship**, as WebP files with alpha in `public/sample/`, produced by the app's own pipeline. The original photos are never committed: they show the room and the user's legs.
 - Re-encoding drops all EXIF and location data. A test asserts the sample files have no EXIF.
-- **Fix-ups:** any cut-out with a visible flaw (in the test, the chinos' leg strip and the quarter-zip's zipper gap) is fixed with the touch-up tool before export, and the user signs off on the final 11.
-- **Gaps:** the sample has no shoes, accessories or womenswear. Those slots keep their illustrations, labelled "Example", until the user adds photos. The missing-piece feature shows on the sample: for example, formal is missing dress shoes and a suit jacket.
+- **Fix-ups:** any cut-out with a visible flaw (in the test, the chinos' leg strip, the quarter-zip's zipper gap, and the Adidas pair: one heel cut off, the other's black stripes dropped) is fixed with the touch-up tool before export, and the user signs off on the final 14.
+- **Gaps:** the sample has no dress shoes, accessories or womenswear. Those slots keep their illustrations, labelled "Example", until the user adds photos. The missing-piece feature shows on the sample: for example, formal is missing dress shoes and a suit jacket.
 
 ## 9. Left to the builder
 - Worker and message protocol, the progress UI and the Astryx component choice for the review list.
@@ -224,5 +224,6 @@ First visitors see real photos, not illustrations. **User decision (2026-12-05):
 ## 10. Decisions log
 - Rules: a curated, cited rulebook (not a live AI stylist). User, 2026-12-05.
 - Photo pipeline: on-device; approach D picked after testing on the user's photos. User, 2026-12-05.
-- Sample wardrobe: the user's 11 photos, as cut-outs only. User, 2026-12-05.
+- Sample wardrobe: the user's 14 photos (11 clothes + 3 pairs of shoes), as cut-outs only. User, 2026-12-05.
+- Shoe test (3 pairs on a wood floor): running shoes and Converse clean; Adidas needs touch-up. All 3 types were right once shoe labels were added to CLIP's list.
 - The items marked *(builder-check call)* are Claude's calls, open to change at approval.
