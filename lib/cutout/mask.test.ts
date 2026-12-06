@@ -34,12 +34,12 @@ describe("pickPoints", () => {
 
   it("avoids the hole between trouser legs", () => {
     const a = blank();
-    // inverted V: legs spread downward, gap in the middle
-    fillRect(a, 2, 2, 17, 6, 255);
-    fillRect(a, 2, 7, 7, 17, 255);
-    fillRect(a, 12, 7, 17, 17, 255);
+    // narrow legs joined by a 2px bridge: quadrant targets (x 6.5/13.5) fall in the gap
+    fillRect(a, 2, 2, 17, 3, 255);
+    fillRect(a, 2, 4, 4, 17, 255);
+    fillRect(a, 15, 4, 17, 17, 255);
     const pts = pickPoints(a, W, H);
-    expect(pts.length).toBeGreaterThan(0);
+    expect(pts.length).toBe(4);
     for (const [x, y] of pts) expect(a[y * W + x]).toBeGreaterThan(200);
   });
 });
@@ -68,6 +68,42 @@ describe("keepLargePieces", () => {
     expect(mask[10 * W + 1]).toBe(1);
     expect(mask[10 * W + 12]).toBe(1);
     expect(m).toEqual(before);
+  });
+
+  it("does not wrap across rows", () => {
+    const m = blank();
+    m[5 * W + (W - 1)] = 1;
+    m[6 * W + 0] = 1;
+    expect(keepLargePieces(m, W, H).pieces).toBe(2);
+  });
+
+  it("treats diagonal-only contact as separate pieces", () => {
+    const m = blank();
+    m[5 * W + 5] = 1;
+    m[6 * W + 6] = 1;
+    expect(keepLargePieces(m, W, H).pieces).toBe(2);
+  });
+
+  it("keeps a piece exactly at ratio x largest", () => {
+    const m = blank();
+    fillRect(m, 0, 0, 3, 3); // 16
+    fillRect(m, 10, 10, 11, 11); // 4 = 0.25 * 16
+    const { mask, pieces } = keepLargePieces(m, W, H);
+    expect(pieces).toBe(2);
+    expect(mask[10 * W + 10]).toBe(1);
+  });
+
+  it("handles a full 640x640 mask", () => {
+    const n = 640;
+    const m = new Uint8Array(n * n).fill(1);
+    expect(keepLargePieces(m, n, n).pieces).toBe(1);
+  });
+
+  it("handles a checkerboard with many components", () => {
+    const n = 640;
+    const m = new Uint8Array(n * n);
+    for (let i = 0; i < m.length; i++) m[i] = ((i % n) + Math.floor(i / n)) % 2;
+    expect(keepLargePieces(m, n, n).pieces).toBe((n * n) / 2);
   });
 
   it("on an empty mask returns pieces 0", () => {
