@@ -14,7 +14,7 @@ import LineSwitch from "./LineSwitch";
 import MissingPieces from "./MissingPieces";
 import { OCCASION_IDS, rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { defaultLine } from "@/lib/migrate";
-import { addDays, mondayOf, planWeek } from "@/lib/planner";
+import { addDays, mondayOf, planWeek, withProfileLine } from "@/lib/planner";
 import { itemName, type Plan } from "@/lib/model";
 import { localToday, monthDay, weekdayLong, weekdayShort } from "@/lib/dates";
 
@@ -30,11 +30,14 @@ export default function WeekView() {
   const { status, state, setPlan, logWear } = useWardrobe();
   const today = useMemo(() => localToday(), []);
   const monday = mondayOf(today);
-  const plan = state?.plan && state.plan.weekStart === monday ? state.plan : null;
+  const outfitsFor = state?.profile.outfitsFor;
+  // The profile's line wins over whatever line was stored with the plan, unless the profile says "both".
+  const stored = state?.plan && state.plan.weekStart === monday ? state.plan : null;
+  const plan = useMemo(() => (stored ? { ...stored, days: withProfileLine(stored.days, outfitsFor) } : null), [stored, outfitsFor]);
 
   // A plan from an earlier week starts over, keeping the styles the person picked.
   useEffect(() => {
-    if (state && !plan) setPlan(freshPlan(monday, state.plan?.days ?? Array(7).fill({ occasion: "casual", line: defaultLine(state.profile.outfitsFor) })));
+    if (state && !plan) setPlan(freshPlan(monday, withProfileLine(state.plan?.days ?? Array(7).fill({ occasion: "casual", line: defaultLine(state.profile.outfitsFor) }), state.profile.outfitsFor)));
   }, [state, plan, monday, setPlan]);
 
   const days = useMemo(() => (state && plan ? planWeek(state.items, plan, state.wearLog.filter((w) => w.date < monday)) : []),
@@ -55,9 +58,8 @@ export default function WeekView() {
 
   const change = (patch: Partial<Plan>) => setPlan({ ...plan, ...patch });
   const allSame = plan.days.every((d) => d.occasion === plan.days[0].occasion);
-  const outfitsFor = state.profile.outfitsFor;
   // The profile decides the line unless it says "both"; the week switch then sets every day.
-  const weekLine: Line = outfitsFor === "both" ? plan.days[0].line : outfitsFor;
+  const weekLine: Line = plan.days[0].line;
   const setLine = (line: Line) => change({ days: plan.days.map((d) => ({ ...d, line })) });
 
   return (
@@ -72,7 +74,7 @@ export default function WeekView() {
       <HStack gap={4} wrap="wrap" vAlign="end">
         <Selector label="Occasion for the whole week" value={allSame ? plan.days[0].occasion : undefined} placeholder="Mixed"
           options={occasionOptions(weekLine)} onChange={(v) => v && change({ days: plan.days.map((d) => ({ line: d.line, occasion: v as OccasionId })) })} />
-        <LineSwitch outfitsFor={outfitsFor} value={weekLine} onChange={setLine} />
+        <LineSwitch outfitsFor={outfitsFor ?? "both"} value={weekLine} onChange={setLine} />
         <Selector label="Laundry day" value={plan.laundryDay === null ? "none" : String(plan.laundryDay)}
           description="Clothes in the laundry come back the next day."
           options={[{ value: "none", label: "No laundry this week" }, ...DAY_NAMES.map((d, i) => ({ value: String(i), label: d }))]}

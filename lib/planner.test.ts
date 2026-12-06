@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, mondayOf, planWeek, type PlanInput } from "./planner";
+import { addDays, mondayOf, planWeek, withProfileLine, type PlanInput } from "./planner";
 import { sampleWardrobe } from "./sample";
 import type { OccasionId } from "./occasions";
 import type { Item } from "./model";
@@ -94,5 +94,37 @@ describe("planWeek", () => {
     const days = planWeek([], input());
     expect(days[0].outfit).toBeNull();
     expect(days[0].missing.some((m) => m.slot === "top")).toBe(true);
+  });
+});
+
+describe("withProfileLine", () => {
+  const menDays = week("casual", "menswear");
+  it("forces the profile's line on every day unless the profile says both", () => {
+    expect(withProfileLine(menDays, "womenswear").every((d) => d.line === "womenswear")).toBe(true);
+    expect(withProfileLine(week("casual", "womenswear"), "menswear").every((d) => d.line === "menswear")).toBe(true);
+    expect(withProfileLine(menDays, "both")).toBe(menDays);
+    expect(withProfileLine(menDays, undefined)).toBe(menDays);
+  });
+  it("keeps occasion and style", () => {
+    const out = withProfileLine(week("formal", "menswear", "minimalist"), "womenswear");
+    expect(out[0]).toEqual({ occasion: "formal", line: "womenswear", style: "minimalist" });
+  });
+  it("makes the planner use womenswear rules for a stored menswear plan", () => {
+    const days = planWeek(wardrobe, input({ days: withProfileLine(week("casual", "menswear"), "womenswear") }));
+    expect(days.every((d) => d.line === "womenswear")).toBe(true);
+  });
+});
+
+describe("dress repeats", () => {
+  const base = { addedOn: "2026-12-01", status: "clean" as const, seasons: ["spring", "summer", "fall", "winter"] as Item["seasons"], pattern: "plain" as const, fit: "regular" as const, sizeLabel: "M", formality: 2 };
+  const dressWardrobe: Item[] = [
+    { ...base, id: "d1", category: "dress", type: "dress", color: "navy" },
+    { ...base, id: "s1", category: "shoes", type: "sneakers", color: "white" },
+    { ...base, id: "s2", category: "shoes", type: "sneakers", color: "black" },
+  ];
+  it("allows the only dress to repeat once repeats are allowed", () => {
+    const days = planWeek(dressWardrobe, input({ days: week("casual", "womenswear") }));
+    expect(days.filter((d) => d.outfit?.items.some((i) => i.id === "d1")).length).toBeGreaterThan(1);
+    expect(days.some((d) => d.relaxed?.includes("Repeats allowed"))).toBe(true);
   });
 });
