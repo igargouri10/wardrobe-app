@@ -56,27 +56,19 @@
         "tank"
       ],
       "why": "R5"
-    },
-    {
-      "types": [
-        "tie"
-      ],
-      "why": "R6"
     }
   ],
   "palette": {
     "prefer": [
       "black",
-      "white",
-      "indigo",
       "navy",
-      "grey",
-      "brown"
+      "charcoal",
+      "beige"
     ],
     "why": "R7"
   },
   "patterns": {
-    "max_bold": 0,
+    "max_bold": 1,
     "why": "R8"
   },
   "formality": [
@@ -85,7 +77,7 @@
   ],
   "rules": {
     "R1": {
-      "text": "A layered knit, like a cable sweater, or a relaxed button-down worn slightly open strikes the right balance.",
+      "text": "A mid-weight cotton button-up is a staple that works for the office and for a night at a date spot.",
       "source": "S2"
     },
     "R2": {
@@ -104,16 +96,16 @@
       "text": "Gym clothes, tracksuit bottoms and singlets are too casual, even for a coffee date.",
       "source": "S1"
     },
-    "R6": {
-      "text": "For a smarter dinner, drop the tie and office jacket; a leather jacket or good cardigan works better.",
-      "source": "S2"
-    },
     "R7": {
-      "text": "A quality black or white tee with dark-wash jeans is a classic base for a night out.",
-      "source": "S2"
+      "text": "Smart dinner trousers work best in dark or neutral shades such as black, navy, charcoal or beige.",
+      "source": "S1"
     },
     "R8": {
-      "text": "Keep shoes and details subtle rather than flashy, so the outfit never looks try-hard.",
+      "text": "Classic shirting such as blue stripes, or a twill check, is an easy way to bring in one pattern.",
+      "source": "S2"
+    },
+    "R9": {
+      "text": "A textured knit is a cosy layering alternative to a jacket as the weather cools.",
       "source": "S2"
     }
   },
@@ -129,11 +121,12 @@
     },
     "S2": {
       "publisher": "InsideHook",
-      "author": "Dani Brand",
-      "title": "Take It From a Woman: Date-Night Outfits That Actually Hit",
-      "url": "https://www.insidehook.com/take-it-from-a-woman/good-date-night-outfits",
-      "published": "2026-10-14",
-      "checked_on": "2026-12-06"
+      "author": "Paolo Sandoval",
+      "title": "The Fall Essentials That Every Well-Dressed Guy Needs to Own",
+      "url": "https://www.insidehook.com/style/fall-style-essentials-men",
+      "published": "2026-10-26",
+      "checked_on": "2026-12-06",
+      "updated": "2026-10-26"
     }
   }
 }
