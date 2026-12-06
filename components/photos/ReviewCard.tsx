@@ -10,7 +10,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import ItemVisual from "@/components/ItemVisual";
 import { COLORS, TYPES, typeInfo } from "@/lib/model";
-import type { CutoutResult, FailReason } from "@/lib/cutout/client";
+import type { CutoutResult, FailReason, TouchPoint } from "@/lib/cutout/client";
 import TouchUp from "./TouchUp";
 import { piecesHint } from "./piecesHint";
 
@@ -28,6 +28,8 @@ export type Entry = {
   phase: "queued" | "working" | "ready" | "failed";
   first?: Cut;
   cut?: Cut;
+  /** Touch-up taps behind `cut`. */
+  taps?: TouchPoint[];
   whole?: { dataUrl: string; color: string };
   reason?: FailReason;
   type: string;
@@ -108,7 +110,7 @@ export default function ReviewCard({ entry, onChange, onUseWhole, onRemove }: {
         </HStack>
 
         {touchUp && entry.first && !entry.whole && (
-          <TouchUp photoUrl={entry.url} first={entry.first}
+          <TouchUp photoUrl={entry.url} first={entry.first} points={entry.taps ?? []} onPoints={(taps) => onChange({ taps })}
             onResult={(cut) => onChange({ cut })}
             onWhole={() => { setTouchUp(false); onUseWhole(); }} />
         )}

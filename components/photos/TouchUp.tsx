@@ -14,14 +14,16 @@ type Cut = Extract<CutoutResult, { ok: true }>;
  * the photo. A garment tap on the background brings the background back; the switch says which
  * tap is which. Keyboard users have "Use the whole photo".
  */
-export default function TouchUp({ photoUrl, first, onResult, onWhole }: {
+export default function TouchUp({ photoUrl, first, points, onPoints, onResult, onWhole }: {
   photoUrl: string;
+  /** The taps so far. Kept by the card, so closing and reopening touch-up keeps Undo and Reset working. */
+  points: TouchPoint[];
+  onPoints: (points: TouchPoint[]) => void;
   /** The cut-out as first made: Reset and an empty Undo go back to it. */
   first: Cut;
   onResult: (cut: Cut) => void;
   onWhole: () => void;
 }) {
-  const [points, setPoints] = useState<TouchPoint[]>([]);
   const [positive, setPositive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export default function TouchUp({ photoUrl, first, onResult, onWhole }: {
     setBusy(true);
     setNote(null);
     if (next.length === 0) {
-      setPoints([]);
+      onPoints([]);
       onResult(first);
       setBusy(false);
       return;
@@ -38,7 +40,7 @@ export default function TouchUp({ photoUrl, first, onResult, onWhole }: {
     const r = await refine(first.id, next);
     setBusy(false);
     if (r.ok) {
-      setPoints(next);
+      onPoints(next);
       onResult(r);
     } else {
       setNote("That tap didn't work. Try another spot, or undo.");

@@ -225,6 +225,14 @@ for (const [i, color] of [[0, /Navy/], [1, /Burgundy|Red/]]) {
   check(await reviewCards.nth(i).getByRole("button", { name: /T-shirt/ }).isVisible(), `card ${i + 1} type preset is T-shirt`);
   check(await reviewCards.nth(i).getByRole("button", { name: color }).isVisible(), `card ${i + 1} color is read from the photo`);
 }
+// Touch-up taps survive closing and reopening the panel, so Undo and Reset still work.
+await reviewCards.first().getByRole("button", { name: "Fix the cut-out" }).click();
+await reviewCards.first().getByRole("img", { name: /Tap it to fix/ }).click({ position: { x: 5, y: 5 } });
+await reviewCards.first().getByRole("button", { name: "Undo" }).and(p6.locator(":not([aria-disabled=true])")).waitFor();
+await reviewCards.first().getByRole("button", { name: "Close touch-up" }).click();
+await reviewCards.first().getByRole("button", { name: "Fix the cut-out" }).click();
+check(await reviewCards.first().getByRole("button", { name: "Reset" }).getAttribute("aria-disabled") !== "true", "Undo and Reset stay enabled after reopening touch-up");
+await reviewCards.first().getByRole("button", { name: "Close touch-up" }).click();
 await reviewCards.nth(1).getByLabel("Size on the label").fill("M");
 await photosDialog.getByRole("button", { name: "Add 2 to wardrobe" }).click();
 await reviewCards.first().getByText("Enter a size").first().waitFor();
