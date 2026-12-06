@@ -29,7 +29,7 @@ describe("color harmony", () => {
 });
 
 describe("hard rules", () => {
-  const striped: Item = { ...byId("sample-04") };
+  const striped: Item = { ...byId("sample-01"), pattern: "striped" }; // sample is all plain now (M6d): stripe a tee
   const checked: Item = { ...byId("sample-08"), pattern: "checked" };
   it("rejects more bold patterns than the occasion allows", () => {
     expect(breaksHardRules([striped, checked], casual)).toBe("more than 1 bold pattern");
@@ -97,6 +97,7 @@ describe("helpers", () => {
   });
   it("explains in plain words", () => {
     expect(explain([byId("sample-03"), byId("sample-08"), byId("sample-14")], casual, styleById("old-money")))
-      .toBe("Navy, beige and brown: all in the casual palette; leans old money; all plain.");
+      // M6d: the sample is the author's own clothes now (blue sweater, Lee jeans, Converse), so the palette line changed.
+      .toBe("Cobalt, indigo denim and white: neutrals with at most one accent; leans old money; all plain.");
   });
 });

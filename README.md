@@ -40,6 +40,7 @@ cd data && pip install -r requirements.txt && cp profiles.example.yml profiles.y
   Covered now: Adidas, Converse, Levi's, New Balance, Nike, Reebok, Vans (men's tops, bottoms and sneakers, read on 2026-12-05).
   Not yet: Gap (chart did not render), H&M and Uniqlo (per-product guides only), Puma (no public body-measurement chart found).
   After `dbt build`, `python export_json.py` writes `public/data/size_charts.json`; CI fails if the committed file differs.
+- Sample photos: the author's own clothes (cut-outs only, made with the app's own on-device pipeline by `scripts/make-sample.mjs`; the original photos are not in the repo). The loafers and cap in the sample are illustrations, labelled "Example".
 - Listings: eBay Browse API, called from `/api/listings` on the server only. No retailer site is scraped.
   The browser sends only garment type, size label, color, brand and a price cap; body measurements never leave the device.
 
