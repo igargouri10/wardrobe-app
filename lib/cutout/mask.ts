@@ -67,19 +67,30 @@ export function pickPoints(alpha: Uint8Array, w: number, h: number): Point[] {
   return quadrantPoints(b, w, (i) => alpha[i] > SOLID);
 }
 
+function redmean(r1: number, g1: number, b1: number, r2: number, g2: number, b2: number): number {
+  const rm = (r1 + r2) / 2;
+  return Math.sqrt(((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2) / 3);
+}
+
+// Brightness (r+g+b) below which hue is noise: there pixels compare by plain distance instead.
+const DARK_LOW = 60;
+const DARK_HIGH = 120;
+
 /**
  * Color distance that ignores lighting: both colors are scaled to the same brightness first, so a
- * shadowed and a sunlit patch of the same white sheet count as the same color. "Redmean" weighting,
- * RGB scale (0-~255).
+ * shadowed and a sunlit patch of the same white sheet count as the same color. Near-black colors
+ * have no reliable hue, so between DARK_HIGH and DARK_LOW brightness this blends into the plain
+ * (unscaled) distance. "Redmean" weighting, RGB scale (0-~255).
  */
 export function colorDistance(r: number, g: number, b: number, bg: [number, number, number]): number {
-  const s1 = r + g + b || 1;
-  const s2 = bg[0] + bg[1] + bg[2] || 1;
+  const s1 = r + g + b;
+  const s2 = bg[0] + bg[1] + bg[2];
+  const plain = redmean(r, g, b, bg[0], bg[1], bg[2]);
+  const lit = Math.min(1, Math.max(0, (Math.min(s1, s2) - DARK_LOW) / (DARK_HIGH - DARK_LOW)));
+  if (lit === 0) return plain;
   const k1 = 384 / s1, k2 = 384 / s2;
-  const [r1, g1, b1] = [r * k1, g * k1, b * k1];
-  const [R, G, B] = [bg[0] * k2, bg[1] * k2, bg[2] * k2];
-  const rm = (r1 + R) / 2;
-  return Math.sqrt(((2 + rm / 256) * (r1 - R) ** 2 + 4 * (g1 - G) ** 2 + (2 + (255 - rm) / 256) * (b1 - B) ** 2) / 3);
+  const chroma = redmean(r * k1, g * k1, b * k1, bg[0] * k2, bg[1] * k2, bg[2] * k2);
+  return lit * chroma + (1 - lit) * plain;
 }
 
 /** Background color: per-channel median of a `ring`-px border of an RGBA image. */
@@ -281,4 +292,47 @@ export function cropBox(
   const x1 = Math.min(w - 1, b.x1 + p);
   const y1 = Math.min(h - 1, b.y1 + p);
   return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+/** A touch-up tap: x and y are fractions (0-1) of the whole photo. */
+export type Tap = { x: number; y: number; positive: boolean };
+
+/**
+ * Prompts for a touch-up: the point set that produced the cut the user is looking at, then the taps
+ * (converted to pixels, label 1 for "garment", 0 for "background").
+ */
+export function touchUpPrompts(
+  base: { points: Point[]; labels: (0 | 1)[] },
+  taps: Tap[],
+  w: number,
+  h: number,
+): { points: Point[]; labels: (0 | 1)[] } {
+  const tapPoints = taps.map((t): Point => [Math.round(t.x * (w - 1)), Math.round(t.y * (h - 1))]);
+  return {
+    points: [...base.points, ...tapPoints],
+    labels: [...base.labels, ...taps.map((t) => (t.positive ? (1 as const) : (0 as const)))],
+  };
+}
+
+/**
+ * Which SAM proposal to show after a touch-up. Only proposals that honour every tap qualify (keep
+ * each positive tap, drop each negative one); if none do, all qualify. Among them: the `pickMask`
+ * winner when color guided the first cut (`cls` given), so a tap can't bring the bed back; otherwise
+ * the best IoU score, as in the first cut.
+ */
+export function chooseProposal(
+  masks: Uint8Array[],
+  scores: ArrayLike<number>,
+  alpha: Uint8Array,
+  cls: Uint8Array | null,
+  positives: Point[],
+  negatives: Point[],
+  w: number,
+): number {
+  const honours = (m: Uint8Array) =>
+    positives.every(([x, y]) => m[y * w + x] === 1) && negatives.every(([x, y]) => m[y * w + x] !== 1);
+  let pool = masks.map((_, k) => k).filter((k) => honours(masks[k]));
+  if (!pool.length) pool = masks.map((_, k) => k);
+  if (cls) return pool[pickMask(pool.map((k) => masks[k]), alpha, cls)];
+  return pool.reduce((best, k) => (scores[k] > scores[best] ? k : best), pool[0]);
 }
