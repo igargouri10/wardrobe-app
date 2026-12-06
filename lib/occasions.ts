@@ -1,5 +1,17 @@
 import { z } from "zod";
-import { TYPES } from "./model";
+import { COLORS, TYPES } from "./model";
+import athleticMenswear from "../content/occasions/athletic.menswear.json";
+import athleticWomenswear from "../content/occasions/athletic.womenswear.json";
+import businessMenswear from "../content/occasions/business.menswear.json";
+import businessWomenswear from "../content/occasions/business.womenswear.json";
+import casualMenswear from "../content/occasions/casual.menswear.json";
+import casualWomenswear from "../content/occasions/casual.womenswear.json";
+import dateMenswear from "../content/occasions/date.menswear.json";
+import dateWomenswear from "../content/occasions/date.womenswear.json";
+import formalMenswear from "../content/occasions/formal.menswear.json";
+import formalWomenswear from "../content/occasions/formal.womenswear.json";
+import streetwearMenswear from "../content/occasions/streetwear.menswear.json";
+import streetwearWomenswear from "../content/occasions/streetwear.womenswear.json";
 
 // Occasion rules are data (content/occasions/<occasion>.<line>.json), validated by zod (spec §6.2).
 // Task 6 adds the 12 real files: import each below and add it to RULE_FILES.
@@ -49,7 +61,20 @@ export const occasionSchema = z.object({
 });
 export type OccasionRules = z.infer<typeof occasionSchema>;
 
-const RULE_FILES: unknown[] = [];
+export const RULE_FILES: unknown[] = [
+  athleticMenswear,
+  athleticWomenswear,
+  businessMenswear,
+  businessWomenswear,
+  casualMenswear,
+  casualWomenswear,
+  dateMenswear,
+  dateWomenswear,
+  formalMenswear,
+  formalWomenswear,
+  streetwearMenswear,
+  streetwearWomenswear,
+];
 
 export const OCCASIONS: OccasionRules[] = RULE_FILES.map((f) => occasionSchema.parse(f));
 
@@ -94,8 +119,13 @@ export function validateRulebook(files: unknown[]): string[] {
     for (const [rid, r] of Object.entries(f.rules)) {
       if (!f.sources[r.source]) problems.push(`${id}: rule ${rid} source "${r.source}" is not a source id`);
     }
-    const publishers = new Set(Object.values(f.sources).map((s) => s.publisher));
-    if (publishers.size < 2) problems.push(`${id}: needs at least 2 distinct publishers, has ${publishers.size}`);
+    for (const c of f.palette.prefer) {
+      if (!COLORS.some((x) => x.value === c)) problems.push(`${id}: palette color "${c}" is not a known color`);
+    }
+    const cited = new Set(Object.values(f.rules).map((r) => r.source));
+    for (const sid of Object.keys(f.sources)) if (!cited.has(sid)) problems.push(`${id}: source ${sid} is not cited by any rule`);
+    const publishers = new Set(Object.entries(f.sources).filter(([sid]) => cited.has(sid)).map(([, s]) => s.publisher));
+    if (publishers.size < 2) problems.push(`${id}: needs at least 2 distinct publishers cited by rules, has ${publishers.size}`);
     for (const [sid, s] of Object.entries(f.sources)) {
       const when = s.updated ?? s.published;
       if (monthsBetween(when, s.checked_on) > 24) problems.push(`${id}: source ${sid} is older than 24 months at checked_on`);

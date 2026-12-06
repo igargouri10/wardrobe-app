@@ -1,0 +1,140 @@
+{
+  "occasion": "casual",
+  "line": "womenswear",
+  "label": "Casual",
+  "blurb": "Easy everyday outfits: good jeans with a crisp shirt or simple tee, or a day dress, with an easy layer and flat or low shoes.",
+  "slots": [
+    {
+      "slot": "dress",
+      "required": true,
+      "types": [
+        "dress"
+      ],
+      "oneOf": [
+        [
+          "dress"
+        ],
+        [
+          "top",
+          "bottom"
+        ]
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "top",
+      "required": false,
+      "types": [
+        "t-shirt",
+        "shirt",
+        "blouse",
+        "tank",
+        "sweater"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "bottom",
+      "required": false,
+      "types": [
+        "jeans",
+        "skirt",
+        "trousers"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "coat",
+        "cardigan",
+        "jacket",
+        "blazer"
+      ],
+      "why": "R4"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "sneakers",
+        "loafers",
+        "flats",
+        "sandals",
+        "boots",
+        "heels"
+      ],
+      "why": "R5"
+    }
+  ],
+  "avoid": [],
+  "palette": {
+    "prefer": [
+      "white",
+      "black",
+      "indigo",
+      "cream",
+      "brown",
+      "green",
+      "beige"
+    ],
+    "why": "R6"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R7"
+  },
+  "formality": [
+    1,
+    2
+  ],
+  "rules": {
+    "R1": {
+      "text": "On dress days, throw a light, longer coat over the dress for warmth and a finished look.",
+      "source": "S2"
+    },
+    "R2": {
+      "text": "A crisp white shirt or a plain tee with good jeans is a formula that works every time.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Jeans anchor casual outfits; a dark wash reads more polished, while cream denim is an easy change from blue.",
+      "source": "S1"
+    },
+    "R4": {
+      "text": "Layering a trench or a short cardigan over basics makes an everyday outfit feel complete.",
+      "source": "S2"
+    },
+    "R5": {
+      "text": "Suede trainers, loafers or a small heel all work, and a low heel stops long jeans dragging.",
+      "source": "S2"
+    },
+    "R6": {
+      "text": "Mixing brown with green gives a neutral outfit more depth.",
+      "source": "S2"
+    },
+    "R7": {
+      "text": "When one piece makes the statement, such as double denim, keep everything else simple.",
+      "source": "S1"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Who What Wear",
+      "author": "Katie Sims",
+      "title": "5 Outfits With Tops, Jeans and Shoes Fashion People Will Be Rotating This Season",
+      "url": "https://www.whowhatwear.com/fashion/outfit-ideas/denim-outfit-formulas-2026",
+      "published": "2026-02-19",
+      "checked_on": "2026-12-05"
+    },
+    "S2": {
+      "publisher": "Marie Claire UK",
+      "author": "Sofia Piza",
+      "title": "Looking for some everyday outfit inspiration? These are the 4 transitional styling formulas I'll be recreating this week",
+      "url": "https://www.marieclaire.co.uk/fashion/shopping/everyday-spring-summer-outfits",
+      "published": "2025-03-04",
+      "checked_on": "2026-12-05"
+    }
+  }
+}
