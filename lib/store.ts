@@ -68,8 +68,11 @@ export function toExport(state: WardrobeState, now = new Date()): ExportFile {
 
 export type ImportResult = { ok: true; data: ExportFile } | { ok: false; error: string };
 
+/** Items may carry photos of up to 800,000 characters each (2,000 items), so a real backup can be large. */
+export const IMPORT_MAX_CHARS = 50_000_000;
+
 export function parseImport(text: string): ImportResult {
-  if (text.length > 5_000_000) return { ok: false, error: "That file is too large for a wardrobe export." };
+  if (text.length > IMPORT_MAX_CHARS) return { ok: false, error: "That file is too large for a wardrobe export (the limit is 50 MB)." };
   let json: unknown;
   try {
     json = JSON.parse(text);

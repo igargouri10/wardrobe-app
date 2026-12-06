@@ -15,13 +15,16 @@ export type TouchPoint = { x: number; y: number; positive: boolean };
 
 export type WorkerRequest =
   | { kind: "cut"; id: string; bitmap: ImageBitmap }
-  | { kind: "refine"; id: string; points: TouchPoint[] }
+  /** `bitmap` is sent only after a cache miss: the worker redoes the cut from it, then applies the taps. */
+  | { kind: "refine"; id: string; points: TouchPoint[]; bitmap?: ImageBitmap }
   | { kind: "config"; id: string; device: "wasm" };
 /** `restart`: WebGPU left ONNX Runtime unusable in that worker; start a new one on WASM. */
 export type WorkerReply =
   | { id: string; stage: Stage }
   | { id: string; result: CutoutResult }
-  | { id: string; restart: true };
+  | { id: string; restart: true }
+  /** `refine` for a photo the worker no longer holds (evicted, or the worker was restarted). */
+  | { id: string; miss: true };
 
 /** Smallest long side worth cutting out, in px. */
 export const MIN_SIDE = 160;
@@ -35,7 +38,7 @@ export function checkImage(w: number, h: number, bytes: number): null | "too-sma
 
 const MOCK = process.env.NEXT_PUBLIC_CUTOUT_MOCK === "1";
 
-type Pending = { resolve: (r: CutoutResult | "restart") => void; onStage?: (s: Stage) => void };
+type Pending = { resolve: (r: CutoutResult | "restart" | "miss") => void; onStage?: (s: Stage) => void };
 let worker: Worker | null = null;
 let wasmOnly = false;
 const pending = new Map<string, Pending>();
@@ -58,7 +61,7 @@ function getWorker(): Worker {
       return;
     }
     pending.delete(msg.id);
-    p.resolve("restart" in msg ? "restart" : msg.result);
+    p.resolve("restart" in msg ? "restart" : "miss" in msg ? "miss" : msg.result);
   };
   // A worker that can't start (CSP, no module workers, crash) fails every open request.
   w.onerror = () => {
@@ -71,10 +74,19 @@ function getWorker(): Worker {
   return w;
 }
 
-function send(req: WorkerRequest, onStage?: (s: Stage) => void): Promise<CutoutResult | "restart"> {
+type Sent = CutoutResult | "restart" | "miss";
+
+/** Never rejects: a synchronous failure (no Worker, DataCloneError) comes back as model-failed. */
+function send(req: WorkerRequest, onStage?: (s: Stage) => void): Promise<Sent> {
   return new Promise((resolve) => {
     pending.set(req.id, { resolve, onStage });
-    getWorker().postMessage(req, req.kind === "cut" ? [req.bitmap] : []);
+    try {
+      const transfer = req.kind === "cut" ? [req.bitmap] : req.kind === "refine" && req.bitmap ? [req.bitmap] : [];
+      getWorker().postMessage(req, transfer);
+    } catch {
+      pending.delete(req.id);
+      resolve({ ok: false, id: req.id, reason: "model-failed" });
+    }
   });
 }
 
@@ -115,24 +127,37 @@ export async function cutOut(file: File, onStage?: (s: Stage) => void): Promise<
   }
   const id = crypto.randomUUID();
   const first = await send({ kind: "cut", id, bitmap }, onStage);
-  if (first !== "restart") return first;
+  if (first !== "restart" && first !== "miss") return first;
   restartOnWasm();
-  let again: CutoutResult | "restart";
+  let again: Sent;
   try {
     again = await send({ kind: "cut", id, bitmap: await decodePhoto(file) }, onStage);
   } catch {
     return { ok: false, id, reason: "model-failed" };
   }
-  return again === "restart" ? { ok: false, id, reason: "model-failed" } : again;
+  return again === "restart" || again === "miss" ? { ok: false, id, reason: "model-failed" } : again;
 }
 
-/** Re-runs the cut-out of a recent photo with extra taps, reusing its cached embeddings. */
-export async function refine(id: string, points: TouchPoint[]): Promise<CutoutResult> {
+/**
+ * Re-runs the cut-out of a photo with extra taps, reusing its cached embeddings. When the worker no
+ * longer holds the photo (it keeps only the last 8, and a WebGPU restart empties it), the file is
+ * decoded and sent again: the worker redoes the same cut, then applies the taps to it.
+ */
+export async function refine(id: string, points: TouchPoint[], file?: File): Promise<CutoutResult> {
   if (MOCK) return mockResults.get(id) ?? { ok: false, id, reason: "model-failed" };
+  const failed: CutoutResult = { ok: false, id, reason: "model-failed" };
   const r = await send({ kind: "refine", id, points });
-  if (r !== "restart") return r;
-  restartOnWasm(); // the new worker has no embeddings for this photo
-  return { ok: false, id, reason: "model-failed" };
+  if (r !== "restart" && r !== "miss") return r;
+  if (r === "restart") restartOnWasm(); // the new worker has no embeddings for this photo
+  if (!file) return failed;
+  let again: Sent;
+  try {
+    again = await send({ kind: "refine", id, points, bitmap: await decodePhoto(file) });
+  } catch {
+    return failed;
+  }
+  if (again === "restart") restartOnWasm();
+  return again === "restart" || again === "miss" ? failed : again;
 }
 
 /** True when all three models are already in the browser cache (no download needed). */

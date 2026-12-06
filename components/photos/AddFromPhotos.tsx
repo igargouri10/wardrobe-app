@@ -51,20 +51,28 @@ export default function AddFromPhotos({ onClose }: { onClose: () => void }) {
       return { key: newId(), file, url, n: i + 1, total: files.length, phase: "queued", type: DEFAULT_TYPE, color: "grey", size: "", showSizeError: false };
     });
     setEntries((es) => [...es, ...batch]);
-    for (const e of batch) {
-      if (!alive.current) return;
-      setProgress({ n: e.n, total: e.total });
-      patch(e.key, { phase: "working" });
-      const r = await cutOut(e.file);
-      if (!alive.current) return;
-      if (r.ok) {
-        const top = r.guesses.find((g) => typeInfo(g.type));
-        patch(e.key, { phase: "ready", first: r, cut: r, type: top?.type ?? DEFAULT_TYPE, color: r.color });
-      } else {
-        patch(e.key, { phase: "failed", reason: r.reason });
+    try {
+      for (const e of batch) {
+        if (!alive.current) return;
+        setProgress({ n: e.n, total: e.total });
+        patch(e.key, { phase: "working" });
+        let r: Awaited<ReturnType<typeof cutOut>>;
+        try {
+          r = await cutOut(e.file);
+        } catch {
+          r = { ok: false, reason: "model-failed" }; // cutOut should never reject; one bad photo must not stall the batch
+        }
+        if (!alive.current) return;
+        if (r.ok) {
+          const top = r.guesses.find((g) => typeInfo(g.type));
+          patch(e.key, { phase: "ready", first: r, cut: r, type: top?.type ?? DEFAULT_TYPE, color: r.color });
+        } else {
+          patch(e.key, { phase: "failed", reason: r.reason });
+        }
       }
+    } finally {
+      if (alive.current) setProgress(null);
     }
-    if (alive.current) setProgress(null);
   };
 
   const wholePhoto = async (e: Entry) => {

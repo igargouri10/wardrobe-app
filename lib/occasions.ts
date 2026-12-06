@@ -21,7 +21,8 @@ export const SLOTS = ["top", "bottom", "dress", "outer", "shoes", "accessory"] a
 export type Slot = (typeof SLOTS)[number];
 
 const typeValue = z.string().refine((t) => TYPES.some((x) => x.value === t), "unknown type");
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD");
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD")
+  .refine((d) => { const t = new Date(`${d}T00:00:00Z`); return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d; }, "date does not exist");
 
 export const occasionSchema = z.object({
   occasion: z.enum(OCCASION_IDS),
@@ -120,6 +121,11 @@ export function validateRulebook(files: unknown[]): string[] {
     for (const c of f.palette.prefer) {
       if (!COLORS.some((x) => x.value === c)) problems.push(`${id}: palette color "${c}" is not a known color`);
     }
+    const defined = new Set(f.slots.map((s) => s.slot));
+    f.slots.forEach((s, n) => {
+      for (const opt of s.oneOf ?? []) for (const o of opt) if (!defined.has(o)) problems.push(`${id}: slots.${n} oneOf names slot "${o}", which this file does not define`);
+    });
+    if (f.formality[0] > f.formality[1]) problems.push(`${id}: formality min ${f.formality[0]} is above max ${f.formality[1]}`);
     const cited = new Set(Object.values(f.rules).map((r) => r.source));
     for (const sid of Object.keys(f.sources)) if (!cited.has(sid)) problems.push(`${id}: source ${sid} is not cited by any rule`);
     const publishers = new Set(Object.entries(f.sources).filter(([sid]) => cited.has(sid)).map(([, s]) => s.publisher));

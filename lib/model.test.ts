@@ -5,8 +5,8 @@ import { pickBackdrop, contrast, BACKDROPS, GARMENT_PATHS } from "./garments";
 
 describe("sample wardrobe", () => {
   const items = sampleWardrobe(new Date("2026-12-05T12:00:00Z"));
-  it("has 15 valid items across every category", () => {
-    expect(items).toHaveLength(15);
+  it("has 16 valid items (14 photo cut-outs, 2 illustrated examples) across every category", () => {
+    expect(items).toHaveLength(16);
     for (const i of items) expect(itemSchema.safeParse(i).success, i.id).toBe(true);
     // dress has no sample piece yet
     for (const c of CATEGORIES.filter((c) => c.value !== "dress")) expect(items.some((i) => i.category === c.value)).toBe(true);
@@ -17,10 +17,10 @@ describe("sample wardrobe", () => {
 });
 
 describe("item rules", () => {
-  const base = sampleWardrobe()[6]; // indigo jeans
+  const base = sampleWardrobe().find((i) => i.photo === "/sample/lee-jeans.webp")!; // indigo jeans
   it("names and sizes items the way people say them", () => {
     expect(itemName(base)).toBe("Indigo denim jeans");
-    expect(itemSizeLine(base)).toBe("30W × 32L · straight fit");
+    expect(itemSizeLine(base)).toBe("30W × 30L · straight fit"); // sample sizes are the author's: 30W x 30L
   });
   it("rejects a type from another category", () => {
     expect(itemSchema.safeParse({ ...base, category: "top" }).success).toBe(false);

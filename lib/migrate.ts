@@ -17,7 +17,7 @@ export const defaultLine = (outfitsFor: string | undefined): Line => (outfitsFor
 
 const hasOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
-export function migratePlan(old: Omit<PlanV2, "styles"> & { styles: string[] }, outfitsFor?: string): Plan {
+export function migratePlan(old: PlanV2, outfitsFor?: string): Plan {
   const line = defaultLine(outfitsFor);
   const { styles, ...rest } = old;
   return {

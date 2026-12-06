@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { chartGarmentsFor, matchBrand, measureFit, sizesAcrossBrands, type ChartRow, type SizeChartFile } from "./fit";
-import { profileSchema, type Item } from "./model";
+import { TYPES, profileSchema, type Item } from "./model";
 
 // Synthetic chart: tests the method, not any real brand's numbers.
 const src = { sourceUrl: "https://example.com/size-guide", checkedOn: "2026-12-05", line: "men" };
@@ -63,5 +63,14 @@ describe("sizesAcrossBrands", () => {
   it("maps wardrobe types to chart garments", () => {
     expect(chartGarmentsFor("loafers")).toEqual(["sneakers"]);
     expect(chartGarmentsFor("belt")).toEqual([]);
+  });
+  it("covers every type added with the photo flow", () => {
+    for (const t of ["quarter-zip", "graphic-tee", "tank", "turtleneck", "dress-shirt", "blouse"]) expect(chartGarmentsFor(t), t).toEqual(["t-shirt", "hoodie"]);
+    for (const t of ["sweatpants", "leggings"]) expect(chartGarmentsFor(t), t).toEqual(["joggers", "trousers", "jeans"]);
+    for (const t of ["running-shoes", "high-top-sneakers", "chelsea-boots", "oxfords", "derbies", "heels", "flats", "sandals"]) expect(chartGarmentsFor(t), t).toEqual(["sneakers"]);
+  });
+  it("gives every shoe, top and bottom type a chart garment, so Other brands shows for them", () => {
+    const none = TYPES.filter((t) => ["top", "bottom", "shoes"].includes(t.category) && !chartGarmentsFor(t.value).length).map((t) => t.value);
+    expect(none).toEqual(["skirt"]); // no chart covers skirts
   });
 });
