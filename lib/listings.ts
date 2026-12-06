@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { BRANDS, COLORS, TYPES, colorInfo, type Item } from "./model";
+import { BRANDS, COLORS, TYPES, colorInfo, typeInfo, type Item, type Line, type Profile } from "./model";
+import type { MissingSlot } from "./outfits";
 
 /**
  * What the browser sends to /api/listings. Allow-list only: garment type, size label,
@@ -42,14 +43,36 @@ export function queryFor(item: Item): ListingQuery {
   });
 }
 
+/** A query for a piece the person does not own yet: the size is left out when no owned piece suggests one. */
+export type SlotQuery = Omit<ListingQuery, "size"> & { size?: string };
+
+/** Lower-case name of the piece a missing slot asks for ("loafers", "suit jacket"). */
+export const slotLabel = (m: Pick<MissingSlot, "types">) => (typeInfo(m.types[0])?.label ?? m.types[0]).toLowerCase();
+
+/**
+ * Query for a piece missing from the wardrobe. Type = the rule's first type; size = the size label of the most
+ * similar owned piece (same type, else same category). No brand or color. Only labels leave the browser.
+ */
+// profile and line are part of the agreed signature; today the size comes from owned pieces only (no body measurements are sent).
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function queryForSlot(m: MissingSlot, wardrobe: Item[], _profile: Profile, _line: Line): SlotQuery {
+  const type = m.types[0];
+  const same = wardrobe.filter((i) => i.category === m.slot);
+  const rank = (i: Item) => (i.type === type ? 0 : 1) + (i.status === "worn_out" ? 2 : 0);
+  const like = [...same].sort((a, b) => rank(a) - rank(b))[0];
+  const size = like ? (like.category === "bottom" && like.waistIn ? String(like.waistIn) : like.sizeLabel).slice(0, 20) : undefined;
+  const ok = size && listingQuerySchema.shape.size.safeParse(size).success ? size : undefined;
+  return { type, ...(ok ? { size: ok } : {}), maxPrice: 150 };
+}
+
 /** Keywords for the search box: brand, men's, type, color. */
-export function keywords(q: ListingQuery): string {
+export function keywords(q: SlotQuery): string {
   const type = TYPES.find((t) => t.value === q.type)!.label;
   const color = q.color ? colorInfo(q.color)?.label : undefined;
   return [q.brand, "men's", color, type].filter(Boolean).join(" ");
 }
 
 /** Plain eBay search link: the fallback when the API route is off or over quota. */
-export function ebaySearchUrl(q: ListingQuery): string {
-  return `https://www.ebay.com/sch/i.html?${new URLSearchParams({ _nkw: `${keywords(q)} ${q.size}` })}`;
+export function ebaySearchUrl(q: SlotQuery): string {
+  return `https://www.ebay.com/sch/i.html?${new URLSearchParams({ _nkw: [keywords(q), q.size].filter(Boolean).join(" ") })}`;
 }
