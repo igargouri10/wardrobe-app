@@ -98,4 +98,19 @@ describe("golden outfits on the test wardrobe", () => {
     expect(s.best!.ruleIds.length).toBeGreaterThan(0);
     for (const id of s.best!.ruleIds) expect(rules.rules[id]).toBeDefined();
   });
+  it("stays fast on a ~200-item wardrobe and still returns a valid best", () => {
+    const big: Item[] = [];
+    for (let n = 0; n < 15; n++) for (const t of TEST_WARDROBE) big.push({ ...t, id: `${t.id}-${n}` });
+    const c = { ...ctx("casual", "menswear"), seed: 3 };
+    const t0 = performance.now();
+    const s = suggest(big, c);
+    const ms = performance.now() - t0;
+    expect(big.length).toBe(210);
+    expect(ms).toBeLessThan(250); // generous bound; the unbounded search took seconds on 140 items
+    expect(s.missing).toEqual([]);
+    expect(s.best!.slots.top && s.best!.slots.bottom && s.best!.slots.shoes).toBeTruthy();
+    expect(s.best!.reason).not.toBe("");
+    expect(s.best!.ruleIds.length).toBeGreaterThan(0);
+    expect(s.alternatives).toHaveLength(2);
+  });
 });
