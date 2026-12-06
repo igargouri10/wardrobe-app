@@ -33,7 +33,7 @@ export default function WeekView() {
     if (state && !plan) setPlan({ ...freshPlan(monday), styles: state.plan?.styles ?? Array(7).fill("minimalist") });
   }, [state, plan, monday, setPlan]);
 
-  const days = useMemo(() => (state && plan ? planWeek(state.items, plan, state.wearLog.filter((w) => w.date < monday)) : []),
+  const days = useMemo(() => (state && plan ? planWeek(state.items, { ...plan, line: state.profile.outfitsFor === "womenswear" ? "womenswear" : "menswear" }, state.wearLog.filter((w) => w.date < monday)) : []),
     [state, plan, monday]);
 
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
