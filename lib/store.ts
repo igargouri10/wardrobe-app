@@ -1,6 +1,7 @@
 import { createStore, get, set, del, type UseStore } from "idb-keyval";
 import { z } from "zod";
-import { EXPORT_VERSION, exportSchema, itemSchema, planSchema, profileSchema, wearEntrySchema, type ExportFile, type Item, type Plan, type Profile } from "./model";
+import { EXPORT_VERSION, exportSchema, itemSchema, planSchema, planV2Schema, profileSchema, wearEntrySchema, type ExportFile, type Item, type Plan, type Profile } from "./model";
+import { migratePlan } from "./migrate";
 import type { WearEntry } from "./outfits";
 
 // Browser-only storage (design doc §3): IndexedDB, nothing is sent to a server.
@@ -35,13 +36,17 @@ export async function loadState(sample: () => Item[]): Promise<WardrobeState> {
     return p.success ? [p.data] : [];
   });
   const wearLog = z.array(wearEntrySchema).safeParse((await get(KEYS.wearLog, db())) ?? []);
-  const plan = planSchema.nullable().safeParse((await get(KEYS.plan, db())) ?? null);
+  const rawPlan = (await get(KEYS.plan, db())) ?? null;
+  const resolvedProfile = profile.success ? profile.data : defaultProfile();
+  // A plan saved before M6 has styles[7]: migrate it silently (it is written back in the new shape on the next save).
+  const plan = planSchema.nullable().safeParse(rawPlan);
+  const oldPlan = plan.success ? null : planV2Schema.safeParse(rawPlan);
   return {
-    profile: profile.success ? profile.data : defaultProfile(),
+    profile: resolvedProfile,
     items,
     isSample: meta.isSample,
     wearLog: wearLog.success ? wearLog.data : [],
-    plan: plan.success ? plan.data : null,
+    plan: plan.success ? plan.data : oldPlan?.success ? migratePlan(oldPlan.data, resolvedProfile.outfitsFor) : null,
   };
 }
 

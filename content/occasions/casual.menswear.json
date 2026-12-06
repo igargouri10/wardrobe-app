@@ -1,0 +1,128 @@
+{
+  "occasion": "casual",
+  "line": "menswear",
+  "label": "Casual",
+  "blurb": "Relaxed but intentional: a tee or easy shirt, chinos or straight jeans, a chore coat or overshirt, low-profile shoes.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "t-shirt",
+        "shirt",
+        "polo",
+        "sweater",
+        "crewneck"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "jeans",
+        "chinos",
+        "trousers"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "jacket",
+        "coat",
+        "cardigan",
+        "blazer"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "sneakers",
+        "loafers",
+        "boots",
+        "chelsea-boots",
+        "sandals"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [],
+  "palette": {
+    "prefer": [
+      "navy",
+      "beige",
+      "olive",
+      "indigo",
+      "white",
+      "grey",
+      "brown"
+    ],
+    "why": "R5"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R6"
+  },
+  "formality": [
+    1,
+    2
+  ],
+  "rules": {
+    "R1": {
+      "text": "Balance the outfit: if the tee or shirt is loose, keep the trousers straighter, and vice versa.",
+      "source": "S1"
+    },
+    "R2": {
+      "text": "Straight or relaxed-taper jeans in a rigid, mid-wash denim suit most men best.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "A boxy work jacket that sits at the waist, or a textured knit, is the easy casual layer.",
+      "source": "S2"
+    },
+    "R4": {
+      "text": "Pick slim, low-profile shoes such as leather sneakers, loafers or Chelsea boots, not chunky trainers.",
+      "source": "S1"
+    },
+    "R5": {
+      "text": "Neutral basics make a relaxed outfit easy, with colour added in small doses.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Give each outfit one focal point: if one half is bold, keep the other plain.",
+      "source": "S1"
+    },
+    "R7": {
+      "text": "A mid-weight cotton button-up, a classic oxford or blue stripes, is a staple you can style as you like.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "When it turns cold, roomy corduroy trousers are a soft, hard-wearing casual option.",
+      "source": "S2"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Man of Many",
+      "author": "Ally Burnie",
+      "title": "How To Style The Relaxed Fit Trend Without Looking Messy",
+      "url": "https://manofmany.com/style/mens-style-relaxed-fit-guide",
+      "published": "2026-07-09",
+      "checked_on": "2026-12-05",
+      "updated": "2026-07-09"
+    },
+    "S2": {
+      "publisher": "InsideHook",
+      "author": "Paolo Sandoval",
+      "title": "The Fall Essentials That Every Well-Dressed Guy Needs to Own",
+      "url": "https://www.insidehook.com/style/fall-style-essentials-men",
+      "published": "2026-10-26",
+      "checked_on": "2026-12-06",
+      "updated": "2026-10-26"
+    }
+  }
+}

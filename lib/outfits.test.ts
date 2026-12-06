@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { breaksHardRules, explain, freshness, seasonOf, suggest } from "./outfits";
+import { breaksHardRules, differsEnough, explain, freshness, missingLabel, seasonOf, suggest } from "./outfits";
 import { colorHarmony, pairHarmony } from "./color";
 import { STYLES, styleById } from "./styles";
+import { rulesFor } from "./occasions";
 import { sampleWardrobe } from "./sample";
 import type { Item } from "./model";
 
 const wardrobe = sampleWardrobe(new Date("2026-12-05T12:00:00Z"));
 const byId = (id: string) => wardrobe.find((i) => i.id === id)!;
-const ctx = (style = "minimalist", date = "2026-12-05") => ({ style: styleById(style), date, wearLog: [] });
+const casual = rulesFor("casual", "menswear");
+// Old style-only tests now run on the casual rules; the style is the optional refinement.
+const ctx = (style = "minimalist", date = "2026-12-05") => ({ rules: casual, style: styleById(style), date, wearLog: [] });
 
 describe("style files", () => {
   it("loads all 7 modes in order", () => {
@@ -28,11 +31,13 @@ describe("color harmony", () => {
 describe("hard rules", () => {
   const striped: Item = { ...byId("sample-04") };
   const checked: Item = { ...byId("sample-08"), pattern: "checked" };
-  it("rejects two bold patterns", () => {
-    expect(breaksHardRules([striped, checked], styleById("baggy"))).toBe("more than one bold pattern");
+  it("rejects more bold patterns than the occasion allows", () => {
+    expect(breaksHardRules([striped, checked], casual)).toBe("more than 1 bold pattern");
+    expect(breaksHardRules([striped], rulesFor("business", "menswear"))).toBe("no bold patterns in this occasion");
   });
-  it("rejects shoes the style does not use", () => {
-    expect(breaksHardRules([byId("sample-14")], styleById("athletic"))).toBe("shoes not used in this style");
+  it("rejects types the occasion avoids", () => {
+    expect(breaksHardRules([byId("sample-06")], rulesFor("business", "menswear"))).toBe("a type this occasion avoids");
+    expect(breaksHardRules([byId("sample-14")], casual)).toBeNull();
   });
 });
 
@@ -44,10 +49,7 @@ describe("suggest", () => {
     expect(cats.slice(0, 3)).toEqual(["top", "bottom", "shoes"]);
     expect(s.alternatives).toHaveLength(2);
     const all = [s.best!, ...s.alternatives];
-    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
-      const [a, b] = [all[i].items, all[j].items];
-      expect(a[0].id !== b[0].id || a[1].id !== b[1].id).toBe(true);
-    }
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) expect(differsEnough(all[i], all[j])).toBe(true);
   });
   it("adds a layer in winter and none in summer", () => {
     expect(suggest(wardrobe, ctx("minimalist", "2026-12-05")).best!.items.some((i) => i.category === "outer")).toBe(true);
@@ -57,12 +59,14 @@ describe("suggest", () => {
     const s = suggest(wardrobe, ctx("athletic"));
     for (const o of [s.best!, ...s.alternatives]) expect(o.items.some((i) => i.status !== "clean")).toBe(false);
   });
-  it("is deterministic for a seed and changes picks by style", () => {
+  it("is deterministic for a seed; the style refinement only adds a bonus", () => {
     const a = suggest(wardrobe, { ...ctx("old-money"), seed: 7 });
     const b = suggest(wardrobe, { ...ctx("old-money"), seed: 7 });
     expect(a.best!.items.map((i) => i.id)).toEqual(b.best!.items.map((i) => i.id));
-    expect(a.best!.items.find((i) => i.category === "shoes")!.type).toBe("loafers");
-    expect(suggest(wardrobe, ctx("street")).best!.items.find((i) => i.category === "shoes")!.type).toBe("sneakers");
+    const plain = suggest(wardrobe, { rules: casual, date: "2026-12-05", wearLog: [], seed: 7 });
+    expect(a.best!.parts.style).toBeGreaterThanOrEqual(plain.best!.parts.style);
+    // Never overrides the occasion: casual does not allow dress shoes to beat its own rules by formality.
+    expect(casual.slots.find((x) => x.slot === "shoes")!.types).toContain(a.best!.slots.shoes!.type);
   });
   it("shows a different outfit for each 'another' step", () => {
     const ids = [0, 1, 2].map((offset) => suggest(wardrobe, { ...ctx(), offset }).best!.items.map((i) => i.id).join());
@@ -72,7 +76,7 @@ describe("suggest", () => {
     for (const st of STYLES) expect(suggest(wardrobe, ctx(st.id)).best, st.id).not.toBeNull();
   });
   it("says what is missing", () => {
-    expect(suggest(wardrobe.filter((i) => i.category !== "shoes"), ctx()).missing).toEqual(["a pair of shoes"]);
+    expect(suggest(wardrobe.filter((i) => i.category !== "shoes"), ctx()).missing.map(missingLabel)).toEqual(["a pair of shoes"]);
   });
   it("prefers pieces not worn recently", () => {
     const first = suggest(wardrobe, ctx()).best!;
@@ -92,7 +96,7 @@ describe("helpers", () => {
     expect(freshness(item, "2026-12-05", [{ itemId: item.id, date: "2026-11-20" }])).toBe(1);
   });
   it("explains in plain words", () => {
-    expect(explain([byId("sample-03"), byId("sample-08"), byId("sample-14")], styleById("old-money")))
-      .toBe("Navy, beige and brown: all in the old money palette; regular and slim fits suit the style; all plain.");
+    expect(explain([byId("sample-03"), byId("sample-08"), byId("sample-14")], casual, styleById("old-money")))
+      .toBe("Navy, beige and brown: all in the casual palette; leans old money; all plain.");
   });
 });

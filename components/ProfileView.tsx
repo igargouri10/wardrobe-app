@@ -6,6 +6,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { FileInput } from "@astryxdesign/core/FileInput";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -59,6 +60,14 @@ export default function ProfileView() {
           and are never sent anywhere.
         </Text>
       </VStack>
+
+      <RadioList label="Outfits for" orientation="horizontal" value={p.outfitsFor}
+        description="Which rules your outfits follow. With Both, Today and Week let you switch."
+        onChange={(v) => update({ outfitsFor: v as Profile["outfitsFor"] })}>
+        <RadioListItem value="menswear" label="Menswear" />
+        <RadioListItem value="womenswear" label="Womenswear" />
+        <RadioListItem value="both" label="Both" />
+      </RadioList>
 
       <HStack gap={6} wrap="wrap">
         <VStack gap={2}>
