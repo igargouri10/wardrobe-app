@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { itemSchema } from "./model";
-import { sampleWardrobe } from "./sample";
+import { isExampleItem, sampleWardrobe } from "./sample";
 
 const NAMES = [
   "white-tee", "purple-tee", "blue-sweater", "navy-quarter-zip", "black-hoodie", "red-hoodie", "varsity-jacket",
@@ -23,6 +23,11 @@ describe("photo sample wardrobe", () => {
       for (const chunk of ["EXIF", "XMP ", "ICCP"]) expect(b.includes(Buffer.from(chunk, "latin1")), `${n} ${chunk}`).toBe(false);
       expect(b.length, n).toBeLessThanOrEqual(600_000);
     }
+  });
+  it("only the two illustrated sample rows (loafers, cap) get the Example badge", () => {
+    const items = sampleWardrobe(new Date("2026-12-05T12:00:00Z"));
+    expect(items.filter(isExampleItem).map((i) => i.type)).toEqual(["loafers", "cap"]);
+    expect(isExampleItem({ id: "abc", photo: undefined })).toBe(false); // a user's own item is never an example
   });
   it("every sample item parses with itemSchema", () => {
     const items = sampleWardrobe(new Date("2026-12-05T12:00:00Z"));

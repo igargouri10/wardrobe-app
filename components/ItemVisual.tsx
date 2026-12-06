@@ -1,5 +1,8 @@
+import { Badge } from "@astryxdesign/core/Badge";
+import { Stack, VStack } from "@astryxdesign/core/Stack";
 import GarmentTile from "@/components/GarmentTile";
 import { tileFor, type Item } from "@/lib/model";
+import { isExampleItem } from "@/lib/sample";
 
 /**
  * The item's own photo when it has one, otherwise its garment illustration. Same square, same
@@ -13,20 +16,14 @@ export default function ItemVisual({ item, size = 96, label }: {
   if (!item.photo) {
     const tile = <GarmentTile tile={tileFor(item)} size={size} label={label} />;
     // The sample wardrobe's illustrated pieces (no photo) are labelled so nobody mistakes them for the author's own clothes.
-    if (!item.id.startsWith("sample-") || (typeof size === "number" && size < 64)) return tile;
+    if (!isExampleItem(item) || (typeof size === "number" && size < 64)) return tile;
     return (
-      <span style={{ position: "relative", display: "block", width: size }}>
+      <VStack style={{ position: "relative", width: size }}>
         {tile}
-        <span
-          style={{
-            position: "absolute", left: "var(--spacing-2)", bottom: "var(--spacing-2)", padding: "1px 6px", borderRadius: 999,
-            fontSize: 11, lineHeight: "16px", fontWeight: 600,
-            color: "var(--color-text-primary)", backgroundColor: "var(--color-background-muted)",
-          }}
-        >
-          Example
-        </span>
-      </span>
+        <Stack style={{ position: "absolute", insetInlineStart: "var(--spacing-2)", insetBlockEnd: "var(--spacing-2)" }}>
+          <Badge label="Example" variant="neutral" />
+        </Stack>
+      </VStack>
     );
   }
   // A cut-out (WebP, transparent) or a bundled sample sits whole on a neutral surface; an uploaded JPEG fills the square.
