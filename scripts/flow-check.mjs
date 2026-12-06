@@ -13,22 +13,32 @@ page.on("pageerror", (e) => errors.push(String(e)));
 const fail = (msg) => { console.error(`FAIL: ${msg}`); process.exitCode = 1; };
 const check = (cond, msg) => (cond ? console.log(`ok: ${msg}`) : fail(msg));
 
-// Waits until the items stored in IndexedDB match `want` ({ count } or { laundry: [types] }), so a reload or
-// navigation never races the async save. Same pattern as the laundry step below, no fixed sleep.
+// Waits until what IndexedDB holds under `key` ("items", "profile", "plan", ...) matches `want`, so a reload or
+// navigation never races an async save. `want` is one condition or a list that must all hold:
+//   { count: n }            an array of n entries            { laundry: [types] }   those types are in the laundry
+//   { path, eq | gte | exists }   a field of the stored object, dotted ("locked.0")
 // (No eval: the app's CSP forbids it, so the predicate is described, not passed as source.)
-const storedItems = (pg, want) => pg.waitForFunction((w) => new Promise((resolve) => {
+const waitForStored = (pg, key, want) => pg.waitForFunction(({ key: k, want: w }) => new Promise((resolve) => {
+  const field = (v, path) => path.split(".").reduce((o, part) => (o == null ? undefined : o[part]), v);
+  const holds = (v, c) => {
+    if (c.count !== undefined) return Array.isArray(v) && v.length === c.count;
+    if (c.laundry) return Array.isArray(v) && c.laundry.every((t) => v.some((i) => i.type === t && i.status === "laundry"));
+    const f = field(v, c.path);
+    if (c.eq !== undefined) return f === c.eq;
+    if (c.gte !== undefined) return typeof f === "number" && f >= c.gte;
+    return f !== undefined && f !== null;
+  };
   const open = indexedDB.open("wardrobe");
   open.onsuccess = () => {
-    const req = open.result.transaction("kv").objectStore("kv").get("items");
+    const req = open.result.transaction("kv").objectStore("kv").get(k);
     req.onsuccess = () => {
       open.result.close();
-      const items = req.result ?? [];
-      resolve(w.count !== undefined ? items.length === w.count : w.laundry.every((t) => items.some((i) => i.type === t && i.status === "laundry")));
+      resolve([].concat(w).every((c) => holds(req.result ?? null, c)));
     };
     req.onerror = () => resolve(false);
   };
   open.onerror = () => resolve(false);
-}), want, { timeout: 10000 });
+}), { key, want }, { timeout: 10000 });
 
 // 1. Example wardrobe appears on first visit (M6d: 14 photo cut-outs + 2 illustrated examples = 16 pieces).
 await page.goto(`${base}/wardrobe`);
@@ -70,7 +80,7 @@ await form.getByLabel("Size on the label").fill("L");
 await form.getByRole("button", { name: "Add to wardrobe" }).click();
 await form.waitFor({ state: "detached" });
 await page.getByText("1 piece, saved in this browser.").waitFor();
-await storedItems(page, { count: 1 });
+await waitForStored(page, "items", { count: 1 });
 await page.reload();
 await page.getByText("1 piece, saved in this browser.").waitFor();
 check(true, "new item replaces the example and survives reload");
@@ -84,7 +94,7 @@ await page.getByRole("button", { name: "Increase waist" }).click();
 check((await waist.inputValue()).startsWith("32.5"), `typed 32 then + gives 32.5 in (got ${await waist.inputValue()})`);
 await page.getByRole("radio", { name: "Centimeters" }).click();
 check((await waist.inputValue()).startsWith("83"), `switching to cm shows 83 (got ${await waist.inputValue()})`);
-await page.waitForTimeout(500);
+await waitForStored(page, "profile", { path: "waistCm", gte: 82 });
 await page.reload();
 check((await page.getByRole("spinbutton", { name: /Waist/ }).or(page.getByLabel(/^Waist/)).first().inputValue()).startsWith("83"), "measurement survives reload");
 
@@ -115,7 +125,7 @@ check((await dayLists.count()) === 7, "week shows 7 planned days");
 const mondayBefore = await dayLists.first().innerText();
 await p2.getByRole("button", { name: "Lock this day" }).first().click();
 await p2.getByRole("button", { name: "Shuffle the week" }).click();
-await p2.waitForTimeout(500);
+await waitForStored(p2, "plan", [{ path: "locked.0" }, { path: "seed", gte: 2 }]);
 await p2.reload();
 await p2.getByRole("heading", { name: "Your week" }).waitFor();
 check((await dayLists.first().innerText()) === mondayBefore, "locked Monday survives shuffle and reload");
@@ -187,13 +197,38 @@ for (const [name, v] of [["Waist", "83"], ["Hips", "98.5"]]) {
   await input.fill(v);
   await input.press("Enter");
 }
-await p3.waitForTimeout(500);
+await waitForStored(p3, "profile", [{ path: "waistCm", gte: 82 }, { path: "hipsCm", gte: 98 }]);
 await p3.goto(`${base}/wardrobe`);
 fit = await openJeans();
 await fit.getByText("Levi's: 32").waitFor();
 check(!(await fit.innerText()).includes("Estimated from"), "with measurements, sizes come from your body, not an owned piece");
 check(await fit.getByText("Waist 83 cm fits 32").isVisible(), "Levi's 32 explained by waist 83 cm");
 await ctx3.close();
+
+// 8b. Bottoms: with no measurements, a Levi's pair you own sets the size estimate at other brands.
+const ctx3b = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p3b = await ctx3b.newPage();
+p3b.on("pageerror", (e) => errors.push(String(e)));
+await p3b.goto(`${base}/wardrobe`);
+await p3b.getByText("These 16 pieces are an example").waitFor();
+await p3b.getByRole("button", { name: "Add an item" }).first().click();
+const formB = p3b.getByRole("dialog");
+await formB.getByRole("combobox", { name: /^Category/ }).click();
+await p3b.getByRole("option", { name: "Bottom", exact: true }).click();
+await formB.getByLabel("Size on the label").fill("32");
+await formB.getByRole("button", { name: /^Brand/ }).click();
+await p3b.getByRole("option", { name: "Levi's", exact: true }).click();
+await formB.getByRole("button", { name: "Add to wardrobe" }).click();
+await formB.waitFor({ state: "detached" });
+await p3b.getByText("1 piece, saved in this browser.").waitFor();
+await waitForStored(p3b, "items", { count: 1 });
+await p3b.getByRole("button", { name: /jeans/i }).first().focus();
+await p3b.keyboard.press("Enter");
+const fitB = p3b.getByRole("region", { name: "Your size at other brands" });
+await fitB.getByText("Estimated from your Levi's 32").waitFor();
+check(!(await fitB.innerText()).includes("High fit confidence"), "a bottoms estimate from an owned Levi's pair is never High confidence");
+check((await fitB.getByRole("link", { name: /size guide/ }).count()) >= 2, "bottoms estimate lists brands with size guides");
+await ctx3b.close();
 
 // 9. Replacement: live listings (mock eBay in CI), cheapest total first, checkout on eBay.
 const ctx4 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -247,7 +282,7 @@ check(await form5.locator('img[src^="data:image/jpeg"]').count() === 1, "photo p
 await form5.getByLabel("Size on the label").fill("M");
 await form5.getByRole("button", { name: "Add to wardrobe" }).click();
 await form5.waitFor({ state: "detached" });
-await storedItems(p5, { count: 1 });
+await waitForStored(p5, "items", { count: 1 });
 await p5.reload();
 await p5.getByText("1 piece, saved in this browser.").waitFor();
 check(await p5.getByRole("main").locator('img[src^="data:image/jpeg"]').count() === 1, "photo survives reload in the wardrobe grid");
@@ -293,7 +328,7 @@ check((await reviewCards.count()) === 1, "the card without a size stays");
 await photosDialog.getByRole("button", { name: "Cancel" }).click();
 await photosDialog.waitFor({ state: "detached" });
 await p6.getByText("1 piece, saved in this browser.").waitFor();
-await storedItems(p6, { count: 1 });
+await waitForStored(p6, "items", { count: 1 });
 await p6.reload();
 await p6.getByText("1 piece, saved in this browser.").waitFor();
 check(await p6.getByRole("main").locator('img[src^="data:image/webp"], img[src^="data:image/jpeg"]').count() === 1, "cut-out photo survives reload in the grid");
@@ -329,7 +364,7 @@ await p7.getByRole("radio", { name: "Womenswear", exact: true }).click();
 check(await p7.getByRole("radio", { name: "Athletic" }).isChecked(), "the occasion stays when the line switches");
 await p7.goto(`${base}/profile`);
 await p7.getByRole("radio", { name: "Menswear", exact: true }).click();
-await p7.waitForTimeout(500);
+await waitForStored(p7, "profile", { path: "outfitsFor", eq: "menswear" });
 await p7.goto(`${base}/today`);
 await p7.getByRole("heading", { name: /^Made for / }).waitFor();
 check((await p7.getByRole("radio", { name: "Womenswear", exact: true }).count()) === 0, "profile Menswear: the line switch is hidden");
@@ -365,7 +400,7 @@ for (const shoes of [/^Cream sneakers/, /^Orange running shoes/]) {
   await p8.keyboard.press("Escape");
   await p8.getByRole("dialog").waitFor({ state: "detached" });
 }
-await storedItems(p8, { laundry: ["sneakers", "running-shoes"] });
+await waitForStored(p8, "items", { laundry: ["sneakers", "running-shoes"] });
 await p8.goto(`${base}/today`);
 await p8.getByRole("heading", { name: /^Made for / }).waitFor();
 await p8.getByRole("radio", { name: "Athletic" }).click();
@@ -379,7 +414,7 @@ const axeGaps = await new AxeBuilder({ page: p8 }).withTags(["wcag2a", "wcag2aa"
 check(axeGaps.violations.length === 0, `Wardrobe with gaps open has no axe violations ${axeGaps.violations.map((v) => v.id).join(",")}`);
 // An empty wardrobe never gets a purchase suggestion on the week view.
 await p8.getByRole("button", { name: "Clear the example" }).click();
-await storedItems(p8, { count: 0 });
+await waitForStored(p8, "items", { count: 0 });
 await p8.goto(`${base}/week`);
 await p8.getByText("Add clothes to get outfits").waitFor();
 check((await p8.getByRole("button", { name: /^Find .* in your size$/ }).count()) === 0 && (await p8.getByText(/^Missing:/).count()) === 0, "empty wardrobe: week offers no purchase suggestion");
