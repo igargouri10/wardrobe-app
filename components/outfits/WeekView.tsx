@@ -106,14 +106,14 @@ export default function WeekView() {
               <HStack gap={3} wrap="wrap" vAlign="end">
                 <Selector label={`Occasion for ${weekdayLong(day.date)}`} size="sm" value={plan.days[i].occasion} options={occasionOptions(plan.days[i].line)}
                   onChange={(v) => v && change({ days: plan.days.map((d, j) => (j === i ? { line: d.line, occasion: v as OccasionId } : d)) })} />
-                <ToggleButton label={locked ? "Locked" : "Lock this day"} size="sm" isPressed={locked} isDisabled={!day.outfit}
+                <ToggleButton label={locked ? "Locked" : "Lock this day"} size="sm" isPressed={locked} isDisabled={!day.outfit || (day.missing.length > 0 && !locked)}
                   onPressedChange={(pressed) => {
                     const next = { ...plan.locked };
                     if (pressed && day.outfit) next[String(i)] = day.outfit.items.map((it) => it.id);
                     else delete next[String(i)];
                     change({ locked: next });
                   }} />
-                {isToday && day.outfit && (
+                {isToday && day.outfit && day.missing.length === 0 && (
                   <Button label="I'm wearing this today" size="sm" variant="primary"
                     onClick={() => logWear(day.outfit!.items.map((it) => it.id), today)} />
                 )}

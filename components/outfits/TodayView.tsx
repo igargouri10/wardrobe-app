@@ -98,7 +98,7 @@ export default function TodayView() {
         </VStack>
       ) : (
         <VStack gap={3} hAlign="center">
-          <MissingList missing={result.missing} rules={rules} />
+          {result.missing.length > 0 ? <MissingList missing={result.missing} rules={rules} /> : <Text type="body">No outfit: add more clean clothes.</Text>}
           <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
         </VStack>
       )}
