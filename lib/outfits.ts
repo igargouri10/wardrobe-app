@@ -36,6 +36,8 @@ export interface OutfitContext {
   offset?: number;
 }
 
+/** Most candidates per slot that get combined; keeps suggest() fast on big wardrobes. */
+const MAX_PER_SLOT = 12;
 const SLOT_ORDER: Slot[] = ["top", "bottom", "dress", "shoes", "outer", "accessory"];
 const itemsOf = (slots: Partial<Record<Slot, Item>>) => SLOT_ORDER.flatMap((s) => (slots[s] ? [slots[s]!] : []));
 
@@ -89,12 +91,19 @@ function styleScore(item: Item, ctx: OutfitContext): number {
 
 const BOLD = new Set(["striped", "checked", "print"]);
 
+const AVOID_CACHE = new WeakMap<OccasionRules, Set<string>>();
+const avoidOf = (rules: OccasionRules) => {
+  let a = AVOID_CACHE.get(rules);
+  if (!a) AVOID_CACHE.set(rules, (a = new Set(rules.avoid.flatMap((x) => x.types))));
+  return a;
+};
+
 /** Hard rules that no score can buy back (design doc §5.2, spec §6.5). */
 export function breaksHardRules(items: Item[], rules: OccasionRules): string | null {
   const max = rules.patterns.max_bold;
   if (items.filter((i) => BOLD.has(i.pattern)).length > max) return max === 0 ? "no bold patterns in this occasion" : `more than ${max} bold pattern${max === 1 ? "" : "s"}`;
   if (items.filter((i) => i.pattern === "graphic").length > 1) return "two graphic pieces";
-  const avoid = new Set(rules.avoid.flatMap((a) => a.types));
+  const avoid = avoidOf(rules);
   if (items.some((i) => avoid.has(i.type))) return "a type this occasion avoids";
   return null;
 }
@@ -110,7 +119,8 @@ function ruleIdsOf(slots: Partial<Record<Slot, Item>>, rules: OccasionRules): st
   return [...new Set([...ids, rules.palette.why, rules.patterns.why])];
 }
 
-export function scoreOutfit(slots: Partial<Record<Slot, Item>>, ctx: OutfitContext): Outfit {
+/** Scores a slot map without the text parts (reason, ruleIds); those are filled in for returned outfits only. */
+function scoreCore(slots: Partial<Record<Slot, Item>>, ctx: OutfitContext): Outfit {
   const items = itemsOf(slots);
   const season = seasonOf(ctx.date);
   const parts = {
@@ -121,7 +131,13 @@ export function scoreOutfit(slots: Partial<Record<Slot, Item>>, ctx: OutfitConte
     season: mean(items.map((i) => (i.seasons.includes(season) ? 1 : 0))),
   };
   const score = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).reduce((s, k) => s + WEIGHTS[k] * parts[k], 0);
-  return { slots, items, score, parts, reason: explain(items, ctx.rules, ctx.style), ruleIds: ruleIdsOf(slots, ctx.rules) };
+  return { slots, items, score, parts, reason: "", ruleIds: [] };
+}
+
+const finish = (o: Outfit, ctx: OutfitContext): Outfit => ({ ...o, reason: explain(o.items, ctx.rules, ctx.style), ruleIds: ruleIdsOf(o.slots, ctx.rules) });
+
+export function scoreOutfit(slots: Partial<Record<Slot, Item>>, ctx: OutfitContext): Outfit {
+  return finish(scoreCore(slots, ctx), ctx);
 }
 
 function mean(xs: number[]): number {
@@ -160,11 +176,29 @@ export const missingLabel = (m: MissingSlot) => MISSING_LABELS[m.slot];
  */
 export function suggest(wardrobe: Item[], ctx: OutfitContext): Suggestion {
   const { rules } = ctx;
-  const avoid = new Set(rules.avoid.flatMap((a) => a.types));
+  const avoid = avoidOf(rules);
   const usable = wardrobe.filter((i) => !ctx.exclude?.has(i.id));
   const def = (slot: Slot) => rules.slots.find((s) => s.slot === slot);
   const qualifies = (slot: Slot, i: Item) => i.category === slot && !!def(slot)?.types.includes(i.type) && !avoid.has(i.type);
-  const cands = (slot: Slot) => usable.filter((i) => i.status === "clean" && qualifies(slot, i));
+  const candCache = new Map<Slot, Item[]>();
+  const cands = (slot: Slot) => {
+    let c = candCache.get(slot);
+    if (!c) candCache.set(slot, (c = usable.filter((i) => i.status === "clean" && qualifies(slot, i))));
+    return c;
+  };
+  // Bound the search: only the best MAX_PER_SLOT candidates of each slot are combined.
+  const season0 = seasonOf(ctx.date);
+  const prunedCache = new Map<Slot, Item[]>();
+  const pruned = (slot: Slot) => {
+    let c = prunedCache.get(slot);
+    if (!c) {
+      const all = cands(slot);
+      const rank = (i: Item) => itemOccasionFit(i, rules) + freshness(i, ctx.date, ctx.wearLog) + (i.seasons.includes(season0) ? 1 : 0);
+      c = all.length <= MAX_PER_SLOT ? all : all.map((i) => [i, rank(i)] as const).sort((a, b) => b[1] - a[1]).slice(0, MAX_PER_SLOT).map((x) => x[0]);
+      prunedCache.set(slot, c);
+    }
+    return c;
+  };
 
   // Which slot sets satisfy the rule: oneOf alternatives, plus every required slot outside them.
   const alt = rules.slots.find((s) => s.oneOf)?.oneOf;
@@ -185,41 +219,42 @@ export function suggest(wardrobe: Item[], ctx: OutfitContext): Suggestion {
   const season = seasonOf(ctx.date);
   const random = rng(ctx.seed ?? 0);
   const outerOptional = !!def("outer") && !chosen.some((o) => o.includes("outer"));
-  const outers = outerOptional ? cands("outer") : [];
+  const outers = outerOptional ? pruned("outer") : [];
   const outerChoices: (Item | null)[] =
     season === "winter" || season === "fall" ? (outers.length ? outers : [null])
       : season === "spring" ? [null, ...outers] : [null];
 
   const scored: Outfit[] = [];
   for (const opt of chosen) {
-    const fillable = opt.filter((s) => cands(s).length);
+    const fillable = opt.filter((s) => pruned(s).length);
     const build = (n: number, acc: Partial<Record<Slot, Item>>) => {
       if (n === fillable.length) {
         for (const o of outerChoices) {
           const slots = o ? { ...acc, outer: o } : acc;
           if (!Object.keys(slots).length || breaksHardRules(itemsOf(slots), rules)) continue;
-          const outfit = scoreOutfit(slots, ctx);
+          const outfit = scoreCore(slots, ctx);
           outfit.score += random() * 0.05; // small jitter: reorders near-ties only
           scored.push(outfit);
         }
         return;
       }
-      for (const item of cands(fillable[n])) build(n + 1, { ...acc, [fillable[n]]: item });
+      for (const item of pruned(fillable[n])) build(n + 1, { ...acc, [fillable[n]]: item });
     };
     build(0, {});
   }
   if (!scored.length) return { best: null, alternatives: [], missing };
   scored.sort((a, b) => b.score - a.score);
 
-  const accessories = def("accessory") ? cands("accessory") : [];
+  const accessories = def("accessory") ? pruned("accessory") : [];
   const picked: Outfit[] = [];
   for (const o of scored) {
     if (picked.every((p) => differsEnough(p, o))) picked.push(withAccessory(o, accessories, ctx));
+    // (reason and ruleIds are built below, for picked outfits only)
     if (picked.length === 6) break;
   }
   // Rotate through the strongest distinct outfits so "another" always shows something new.
   const k = (ctx.offset ?? 0) % picked.length;
-  const order = [...picked.slice(k), ...picked.slice(0, k)];
+  const order = [...picked.slice(k), ...picked.slice(0, k)].map((o) => finish(o, ctx));
   return { best: order[0], alternatives: order.slice(1, 3), missing };
 }
 
@@ -234,7 +269,7 @@ function withAccessory(o: Outfit, accessories: Item[], ctx: OutfitContext): Outf
   for (const a of accessories) {
     const slots = { ...o.slots, accessory: a };
     if (breaksHardRules(itemsOf(slots), ctx.rules)) continue;
-    const s = scoreOutfit(slots, ctx);
+    const s = scoreCore(slots, ctx);
     if (s.score > best.score) best = s;
   }
   return best;
