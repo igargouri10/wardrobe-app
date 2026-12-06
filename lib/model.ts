@@ -7,6 +7,7 @@ import { hashSeed, pickBackdrop, type Tile } from "./garments";
 export const CATEGORIES = [
   { value: "top", label: "Top", plural: "Tops" },
   { value: "bottom", label: "Bottom", plural: "Bottoms" },
+  { value: "dress", label: "Dress", plural: "Dresses" },
   { value: "outer", label: "Outerwear", plural: "Outer" },
   { value: "shoes", label: "Shoes", plural: "Shoes" },
   { value: "accessory", label: "Accessory", plural: "Accessories" },
@@ -20,22 +21,45 @@ export const TYPES: { value: string; label: string; category: Category; kind: Ga
   { value: "sweater", label: "Sweater", category: "top", kind: "sweater" },
   { value: "crewneck", label: "Crewneck sweatshirt", category: "top", kind: "sweater" },
   { value: "hoodie", label: "Hoodie", category: "top", kind: "hoodie" },
+  { value: "blouse", label: "Blouse", category: "top", kind: "shirt" },
+  { value: "tank", label: "Tank top", category: "top", kind: "tee" },
+  { value: "turtleneck", label: "Turtleneck", category: "top", kind: "sweater" },
+  { value: "quarter-zip", label: "Quarter-zip", category: "top", kind: "sweater" },
+  { value: "dress-shirt", label: "Dress shirt", category: "top", kind: "shirt" },
+  { value: "graphic-tee", label: "Graphic tee", category: "top", kind: "tee" },
   { value: "jeans", label: "Jeans", category: "bottom", kind: "jeans" },
   { value: "chinos", label: "Chinos", category: "bottom", kind: "jeans" },
   { value: "trousers", label: "Trousers", category: "bottom", kind: "jeans" },
   { value: "joggers", label: "Joggers", category: "bottom", kind: "jeans" },
   { value: "cargo", label: "Cargo pants", category: "bottom", kind: "jeans" },
   { value: "shorts", label: "Shorts", category: "bottom", kind: "shorts" },
+  { value: "skirt", label: "Skirt", category: "bottom", kind: "shorts" },
+  { value: "sweatpants", label: "Sweatpants", category: "bottom", kind: "jeans" },
+  { value: "leggings", label: "Leggings", category: "bottom", kind: "jeans" },
+  { value: "dress", label: "Dress", category: "dress", kind: "shirt" },
+  { value: "jumpsuit", label: "Jumpsuit", category: "dress", kind: "jeans" },
   { value: "jacket", label: "Jacket", category: "outer", kind: "jacket" },
   { value: "coat", label: "Coat", category: "outer", kind: "jacket" },
   { value: "blazer", label: "Blazer", category: "outer", kind: "jacket" },
   { value: "track-jacket", label: "Track jacket", category: "outer", kind: "jacket" },
+  { value: "suit-jacket", label: "Suit jacket", category: "outer", kind: "jacket" },
+  { value: "cardigan", label: "Cardigan", category: "outer", kind: "sweater" },
   { value: "sneakers", label: "Sneakers", category: "shoes", kind: "sneaker" },
   { value: "boots", label: "Boots", category: "shoes", kind: "boot" },
   { value: "loafers", label: "Loafers", category: "shoes", kind: "loafer" },
+  { value: "oxfords", label: "Oxfords", category: "shoes", kind: "loafer" },
+  { value: "derbies", label: "Derbies", category: "shoes", kind: "loafer" },
+  { value: "chelsea-boots", label: "Chelsea boots", category: "shoes", kind: "boot" },
+  { value: "heels", label: "Heels", category: "shoes", kind: "loafer" },
+  { value: "flats", label: "Flats", category: "shoes", kind: "loafer" },
+  { value: "sandals", label: "Sandals", category: "shoes", kind: "loafer" },
+  { value: "running-shoes", label: "Running shoes", category: "shoes", kind: "sneaker" },
+  { value: "high-top-sneakers", label: "High-top sneakers", category: "shoes", kind: "sneaker" },
   { value: "cap", label: "Cap", category: "accessory", kind: "cap" },
   { value: "beanie", label: "Beanie", category: "accessory", kind: "cap" },
   { value: "belt", label: "Belt", category: "accessory", kind: "belt" },
+  { value: "tie", label: "Tie", category: "accessory", kind: "belt" },
+  { value: "bag", label: "Bag", category: "accessory", kind: "belt" },
 ];
 
 /** Named colors: the name is always shown next to the swatch (never color alone). */
@@ -90,6 +114,7 @@ export const profileSchema = z.object({
   sleeveCm: cm(40, 100),
   footCm: cm(18, 34),
   fitPreference: z.enum(["slim", "regular", "relaxed"]).default("regular"),
+  outfitsFor: z.enum(["menswear", "womenswear", "both"]).default("both"),
 });
 export type Profile = z.infer<typeof profileSchema>;
 
@@ -108,7 +133,7 @@ export type MeasurementKey = (typeof MEASUREMENTS)[number]["key"];
 
 export const itemSchema = z.object({
   id: z.string().min(1).max(64),
-  category: z.enum(["top", "bottom", "outer", "shoes", "accessory"]),
+  category: z.enum(["top", "bottom", "dress", "outer", "shoes", "accessory"]),
   type: z.string().refine((t) => TYPES.some((x) => x.value === t), "Unknown clothing type"),
   color: z.string().refine((c) => COLORS.some((x) => x.value === c), "Unknown color"),
   pattern: z.enum(PATTERNS),
@@ -121,8 +146,12 @@ export const itemSchema = z.object({
   seasons: z.array(z.enum(SEASONS)).max(4),
   status: z.enum(STATUSES),
   addedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  /** Downscaled JPEG taken or picked on this device; stored only in IndexedDB and your backups. */
-  photo: z.string().max(600_000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),
+  /** Downscaled photo (JPEG, or WebP cut-out) kept on this device in IndexedDB and backups, or a bundled sample path. */
+  photo: z.union([
+    z.string().max(800_000).regex(/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+=*$/),
+    z.string().regex(/^\/sample\/[a-z0-9-]+\.webp$/),
+  ]).optional(),
+  photoSource: z.enum(["upload", "cutout"]).optional(),
 }).refine((i) => TYPES.find((t) => t.value === i.type)?.category === i.category, {
   message: "Type does not belong to this category",
   path: ["type"],
