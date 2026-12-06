@@ -57,5 +57,14 @@ Add a photo when you add or edit an item. It is shrunk to 640 px and saved in yo
 The main color is read from the center of the photo on your device (a white background is ignored) and pre-fills the Color field.
 No AI service is used.
 
+### Add from photos
+"Add from photos" on the wardrobe page cuts garments out of your own photos on the device, then lists them for review (type, color and size, with a touch-up for a bad cut). Only the cut-out is saved; the original photo is kept in memory during the review and never stored or uploaded.
+The first use downloads three models from huggingface.co (about 250 MB, cached in the browser); after that it works offline. Each is pinned to a commit in `lib/cutout/models.ts`.
+- Background removal: ormbg (`onnx-community/ormbg-ONNX`), Apache-2.0.
+- Segmentation: SlimSAM (`Xenova/slimsam-77-uniform`), Apache-2.0.
+- Clothing type: CLIP ViT-B/32 (`Xenova/clip-vit-base-patch32`), MIT.
+Inference runs through Transformers.js and ONNX Runtime Web (both Apache-2.0 / MIT). `npm run build` copies the ONNX Runtime files into `public/ort/`.
+`NEXT_PUBLIC_CUTOUT_MOCK=1` replaces the models with a stand-in for CI and the flow check. `scripts/cutout-check.mjs` scores the real models on a folder of test photos.
+
 ## Privacy
 No cookies, no analytics, no session replay. Fonts are self-hosted. Measurements never leave the device.

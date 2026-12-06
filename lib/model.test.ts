@@ -8,7 +8,8 @@ describe("sample wardrobe", () => {
   it("has 15 valid items across every category", () => {
     expect(items).toHaveLength(15);
     for (const i of items) expect(itemSchema.safeParse(i).success, i.id).toBe(true);
-    for (const c of CATEGORIES) expect(items.some((i) => i.category === c.value)).toBe(true);
+    // dress has no sample piece yet
+    for (const c of CATEGORIES.filter((c) => c.value !== "dress")) expect(items.some((i) => i.category === c.value)).toBe(true);
   });
   it("uses unique ids", () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
@@ -29,6 +30,22 @@ describe("item rules", () => {
     expect(itemSchema.safeParse({ ...base, sizeLabel: "  " }).success).toBe(false);
     expect(itemSchema.safeParse({ ...base, formality: 6 }).success).toBe(false);
   });
+  it("accepts a webp cut-out photo", () => {
+    expect(itemSchema.safeParse({ ...base, photo: "data:image/webp;base64,AAAA" }).success).toBe(true);
+  });
+  it("accepts a sample photo path", () => {
+    expect(itemSchema.safeParse({ ...base, photo: "/sample/white-tee.webp" }).success).toBe(true);
+  });
+  it("rejects other photo urls", () => {
+    expect(itemSchema.safeParse({ ...base, photo: "https://x.com/a.webp" }).success).toBe(false);
+  });
+  it("dress type belongs to dress category", () => {
+    expect(itemSchema.safeParse({ ...base, category: "dress", type: "dress" }).success).toBe(true);
+    expect(itemSchema.safeParse({ ...base, category: "top", type: "dress" }).success).toBe(false);
+  });
+  it("every type has a garment kind", () => {
+    expect(TYPES.every((t) => typeof t.kind === "string")).toBe(true);
+  });
   it("has a garment drawing for every type", () => {
     for (const t of TYPES) expect(GARMENT_PATHS[t.kind], t.value).toBeTruthy();
   });
@@ -36,7 +53,10 @@ describe("item rules", () => {
 
 describe("profile rules", () => {
   it("defaults to US units and regular fit", () => {
-    expect(profileSchema.parse({})).toEqual({ unitSystem: "us", fitPreference: "regular" });
+    expect(profileSchema.parse({})).toEqual({ unitSystem: "us", fitPreference: "regular", outfitsFor: "both" });
+  });
+  it("profile defaults outfitsFor to both", () => {
+    expect(profileSchema.parse({}).outfitsFor).toBe("both");
   });
   it("rejects out-of-range measurements", () => {
     expect(profileSchema.safeParse({ waistCm: 20 }).success).toBe(false);

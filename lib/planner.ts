@@ -22,7 +22,7 @@ export interface PlanDay {
 }
 
 /** Max uses per week by category, then the order rules are loosened when the wardrobe is small. */
-const LIMITS: Record<Item["category"], number> = { top: 1, bottom: 2, shoes: 2, outer: 7, accessory: 7 };
+const LIMITS: Record<Item["category"], number> = { top: 1, bottom: 2, dress: 1, shoes: 2, outer: 7, accessory: 7 };
 const RELAX_STEPS: { limits: Partial<Record<Item["category"], number>>; note: string }[] = [
   { limits: {}, note: "" },
   { limits: { bottom: 3, shoes: 3 }, note: "Bottoms or shoes repeat a third time this week." },

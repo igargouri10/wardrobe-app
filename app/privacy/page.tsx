@@ -18,6 +18,12 @@ export default function Privacy() {
         is uploaded, and no AI service sees it.
       </Text>
       <Text type="body">
+        &ldquo;Add from photos&rdquo; cuts the clothing out of a photo on your device. The first time you use it,
+        your browser downloads three small models from huggingface.co (about 250 MB, saved in this browser). That
+        download sends no photo and nothing about you; the photos are still processed on your device. Only the
+        cut-out is saved, never the original photo.
+      </Text>
+      <Text type="body">
         When you look for a replacement, the server receives only the search: the kind of item, the size label, the
         color, the brand and a price cap (for example &ldquo;Levi&apos;s jeans, size 32, indigo, under $150&rdquo;).
         It never receives your measurements. It passes that search to the eBay Browse API, keeps a copy for up to
