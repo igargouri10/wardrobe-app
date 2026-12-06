@@ -38,20 +38,60 @@ export function dominantColor(px: Uint8ClampedArray): string {
 export const PHOTO_MAX = 640; // longest side in px after downscaling
 export const PHOTO_MAX_BYTES = 15 * 1024 * 1024; // what we accept before downscaling
 
+type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
+type AnyContext = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/** Decodes a photo with EXIF orientation applied. Throws if the browser can't decode it (e.g. HEIC). */
+export function decodePhoto(file: Blob): Promise<ImageBitmap> {
+  return createImageBitmap(file, { imageOrientation: "from-image" });
+}
+
+/**
+ * Draws an image onto a canvas no larger than `max` px on its longest side. Uses a DOM canvas on
+ * the page and an OffscreenCanvas in a Web Worker.
+ */
+export function downscale(
+  img: ImageBitmap,
+  max = PHOTO_MAX,
+): { canvas: AnyCanvas; ctx: AnyContext; w: number; h: number } {
+  const scale = Math.min(1, max / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+  let canvas: AnyCanvas;
+  if (typeof document !== "undefined") {
+    canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+  } else {
+    canvas = new OffscreenCanvas(w, h);
+  }
+  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as AnyContext;
+  ctx.drawImage(img, 0, 0, w, h);
+  return { canvas, ctx, w, h };
+}
+
+/** A canvas as a data URL, on the page or in a worker. */
+export async function canvasToDataUrl(canvas: AnyCanvas, type: string, quality: number): Promise<string> {
+  if ("toDataURL" in canvas) return canvas.toDataURL(type, quality);
+  return blobToDataUrl(await canvas.convertToBlob({ type, quality }));
+}
+
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
 /**
  * Downscales a photo in the browser and reads its main color. Nothing is uploaded: the result is a
  * small JPEG data URL that is stored with the item in IndexedDB.
  */
 export async function processPhoto(file: File): Promise<{ dataUrl: string; color: string }> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, PHOTO_MAX / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
-  const canvas = document.createElement("canvas");
-  canvas.width = w; canvas.height = h;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-  ctx.drawImage(bmp, 0, 0, w, h);
+  const bmp = await decodePhoto(file);
+  const { canvas, ctx, w, h } = downscale(bmp);
   bmp.close();
   const cw = Math.max(1, Math.round(w / 2)), ch = Math.max(1, Math.round(h / 2));
   const center = ctx.getImageData(Math.round(w / 4), Math.round(h / 4), cw, ch).data;
-  return { dataUrl: canvas.toDataURL("image/jpeg", 0.8), color: dominantColor(center) };
+  return { dataUrl: await canvasToDataUrl(canvas, "image/jpeg", 0.8), color: dominantColor(center) };
 }

@@ -1,0 +1,151 @@
+import { PHOTO_MAX_BYTES, decodePhoto, processPhoto } from "../photo";
+import { MODELS } from "./models";
+
+// Main-thread API for the on-device cut-out (spec §5). The heavy work runs in ./worker.ts.
+
+export type Guess = { type: string; score: number };
+export type Stage = "loading-models" | "cutting" | "naming";
+export type FailReason = "no-garment" | "too-small" | "too-large" | "unsupported" | "model-failed";
+/** `id` names the photo for `refine`; the worker keeps the last 8 photos. */
+export type CutoutResult =
+  | { ok: true; id: string; dataUrl: string; guesses: Guess[]; color: string; pieces: number }
+  | { ok: false; id?: string; reason: FailReason; fallbackDataUrl?: string };
+/** A touch-up tap. x and y are fractions (0-1) of the whole photo, orientation applied. */
+export type TouchPoint = { x: number; y: number; positive: boolean };
+
+export type WorkerRequest =
+  | { kind: "cut"; id: string; bitmap: ImageBitmap }
+  | { kind: "refine"; id: string; points: TouchPoint[] }
+  | { kind: "config"; id: string; device: "wasm" };
+/** `restart`: WebGPU left ONNX Runtime unusable in that worker; start a new one on WASM. */
+export type WorkerReply =
+  | { id: string; stage: Stage }
+  | { id: string; result: CutoutResult }
+  | { id: string; restart: true };
+
+/** Smallest long side worth cutting out, in px. */
+export const MIN_SIDE = 160;
+
+/** Checks a photo before any model runs. */
+export function checkImage(w: number, h: number, bytes: number): null | "too-small" | "too-large" {
+  if (bytes > PHOTO_MAX_BYTES) return "too-large";
+  if (Math.max(w, h) < MIN_SIDE) return "too-small";
+  return null;
+}
+
+const MOCK = process.env.NEXT_PUBLIC_CUTOUT_MOCK === "1";
+
+type Pending = { resolve: (r: CutoutResult | "restart") => void; onStage?: (s: Stage) => void };
+let worker: Worker | null = null;
+let wasmOnly = false;
+const pending = new Map<string, Pending>();
+const mockResults = new Map<string, CutoutResult>();
+
+function stopWorker(): void {
+  worker?.terminate();
+  worker = null;
+}
+
+function getWorker(): Worker {
+  if (worker) return worker;
+  const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  w.onmessage = (e: MessageEvent<WorkerReply>) => {
+    const msg = e.data;
+    const p = pending.get(msg.id);
+    if (!p) return;
+    if ("stage" in msg) {
+      p.onStage?.(msg.stage);
+      return;
+    }
+    pending.delete(msg.id);
+    p.resolve("restart" in msg ? "restart" : msg.result);
+  };
+  // A worker that can't start (CSP, no module workers, crash) fails every open request.
+  w.onerror = () => {
+    for (const [id, p] of pending) p.resolve({ ok: false, id, reason: "model-failed" });
+    pending.clear();
+    stopWorker();
+  };
+  if (wasmOnly) w.postMessage({ kind: "config", id: "", device: "wasm" } satisfies WorkerRequest);
+  worker = w;
+  return w;
+}
+
+function send(req: WorkerRequest, onStage?: (s: Stage) => void): Promise<CutoutResult | "restart"> {
+  return new Promise((resolve) => {
+    pending.set(req.id, { resolve, onStage });
+    getWorker().postMessage(req, req.kind === "cut" ? [req.bitmap] : []);
+  });
+}
+
+/** Called when a worker reports WebGPU broke it: later work runs in a fresh WASM-only worker. */
+function restartOnWasm(): void {
+  wasmOnly = true;
+  // Other photos queued in the old worker would be lost; fail them so the caller can retry.
+  for (const [id, p] of pending) p.resolve({ ok: false, id, reason: "model-failed" });
+  pending.clear();
+  stopWorker();
+}
+
+async function mockCut(file: File): Promise<CutoutResult> {
+  const { dataUrl, color } = await processPhoto(file);
+  const result: CutoutResult = { ok: true, id: crypto.randomUUID(), dataUrl, guesses: [{ type: "t-shirt", score: 0.9 }], color, pieces: 1 };
+  mockResults.set(result.id, result);
+  return result;
+}
+
+/** Cuts the garment out of a photo, on this device. Never rejects: failures come back as `ok: false`. */
+export async function cutOut(file: File, onStage?: (s: Stage) => void): Promise<CutoutResult> {
+  // Size first, so a huge file is never decoded.
+  if (checkImage(Infinity, Infinity, file.size)) return { ok: false, reason: "too-large" };
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await decodePhoto(file);
+  } catch {
+    return { ok: false, reason: "unsupported" };
+  }
+  const bad = checkImage(bitmap.width, bitmap.height, file.size);
+  if (bad) {
+    bitmap.close();
+    return { ok: false, reason: bad };
+  }
+  if (MOCK) {
+    bitmap.close();
+    return mockCut(file);
+  }
+  const id = crypto.randomUUID();
+  const first = await send({ kind: "cut", id, bitmap }, onStage);
+  if (first !== "restart") return first;
+  restartOnWasm();
+  let again: CutoutResult | "restart";
+  try {
+    again = await send({ kind: "cut", id, bitmap: await decodePhoto(file) }, onStage);
+  } catch {
+    return { ok: false, id, reason: "model-failed" };
+  }
+  return again === "restart" ? { ok: false, id, reason: "model-failed" } : again;
+}
+
+/** Re-runs the cut-out of a recent photo with extra taps, reusing its cached embeddings. */
+export async function refine(id: string, points: TouchPoint[]): Promise<CutoutResult> {
+  if (MOCK) return mockResults.get(id) ?? { ok: false, id, reason: "model-failed" };
+  const r = await send({ kind: "refine", id, points });
+  if (r !== "restart") return r;
+  restartOnWasm(); // the new worker has no embeddings for this photo
+  return { ok: false, id, reason: "model-failed" };
+}
+
+/** True when all three models are already in the browser cache (no download needed). */
+export async function modelsCached(): Promise<boolean> {
+  if (MOCK) return true;
+  if (typeof caches === "undefined") return false;
+  try {
+    if (!(await caches.has("transformers-cache"))) return false;
+    const urls = (await (await caches.open("transformers-cache")).keys()).map((r) => r.url);
+    return Object.values(MODELS).every((m) =>
+      urls.some((u) => u.includes(`/${m.id}/resolve/${m.revision}/`) && u.endsWith(".onnx")),
+    );
+  } catch {
+    return false;
+  }
+}
