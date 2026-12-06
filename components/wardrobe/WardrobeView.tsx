@@ -55,7 +55,7 @@ export default function WardrobeView() {
           <Heading level={1}>My wardrobe</Heading>
           <Text type="body" color="secondary">
             {state.isSample
-              ? "These 15 pieces are an example. Add your first item and they're replaced by your own."
+              ? `These ${items.length} pieces are an example. Add your first item and they're replaced by your own.`
               : `${items.length} ${items.length === 1 ? "piece" : "pieces"}, saved in this browser.`}
           </Text>
         </VStack>

@@ -45,7 +45,7 @@ describe("import", () => {
     if (!r.ok) return;
     expect(r.data.version).toBe(3);
     expect(r.data.plan?.days[0]).toEqual({ occasion: "streetwear", line: "womenswear" });
-    expect(r.data.items).toHaveLength(15);
+    expect(r.data.items).toHaveLength(16);
   });
   it("v2 export with a style that no longer exists, or hand-edited, migrates that day to casual", () => {
     const r = parseImport(JSON.stringify(v2File(["gone-style", "Street!", "street", "street", "street", "street", "street"])));

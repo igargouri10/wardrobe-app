@@ -8,7 +8,7 @@ describe("store", () => {
     await deleteAll();
     const first = await loadState(sampleWardrobe);
     expect(first.isSample).toBe(true);
-    expect(first.items).toHaveLength(15);
+    expect(first.items).toHaveLength(16);
     await saveState({ ...first, items: first.items.slice(0, 2), isSample: false, wearLog: [{ itemId: "sample-01", date: "2026-12-01" }] });
     const again = await loadState(sampleWardrobe);
     expect(again.isSample).toBe(false);
@@ -29,7 +29,7 @@ describe("export / import", () => {
   };
   it("round-trips", () => {
     const r = parseImport(JSON.stringify(toExport(state)));
-    expect(r.ok && r.data.items).toHaveLength(15);
+    expect(r.ok && r.data.items).toHaveLength(16);
     expect(r.ok && r.data.profile.waistCm).toBe(81);
     expect(r.ok && r.data.wearLog).toHaveLength(1);
     expect(r.ok && r.data.plan?.laundryDay).toBe(3);
