@@ -1,0 +1,137 @@
+{
+  "occasion": "formal",
+  "line": "menswear",
+  "label": "Formal",
+  "blurb": "Black tie and evening events: dinner jacket, white evening shirt, bow tie, black oxfords.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "dress-shirt"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "trousers"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": true,
+      "types": [
+        "suit-jacket"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "oxfords"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [
+    {
+      "types": [
+        "t-shirt",
+        "graphic-tee",
+        "polo",
+        "hoodie",
+        "crewneck",
+        "jeans",
+        "joggers",
+        "sweatpants",
+        "shorts",
+        "cargo",
+        "sneakers",
+        "high-top-sneakers",
+        "running-shoes",
+        "sandals"
+      ],
+      "why": "R6"
+    },
+    {
+      "types": [
+        "tie"
+      ],
+      "why": "R5"
+    }
+  ],
+  "palette": {
+    "prefer": [
+      "black",
+      "white",
+      "navy",
+      "charcoal"
+    ],
+    "why": "R7"
+  },
+  "patterns": {
+    "max_bold": 0,
+    "why": "R8"
+  },
+  "formality": [
+    4,
+    5
+  ],
+  "rules": {
+    "R1": {
+      "text": "Wear a proper tuxedo shirt, cut slimmer than you might expect.",
+      "source": "S2"
+    },
+    "R2": {
+      "text": "Wear the full tuxedo, jacket and trousers as a matching pair, rather than mixing separates.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "A formal invitation means a tuxedo-style dinner jacket rather than an ordinary suit or blazer.",
+      "source": "S1"
+    },
+    "R4": {
+      "text": "Finish with clean leather dress shoes.",
+      "source": "S2"
+    },
+    "R5": {
+      "text": "Formal dress takes a bow tie, not a regular long tie.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Anything casual breaks the code, so at a first black-tie event stay fully traditional.",
+      "source": "S1"
+    },
+    "R7": {
+      "text": "A well-fitting black tuxedo is hard to get wrong; a white jacket is only for the boldest.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "Formal dress is not the place to experiment, so keep every piece plain and classic.",
+      "source": "S1"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Man of Many",
+      "author": "Jacob Osborn",
+      "title": "The Difference Between Men's Formal and Semi-Formal Dress Codes",
+      "url": "https://manofmany.com/style/difference-between-formal-and-semi-formal-dress-code",
+      "published": "2025-09-10",
+      "checked_on": "2026-12-05",
+      "updated": "2025-09-10"
+    },
+    "S2": {
+      "publisher": "InsideHook",
+      "author": "Paolo Sandoval",
+      "title": "How to Buy Your Perfect Wedding Suit, According to a Style Editor",
+      "url": "https://www.insidehook.com/style-guides/wedding-suit-buying-guide",
+      "published": "2026-04-06",
+      "checked_on": "2026-12-06"
+    }
+  }
+}

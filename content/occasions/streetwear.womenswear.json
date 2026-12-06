@@ -1,0 +1,128 @@
+{
+  "occasion": "streetwear",
+  "line": "womenswear",
+  "label": "Streetwear",
+  "blurb": "Sporty and layered: athletic-trim tops, heavy denim or utility pants, technical layers, sleek sneakers.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "polo",
+        "t-shirt",
+        "graphic-tee",
+        "hoodie",
+        "crewneck",
+        "tank"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "jeans",
+        "cargo",
+        "joggers",
+        "trousers"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "jacket",
+        "track-jacket",
+        "coat"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "sneakers",
+        "high-top-sneakers"
+      ],
+      "why": "R4"
+    },
+    {
+      "slot": "accessory",
+      "required": false,
+      "types": [
+        "cap",
+        "bag",
+        "beanie"
+      ],
+      "why": "R5"
+    }
+  ],
+  "avoid": [],
+  "palette": {
+    "prefer": [
+      "indigo",
+      "black",
+      "grey",
+      "olive",
+      "white"
+    ],
+    "why": "R2"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R6"
+  },
+  "formality": [
+    1,
+    2
+  ],
+  "rules": {
+    "R1": {
+      "text": "Sporty, preppy tops with athletic stripes or layered collars set the current street mood.",
+      "source": "S1"
+    },
+    "R2": {
+      "text": "Rugged denim and utilitarian pieces form the base, often with distressed finishes or raw hems.",
+      "source": "S2"
+    },
+    "R3": {
+      "text": "Build depth by stacking layers such as denim zip-up jackets and technical outerwear.",
+      "source": "S2"
+    },
+    "R4": {
+      "text": "Ground the outfit with sleek, low-profile sneakers.",
+      "source": "S1"
+    },
+    "R5": {
+      "text": "Baseball caps, bucket hats and roomy totes are easy ways to add personality.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Offset heavy utility pieces with one textured accent, like plaid or faux fur.",
+      "source": "S2"
+    },
+    "R7": {
+      "text": "Dress for your own taste rather than head to toe in a single designer.",
+      "source": "S1"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "The Zoe Report",
+      "author": "Kelsey Stewart",
+      "title": "Insiders Share Their Fashion Month Spring/Summer 2026 Street Style Predictions",
+      "url": "https://www.thezoereport.com/fashion/spring-summer-2026-fashion-month-street-style-trend-predictions",
+      "published": "2025-08-26",
+      "checked_on": "2026-12-05"
+    },
+    "S2": {
+      "publisher": "Hypebeast",
+      "author": "Joyce Li",
+      "title": "Tokyo Fashion Week FW26 Street Style",
+      "url": "https://hypebeast.com/2026/3/tokyo-fashion-week-fw26-street-style",
+      "published": "2026-03-23",
+      "checked_on": "2026-12-05"
+    }
+  }
+}

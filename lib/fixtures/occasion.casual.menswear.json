@@ -1,0 +1,25 @@
+{
+  "occasion": "casual",
+  "line": "menswear",
+  "label": "Casual",
+  "blurb": "Relaxed everyday wear: tees, jeans, clean sneakers.",
+  "slots": [
+    { "slot": "top", "required": true, "types": ["t-shirt", "polo", "sweater"], "why": "R1" },
+    { "slot": "bottom", "required": true, "types": ["jeans", "chinos"], "why": "R2" },
+    { "slot": "shoes", "required": true, "types": ["sneakers", "boots"], "why": "R3" }
+  ],
+  "avoid": [{ "types": ["tie"], "why": "R4" }],
+  "palette": { "prefer": ["navy", "white", "beige"], "why": "R2" },
+  "patterns": { "max_bold": 1, "why": "R1" },
+  "formality": [1, 2],
+  "rules": {
+    "R1": { "text": "Keep one statement piece and let the rest stay plain.", "source": "S1" },
+    "R2": { "text": "Neutral bottoms make casual outfits easy to repeat.", "source": "S2" },
+    "R3": { "text": "Clean sneakers or boots finish a relaxed look.", "source": "S1" },
+    "R4": { "text": "Ties read as dressed up, so leave them out.", "source": "S2" }
+  },
+  "sources": {
+    "S1": { "publisher": "Example Publisher One", "title": "Casual basics", "url": "https://example.com/one", "published": "2025-06-01", "checked_on": "2026-12-01" },
+    "S2": { "publisher": "Example Publisher Two", "author": "A. Writer", "title": "Weekend style", "url": "https://example.org/two", "published": "2025-09-15", "checked_on": "2026-12-01" }
+  }
+}

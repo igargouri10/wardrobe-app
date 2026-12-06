@@ -1,6 +1,12 @@
 import { z } from "zod";
 import type { GarmentKind } from "./garments";
 import { hashSeed, pickBackdrop, type Tile } from "./garments";
+import { migratePlan } from "./migrate";
+
+export const OCCASION_IDS = ["casual", "business", "formal", "date", "athletic", "streetwear"] as const;
+export type OccasionId = (typeof OCCASION_IDS)[number];
+export const LINES = ["menswear", "womenswear"] as const;
+export type Line = (typeof LINES)[number];
 
 // Wardrobe data model (design doc §4). Measurements are stored in centimeters.
 
@@ -158,28 +164,41 @@ export const itemSchema = z.object({
 });
 export type Item = z.infer<typeof itemSchema>;
 
-export const EXPORT_VERSION = 2;
+export const EXPORT_VERSION = 3;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const wearEntrySchema = z.object({ itemId: z.string().min(1).max(64), date: isoDate });
-export const planSchema = z.object({
+const planBase = {
   weekStart: isoDate,
-  styles: z.array(z.string().regex(/^[a-z-]+$/)).length(7),
   locked: z.record(z.string().regex(/^[0-6]$/), z.array(z.string().max(64)).max(6)),
   laundryDay: z.number().int().min(0).max(6).nullable(),
   seed: z.number().int().min(0).max(1_000_000),
+};
+export const planSchema = z.object({
+  ...planBase,
+  days: z.array(z.object({
+    occasion: z.enum(OCCASION_IDS),
+    line: z.enum(LINES),
+    style: z.string().regex(/^[a-z-]+$/).optional(),
+  })).length(7),
 });
 export type Plan = z.infer<typeof planSchema>;
 
-const exportV2 = z.object({
+/** Plans saved before M6 (v2): one style id per day. Migrated by migratePlan(). */
+export const planV2Schema = z.object({ ...planBase, styles: z.array(z.string().max(40)).length(7) });
+export type PlanV2 = z.infer<typeof planV2Schema>;
+
+const exportBase = {
   app: z.literal("wardrobe"),
-  version: z.literal(2),
   exportedAt: z.string(),
   profile: profileSchema,
   items: z.array(itemSchema).max(2000),
   wearLog: z.array(wearEntrySchema).max(20000),
-  plan: planSchema.nullable(),
-});
+};
+const exportV3 = z.object({ ...exportBase, version: z.literal(3), plan: planSchema.nullable() });
+/** Version 2 files (M2-M5): the plan has styles; migrated to occasion days. */
+const exportV2 = z.object({ ...exportBase, version: z.literal(2), plan: planV2Schema.nullable() })
+  .transform((v) => ({ ...v, version: 3 as const, plan: v.plan ? migratePlan(v.plan, v.profile.outfitsFor) : null }));
 /** Version 1 files (M1) had no wear log or plan; they import with empty ones. */
 const exportV1 = z.object({
   app: z.literal("wardrobe"),
@@ -187,9 +206,9 @@ const exportV1 = z.object({
   exportedAt: z.string(),
   profile: profileSchema,
   items: z.array(itemSchema).max(2000),
-}).transform((v) => ({ ...v, version: 2 as const, wearLog: [], plan: null }));
-export const exportSchema = z.union([exportV2, exportV1]);
-export type ExportFile = z.output<typeof exportV2>;
+}).transform((v) => ({ ...v, version: 3 as const, wearLog: [], plan: null }));
+export const exportSchema = z.union([exportV3, exportV2, exportV1]);
+export type ExportFile = z.output<typeof exportV3>;
 
 export const typeInfo = (type: string) => TYPES.find((t) => t.value === type);
 export const colorInfo = (color: string) => COLORS.find((c) => c.value === color);

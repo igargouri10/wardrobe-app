@@ -1,0 +1,116 @@
+{
+  "occasion": "streetwear",
+  "line": "menswear",
+  "label": "Streetwear",
+  "blurb": "Relaxed and deliberate: tees or hoodies, roomy trousers or denim, a workwear layer, sneakers.",
+  "slots": [
+    {
+      "slot": "top",
+      "required": true,
+      "types": [
+        "t-shirt",
+        "graphic-tee",
+        "hoodie",
+        "crewneck",
+        "shirt"
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "bottom",
+      "required": true,
+      "types": [
+        "jeans",
+        "cargo",
+        "trousers",
+        "joggers"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "jacket",
+        "coat",
+        "cardigan",
+        "track-jacket"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "sneakers",
+        "high-top-sneakers",
+        "loafers"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [],
+  "palette": {
+    "prefer": [
+      "black",
+      "grey",
+      "charcoal",
+      "indigo",
+      "white",
+      "olive"
+    ],
+    "why": "R6"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R7"
+  },
+  "formality": [
+    1,
+    2
+  ],
+  "rules": {
+    "R1": {
+      "text": "The classic streetwear base is a graphic tee or branded hoodie worn with statement sneakers.",
+      "source": "S2"
+    },
+    "R2": {
+      "text": "Keep the silhouette roomy, with baggy trousers or oversized jeans that pool over the shoes.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Workwear layers such as chore coats, washed denim jackets and overshirts give the look a grown-up edge.",
+      "source": "S2"
+    },
+    "R4": {
+      "text": "Let wide trousers fall over sneakers, or over loafers for a current high-low twist.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Monochrome looks and matching sets, like all-denim, keep loose outfits looking intentional.",
+      "source": "S1"
+    },
+    "R7": {
+      "text": "Today's streetwear plays down loud logos and judges the outfit as a whole rather than one statement piece.",
+      "source": "S2"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Hypebeast",
+      "author": "Joyce Li",
+      "title": "Paris Fashion Week SS26 Street Style",
+      "url": "https://hypebeast.com/2025/6/paris-fashion-week-ss26-street-style",
+      "published": "2025-06-29",
+      "checked_on": "2026-12-05"
+    },
+    "S2": {
+      "publisher": "Highsnobiety",
+      "author": "Jake Silbert",
+      "title": "When Did Streetwear Get so Grown up?",
+      "url": "https://www.highsnobiety.com/p/grown-up-streetwear/",
+      "published": "2024-12-12",
+      "checked_on": "2026-12-05"
+    }
+  }
+}

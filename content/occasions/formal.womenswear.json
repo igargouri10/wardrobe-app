@@ -1,0 +1,168 @@
+{
+  "occasion": "formal",
+  "line": "womenswear",
+  "label": "Formal",
+  "blurb": "Black tie and evening events: a floor-length gown, or an elegant jumpsuit or evening separates, with dressy shoes.",
+  "slots": [
+    {
+      "slot": "dress",
+      "required": true,
+      "types": [
+        "dress",
+        "jumpsuit"
+      ],
+      "oneOf": [
+        [
+          "dress"
+        ],
+        [
+          "top",
+          "bottom"
+        ]
+      ],
+      "why": "R1"
+    },
+    {
+      "slot": "top",
+      "required": false,
+      "types": [
+        "blouse",
+        "dress-shirt"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "bottom",
+      "required": false,
+      "types": [
+        "trousers",
+        "skirt"
+      ],
+      "why": "R2"
+    },
+    {
+      "slot": "outer",
+      "required": false,
+      "types": [
+        "blazer",
+        "suit-jacket",
+        "coat"
+      ],
+      "why": "R3"
+    },
+    {
+      "slot": "shoes",
+      "required": true,
+      "types": [
+        "heels",
+        "flats"
+      ],
+      "why": "R4"
+    }
+  ],
+  "avoid": [
+    {
+      "types": [
+        "sneakers",
+        "high-top-sneakers",
+        "running-shoes"
+      ],
+      "why": "R5"
+    },
+    {
+      "types": [
+        "sandals"
+      ],
+      "why": "R6"
+    },
+    {
+      "types": [
+        "jeans",
+        "t-shirt",
+        "graphic-tee",
+        "hoodie",
+        "crewneck",
+        "sweatpants",
+        "leggings",
+        "joggers",
+        "shorts",
+        "cargo"
+      ],
+      "why": "R7"
+    }
+  ],
+  "palette": {
+    "prefer": [
+      "black",
+      "navy",
+      "burgundy",
+      "green",
+      "red",
+      "pink",
+      "cream"
+    ],
+    "why": "R8"
+  },
+  "patterns": {
+    "max_bold": 1,
+    "why": "R8"
+  },
+  "formality": [
+    4,
+    5
+  ],
+  "rules": {
+    "R1": {
+      "text": "Unless the host says otherwise, take black tie to mean a full-length gown in an evening fabric.",
+      "source": "S2"
+    },
+    "R2": {
+      "text": "A gown is not compulsory: a jumpsuit or dressy separates such as wide-leg trousers can work just as well.",
+      "source": "S1"
+    },
+    "R3": {
+      "text": "Treat the coat or evening jacket you arrive in as part of the outfit, not only as warmth.",
+      "source": "S1"
+    },
+    "R4": {
+      "text": "Pick dressy shoes such as satin pumps or slingbacks; elegant ballet flats are fine if you prefer flat.",
+      "source": "S2"
+    },
+    "R5": {
+      "text": "Trainers are never acceptable at a black-tie event.",
+      "source": "S1"
+    },
+    "R6": {
+      "text": "Leave flip-flops, wedges and espadrilles at home; they are too casual for formalwear.",
+      "source": "S2"
+    },
+    "R7": {
+      "text": "Nothing in a black-tie outfit should read as casual, whatever the silhouette.",
+      "source": "S2"
+    },
+    "R8": {
+      "text": "Black is not required: colour and even print work, with quieter accessories beside a bold dress.",
+      "source": "S1"
+    }
+  },
+  "sources": {
+    "S1": {
+      "publisher": "Who What Wear UK",
+      "author": "Florrie Alexander",
+      "title": "What to Wear to a Black-Tie Event? 6 Rules If You Have No Idea Where to Start",
+      "url": "https://www.whowhatwear.com/uk/black-tie-attire-for-women",
+      "published": "2026-02-11",
+      "checked_on": "2026-12-05",
+      "updated": "2026-02-11"
+    },
+    "S2": {
+      "publisher": "Grazia",
+      "author": "Renee Washington",
+      "title": "Black Tie Dress Code For Women: The Guide You Need To Always Get It Right",
+      "url": "https://graziadaily.co.uk/fashion/shopping/black-tie-dress-code/",
+      "published": "2025-12-09",
+      "checked_on": "2026-12-05",
+      "updated": "2025-12-09"
+    }
+  }
+}

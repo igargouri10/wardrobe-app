@@ -6,6 +6,8 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import Wordmark from "@/components/Wordmark";
 import GarmentTile from "@/components/GarmentTile";
 import { REPO_URL } from "@/components/AppShell";
+import { rulesLastChecked } from "@/lib/occasions";
+import { longDate } from "@/lib/dates";
 import type { Tile } from "@/lib/garments";
 
 const STEPS: { title: string; body: string; tile: Tile }[] = [
@@ -15,8 +17,8 @@ const STEPS: { title: string; body: string; tile: Tile }[] = [
     tile: { kind: "jeans", colorName: "blue", colorHex: "#24346B", backdrop: "sky" },
   },
   {
-    title: "Pick a style, get outfits",
-    body: "Choose street, old money, Korean, minimalist, baggy, athletic or old school. Get today's outfit or a plan for the whole week, with fewer repeats.",
+    title: "Pick an occasion, get outfits",
+    body: "Choose casual, business, formal, date, athletic or streetwear. Get today's outfit or a plan for the whole week, built from published dress-code guides, with fewer repeats.",
     tile: { kind: "hoodie", colorName: "cobalt", colorHex: "#2E55D9", backdrop: "mustard" },
   },
   {
@@ -62,6 +64,8 @@ export default function Home() {
           ))}
         </Grid>
       </VStack>
+
+      <Text type="supporting" color="secondary" justify="center">{`Rules last checked: ${longDate(rulesLastChecked())}`}</Text>
     </VStack>
   );
 }

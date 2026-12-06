@@ -25,7 +25,7 @@ describe("export / import", () => {
   const state = {
     profile: { unitSystem: "us" as const, fitPreference: "regular" as const, outfitsFor: "both" as const, waistCm: 81 }, items: sampleWardrobe(), isSample: false,
     wearLog: [{ itemId: "sample-01", date: "2026-12-04" }],
-    plan: { weekStart: "2026-11-30", styles: Array(7).fill("street"), locked: { "2": ["sample-01"] }, laundryDay: 3, seed: 4 },
+    plan: { weekStart: "2026-11-30", days: Array(7).fill({ occasion: "streetwear", line: "menswear" }), locked: { "2": ["sample-01"] }, laundryDay: 3, seed: 4 },
   };
   it("round-trips", () => {
     const r = parseImport(JSON.stringify(toExport(state)));
@@ -37,7 +37,7 @@ describe("export / import", () => {
   it("still imports version 1 backups (from M1)", () => {
     const v1 = { app: "wardrobe", version: 1, exportedAt: "2026-12-05T00:00:00Z", profile: state.profile, items: state.items };
     const r = parseImport(JSON.stringify(v1));
-    expect(r.ok && r.data.version).toBe(2);
+    expect(r.ok && r.data.version).toBe(3);
     expect(r.ok && r.data.wearLog).toEqual([]);
     expect(r.ok && r.data.plan).toBeNull();
   });

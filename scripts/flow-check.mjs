@@ -71,7 +71,7 @@ await page.waitForTimeout(500);
 await page.reload();
 check((await page.getByRole("spinbutton", { name: /Waist/ }).or(page.getByLabel(/^Waist/)).first().inputValue()).startsWith("83"), "measurement survives reload");
 
-// 6. Today: an outfit for the chosen style, logging it changes tomorrow's freshness, style switch changes shoes.
+// 6. Today: an outfit for the chosen occasion, logging it changes tomorrow's freshness, style refinement changes shoes.
 const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const p2 = await ctx2.newPage();
 p2.on("pageerror", (e) => errors.push(String(e)));
@@ -80,7 +80,9 @@ await p2.getByRole("heading", { name: /^Made for / }).waitFor();
 const piecesList = p2.getByRole("list", { name: "Pieces in this outfit" }).first();
 const pieces = async () => (await piecesList.getByRole("img").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))).join(", ");
 check((await piecesList.getByRole("img").count()) >= 3, `today shows an outfit (${await pieces()})`);
-await p2.getByRole("radio", { name: "Old money" }).or(p2.getByRole("button", { name: "Old money", exact: true })).first().click();
+await p2.getByRole("radio", { name: "Business" }).click();
+await p2.getByRole("combobox", { name: /^Style/ }).click();
+await p2.getByRole("option", { name: /Old money/ }).click();
 check((await pieces()).includes("loafers"), `old money picks loafers (${await pieces()})`);
 await p2.getByRole("button", { name: "I'm wearing this" }).click();
 check(await p2.getByRole("button", { name: "Logged for today" }).first().isVisible(), "wearing an outfit logs it");
@@ -103,12 +105,42 @@ check((await dayLists.first().innerText()) === mondayBefore, "locked Monday surv
 check(await p2.getByRole("button", { name: "Locked" }).first().isVisible(), "lock state is shown after reload");
 const weekText = async () => (await p2.getByRole("main").innerText());
 check(!(await weekText()).includes("Grey joggers"), "joggers in the laundry are not planned");
-await p2.getByRole("combobox", { name: /Style for the whole week/ }).click();
-await p2.getByRole("option", { name: "Athletic" }).click();
+await p2.getByRole("combobox", { name: /Occasion for the whole week/ }).click();
+await p2.getByRole("option", { name: "Streetwear" }).click();
 await p2.getByRole("combobox", { name: /Laundry day/ }).click();
 await p2.getByRole("option", { name: "Monday" }).click();
 await p2.waitForTimeout(300);
 check((await weekText()).includes("Grey joggers"), "after Monday laundry, the joggers come back later in the week");
+
+// A day missing pieces (Business, loafers in the laundry; the planner plans no partial outfit) says why and offers no log or lock.
+await p2.goto(`${base}/wardrobe`);
+await p2.getByRole("button", { name: /^Brown loafers/ }).focus();
+await p2.keyboard.press("Enter");
+await p2.getByRole("button", { name: "Put in laundry" }).click();
+// The save is async; navigating before it lands loses the laundry (flaky on slow CI). Wait until it is stored.
+await p2.waitForFunction(() => new Promise((resolve) => {
+  const open = indexedDB.open("wardrobe");
+  open.onsuccess = () => {
+    const req = open.result.transaction("kv").objectStore("kv").get("items");
+    req.onsuccess = () => { open.result.close(); resolve((req.result ?? []).some((i) => /loafers/i.test(JSON.stringify(i)) && i.status === "laundry")); };
+    req.onerror = () => resolve(false);
+  };
+  open.onerror = () => resolve(false);
+}), null, { timeout: 10000 });
+await p2.keyboard.press("Escape");
+await p2.goto(`${base}/week`);
+await p2.getByRole("heading", { name: "Your week" }).waitFor();
+await p2.getByRole("combobox", { name: /Laundry day/ }).click();
+await p2.getByRole("option", { name: "No laundry this week" }).click();
+await p2.getByRole("combobox", { name: /Occasion for the whole week/ }).click();
+await p2.getByRole("option", { name: "Business" }).click();
+await p2.waitForTimeout(300);
+check((await p2.getByText(/in the laundry/).count()) >= 1, "the partial day names the piece in the laundry");
+check((await p2.getByRole("button", { name: "I'm wearing this today" }).count()) === 0, "a partial day cannot be logged as worn");
+// Monday is locked from step 7 and keeps its outfit; every other Business day lacks the loafers, so none can be locked.
+const lockable = p2.getByRole("button", { name: "Lock this day" });
+const lockStates = await Promise.all((await lockable.all()).map((b) => b.isDisabled()));
+check(lockStates.length > 0 && lockStates.every(Boolean), `a partial day cannot be locked (${lockStates.length} unlocked days, disabled: ${lockStates.join(",")})`);
 
 // 8. Size at other brands: estimated from a piece you own, then from your measurements.
 const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -246,6 +278,41 @@ await p6.getByText("1 piece, saved in this browser.").waitFor();
 check(await p6.getByRole("main").locator('img[src^="data:image/webp"], img[src^="data:image/jpeg"]').count() === 1, "cut-out photo survives reload in the grid");
 check(writes.length === 0, `no request uploads anything (${writes.join(", ")})`);
 await ctx6.close();
+
+// 12. Occasions: Business has no hoodie or sweatpants and cites its rules; Athletic changes the shoes; the line switch follows the profile.
+const ctx7 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const p7 = await ctx7.newPage();
+p7.on("pageerror", (e) => errors.push(String(e)));
+await p7.goto(`${base}/today`);
+await p7.getByRole("heading", { name: /^Made for / }).waitFor();
+check(await p7.getByRole("radio", { name: "Womenswear", exact: true }).isVisible(), "profile Both: the line switch is visible");
+const list7 = p7.getByRole("list", { name: "Pieces in this outfit" }).first();
+const pieces7 = async () => (await list7.getByRole("img").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")))).join(", ");
+await p7.getByRole("radio", { name: "Business" }).click();
+const business = await pieces7();
+check(!/hoodie|sweatpants|joggers/i.test(business), `business has no hoodie or sweatpants (${business})`);
+await p7.getByRole("button", { name: "Why this works" }).click();
+const rules7 = p7.getByRole("list", { name: "Rules this outfit follows" });
+check((await rules7.getByRole("listitem").count()) >= 2, "Why this works lists at least 2 rules");
+const links7 = rules7.getByRole("link");
+check((await links7.count()) >= 2, "each rule has a source link");
+for (const rel of await links7.evaluateAll((els) => els.map((e) => `${e.getAttribute("target")}|${e.getAttribute("rel")}`))) {
+  check(rel.startsWith("_blank|") && rel.includes("noopener") && rel.includes("noreferrer"), `source link opens in a new tab with noopener (${rel})`);
+}
+const axeWhy = await new AxeBuilder({ page: p7 }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+check(axeWhy.violations.length === 0, `Today with Why this works open has no axe violations ${axeWhy.violations.map((v) => v.id).join(",")}`);
+await p7.getByRole("radio", { name: "Athletic" }).click();
+const athletic = await pieces7();
+check(/sneakers|running/i.test(athletic) && !/loafers/i.test(athletic), `athletic switches the shoes (${athletic})`);
+await p7.getByRole("radio", { name: "Womenswear", exact: true }).click();
+check(await p7.getByRole("radio", { name: "Athletic" }).isChecked(), "the occasion stays when the line switches");
+await p7.goto(`${base}/profile`);
+await p7.getByRole("radio", { name: "Menswear", exact: true }).click();
+await p7.waitForTimeout(500);
+await p7.goto(`${base}/today`);
+await p7.getByRole("heading", { name: /^Made for / }).waitFor();
+check((await p7.getByRole("radio", { name: "Womenswear", exact: true }).count()) === 0, "profile Menswear: the line switch is hidden");
+await ctx7.close();
 
 check(errors.length === 0, `no console errors ${errors.slice(0, 3).join(" | ")}`);
 await browser.close();

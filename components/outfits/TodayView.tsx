@@ -8,8 +8,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { useWardrobe } from "@/components/WardrobeProvider";
 import OutfitFan from "./OutfitFan";
-import StylePicker from "./StylePicker";
+import OccasionPicker from "./OccasionPicker";
+import LineSwitch from "./LineSwitch";
+import StylePicker, { stylesFor } from "./StylePicker";
+import WhyThisWorks from "./WhyThisWorks";
+import MissingList from "./MissingList";
 import { suggest, type Outfit } from "@/lib/outfits";
+import { rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { styleById } from "@/lib/styles";
 import { localToday, monthDay, weekdayLong } from "@/lib/dates";
 import { mondayOf } from "@/lib/planner";
@@ -18,15 +23,24 @@ export default function TodayView() {
   const { status, state, logWear } = useWardrobe();
   const today = useMemo(() => localToday(), []);
   const planned = state?.plan && state.plan.weekStart === mondayOf(today)
-    ? state.plan.styles[(new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7] : undefined;
-  const [styleId, setStyleId] = useState<string | null>(null);
+    ? state.plan.days[(new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7] : undefined;
+  const [occasionSel, setOccasionSel] = useState<OccasionId | null>(null);
+  const [lineSel, setLineSel] = useState<Line | null>(null);
+  const [styleSel, setStyleSel] = useState<string | null | undefined>(undefined); // undefined = not touched: use the plan's
   const [seed, setSeed] = useState(0);
   const [worn, setWorn] = useState<string | null>(null);
-  const style = styleById(styleId ?? planned ?? "minimalist");
+  const outfitsFor = state?.profile.outfitsFor ?? "both";
+  const occasion: OccasionId = occasionSel ?? planned?.occasion ?? "casual";
+  const line: Line = outfitsFor === "both" ? lineSel ?? planned?.line ?? "menswear" : outfitsFor;
+  // The style refinement is optional: absent unless the person (or the plan) picked one that belongs to this occasion.
+  const styleId = styleSel !== undefined ? styleSel : occasionSel === null ? planned?.style ?? null : null;
+  const style = styleId && stylesFor(occasion).some((s) => s.id === styleId) ? styleById(styleId) : undefined;
+  const rules = rulesFor(occasion, line);
+  const reset = () => { setSeed(0); setWorn(null); };
 
   const result = useMemo(
-    () => (state ? suggest(state.items, { style, date: today, wearLog: state.wearLog, offset: seed }) : null),
-    [state, style, today, seed],
+    () => (state ? suggest(state.items, { rules, style, date: today, wearLog: state.wearLog, offset: seed }) : null),
+    [state, rules, style, today, seed],
   );
 
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
@@ -46,29 +60,50 @@ export default function TodayView() {
         {state.isSample && <Text type="supporting" color="secondary" justify="center">Using the example wardrobe. Add your own clothes to get your own outfits.</Text>}
       </VStack>
 
-      <StylePicker value={style.id} onChange={(id) => { setStyleId(id); setSeed(0); setWorn(null); }} />
+      <VStack gap={4} hAlign="center">
+        <OccasionPicker value={occasion} line={line}
+          onChange={(id) => { setOccasionSel(id); setStyleSel(null); reset(); }} />
+        <HStack gap={4} wrap="wrap" hAlign="center" vAlign="end">
+          <LineSwitch outfitsFor={outfitsFor} value={line} onChange={(l) => { setLineSel(l); reset(); }} />
+          <StylePicker occasion={occasion} value={style?.id ?? null} onChange={(id) => { setStyleSel(id); reset(); }} />
+        </HStack>
+      </VStack>
 
-      {result.best ? (
+      {state.items.length === 0 ? (
+        <VStack gap={3} hAlign="center">
+          <Text type="body">Add clothes to get outfits</Text>
+          <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
+        </VStack>
+      ) : result.best ? (
         <VStack gap={5} hAlign="center">
           <OutfitFan outfit={result.best} />
+          {result.missing.length > 0 && <Text type="label">Incomplete outfit: some pieces are missing</Text>}
           <Text type="body" justify="center" textWrap="balance">{result.best.reason}</Text>
-          <HStack gap={3} wrap="wrap" hAlign="center">
-            <Button label={isWorn(result.best) ? "Logged for today" : "I'm wearing this"} variant="primary"
-              isDisabled={isWorn(result.best)} onClick={() => wear(result.best!)} />
-            <Button label="Show me another" variant="secondary" onClick={() => { setSeed((s) => s + 1); setWorn(null); }} />
-          </HStack>
-          <Text type="supporting" color="secondary" justify="center">
-            Logging what you wear keeps the same pieces from coming back tomorrow.
-          </Text>
+          <MissingList missing={result.missing} rules={rules} />
+          {result.missing.length > 0 ? (
+            <Button label="Go to my wardrobe" variant="secondary" href="/wardrobe" />
+          ) : (
+            <HStack gap={3} wrap="wrap" hAlign="center">
+              <Button label={isWorn(result.best) ? "Logged for today" : "I'm wearing this"} variant="primary"
+                isDisabled={isWorn(result.best)} onClick={() => wear(result.best!)} />
+              <Button label="Show me another" variant="secondary" onClick={() => { setSeed((s) => s + 1); setWorn(null); }} />
+            </HStack>
+          )}
+          <WhyThisWorks rules={rules} ruleIds={result.best.ruleIds} />
+          {result.missing.length === 0 && (
+            <Text type="supporting" color="secondary" justify="center">
+              Logging what you wear keeps the same pieces from coming back tomorrow.
+            </Text>
+          )}
         </VStack>
       ) : (
-        <VStack gap={3} hAlign="start">
-          <Text type="body">{`To suggest an outfit the app needs ${result.missing.join(", ")}.`}</Text>
+        <VStack gap={3} hAlign="center">
+          {result.missing.length > 0 ? <MissingList missing={result.missing} rules={rules} /> : <Text type="body">No outfit: add more clean clothes.</Text>}
           <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
         </VStack>
       )}
 
-      {result.alternatives.length > 0 && (
+      {result.missing.length === 0 && result.alternatives.length > 0 && (
         <VStack gap={5}>
           <Divider />
           <Heading level={2}>Or try</Heading>
