@@ -10,15 +10,16 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { useWardrobe } from "@/components/WardrobeProvider";
 import ItemVisual from "@/components/ItemVisual";
 import OutlinedLabel from "./OutlinedLabel";
-import { OCCASIONS } from "@/lib/occasions";
-import { missingLabel } from "@/lib/outfits";
+import LineSwitch from "./LineSwitch";
+import MissingList from "./MissingList";
+import { OCCASION_IDS, rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { defaultLine } from "@/lib/migrate";
 import { addDays, mondayOf, planWeek } from "@/lib/planner";
 import { itemName, type Plan } from "@/lib/model";
 import { localToday, monthDay, weekdayLong, weekdayShort } from "@/lib/dates";
 
-// Minimal occasion picker until Task 9 builds the real one.
-const OCCASION_OPTIONS = OCCASIONS.filter((o) => o.line === "menswear").map((o) => ({ value: o.occasion, label: o.label }));
+/** Occasion options labelled by the rules of the given line (so womenswear days read right). */
+const occasionOptions = (line: Line) => OCCASION_IDS.map((id) => ({ value: id, label: rulesFor(id, line).label }));
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function freshPlan(weekStart: string, days: Plan["days"]): Plan {
@@ -44,6 +45,10 @@ export default function WeekView() {
 
   const change = (patch: Partial<Plan>) => setPlan({ ...plan, ...patch });
   const allSame = plan.days.every((d) => d.occasion === plan.days[0].occasion);
+  const outfitsFor = state.profile.outfitsFor;
+  // The profile decides the line unless it says "both"; the week switch then sets every day.
+  const weekLine: Line = outfitsFor === "both" ? plan.days[0].line : outfitsFor;
+  const setLine = (line: Line) => change({ days: plan.days.map((d) => ({ ...d, line })) });
 
   return (
     <VStack gap={8}>
@@ -56,7 +61,8 @@ export default function WeekView() {
 
       <HStack gap={4} wrap="wrap" vAlign="end">
         <Selector label="Occasion for the whole week" value={allSame ? plan.days[0].occasion : undefined} placeholder="Mixed"
-          options={OCCASION_OPTIONS} onChange={(v) => v && change({ days: plan.days.map((d) => ({ line: d.line, occasion: v as Plan["days"][number]["occasion"] })) })} />
+          options={occasionOptions(weekLine)} onChange={(v) => v && change({ days: plan.days.map((d) => ({ line: d.line, occasion: v as OccasionId })) })} />
+        <LineSwitch outfitsFor={outfitsFor} value={weekLine} onChange={setLine} />
         <Selector label="Laundry day" value={plan.laundryDay === null ? "none" : String(plan.laundryDay)}
           description="Clothes in the laundry come back the next day."
           options={[{ value: "none", label: "No laundry this week" }, ...DAY_NAMES.map((d, i) => ({ value: String(i), label: d }))]}
@@ -79,7 +85,7 @@ export default function WeekView() {
                 </VStack>
 
                 <VStack gap={3}>
-                  {day.outfit ? (
+                  {day.outfit && (
                     <HStack gap={2} wrap="wrap" role="list" aria-label={`Outfit for ${weekdayLong(day.date)}`}>
                       {day.outfit.items.map((it) => (
                         <VStack key={it.id} gap={1} hAlign="center" width={88} role="listitem">
@@ -88,17 +94,18 @@ export default function WeekView() {
                         </VStack>
                       ))}
                     </HStack>
-                  ) : (
-                    <Text type="body">{`No outfit: the app needs ${day.missing.map(missingLabel).join(", ") || "more clean clothes"}.`}</Text>
                   )}
+                  {day.outfit && day.missing.length > 0 && <Text type="label">Incomplete outfit</Text>}
+                  {!day.outfit && day.missing.length === 0 && <Text type="body">No outfit: add more clean clothes.</Text>}
+                  <MissingList missing={day.missing} rules={rulesFor(day.occasion, day.line)} />
                   {day.outfit && !day.isLocked && <Text type="supporting" color="secondary">{day.outfit.reason}</Text>}
                   {day.relaxed && <Text type="supporting">{day.relaxed}</Text>}
                 </VStack>
               </HStack>
 
               <HStack gap={3} wrap="wrap" vAlign="end">
-                <Selector label={`Occasion for ${weekdayLong(day.date)}`} size="sm" value={plan.days[i].occasion} options={OCCASION_OPTIONS}
-                  onChange={(v) => v && change({ days: plan.days.map((d, j) => (j === i ? { line: d.line, occasion: v as Plan["days"][number]["occasion"] } : d)) })} />
+                <Selector label={`Occasion for ${weekdayLong(day.date)}`} size="sm" value={plan.days[i].occasion} options={occasionOptions(plan.days[i].line)}
+                  onChange={(v) => v && change({ days: plan.days.map((d, j) => (j === i ? { line: d.line, occasion: v as OccasionId } : d)) })} />
                 <ToggleButton label={locked ? "Locked" : "Lock this day"} size="sm" isPressed={locked} isDisabled={!day.outfit}
                   onPressedChange={(pressed) => {
                     const next = { ...plan.locked };

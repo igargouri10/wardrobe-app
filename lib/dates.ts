@@ -10,3 +10,4 @@ const fmt = (date: string, opts: Intl.DateTimeFormatOptions) =>
 export const weekdayLong = (date: string) => fmt(date, { weekday: "long" });
 export const weekdayShort = (date: string) => fmt(date, { weekday: "short" }).toUpperCase();
 export const monthDay = (date: string) => fmt(date, { month: "long", day: "numeric" });
+export const longDate = (date: string) => fmt(date, { month: "long", day: "numeric", year: "numeric" });

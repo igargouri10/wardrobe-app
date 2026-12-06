@@ -52,5 +52,16 @@ for (const p of paths) {
     await run("/wardrobe add-from-photos review card with touch-up");
   }
 }
+// Today with an occasion picked and "Why this works" opened, on the page itself.
+{
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(`${base}/today`);
+  await page.getByRole("radio", { name: "Business" }).click();
+  await page.getByRole("button", { name: "Why this works" }).click();
+  await page.waitForTimeout(600);
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  console.log(`/today business, Why this works open: ${violations.length} violation(s)`);
+  for (const v of violations) { failed = true; console.log(` - ${v.id}: ${v.help} (${v.nodes.length} node(s))`); }
+}
 await browser.close();
 process.exit(failed ? 1 : 0);
