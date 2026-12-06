@@ -11,7 +11,7 @@ import { useWardrobe } from "@/components/WardrobeProvider";
 import ItemVisual from "@/components/ItemVisual";
 import OutlinedLabel from "./OutlinedLabel";
 import LineSwitch from "./LineSwitch";
-import MissingList from "./MissingList";
+import MissingPieces from "./MissingPieces";
 import { OCCASION_IDS, rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { defaultLine } from "@/lib/migrate";
 import { addDays, mondayOf, planWeek } from "@/lib/planner";
@@ -42,6 +42,16 @@ export default function WeekView() {
 
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
   if (!state || !plan) return <Text type="body" color="secondary">Planning your week…</Text>;
+
+  if (state.items.length === 0) {
+    return (
+      <VStack gap={3} hAlign="center">
+        <Heading level={1}>Your week</Heading>
+        <Text type="body">Add clothes to get outfits</Text>
+        <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
+      </VStack>
+    );
+  }
 
   const change = (patch: Partial<Plan>) => setPlan({ ...plan, ...patch });
   const allSame = plan.days.every((d) => d.occasion === plan.days[0].occasion);
@@ -97,7 +107,7 @@ export default function WeekView() {
                   )}
                   {day.outfit && day.missing.length > 0 && <Text type="label">Incomplete outfit</Text>}
                   {!day.outfit && day.missing.length === 0 && <Text type="body">No outfit: add more clean clothes.</Text>}
-                  <MissingList missing={day.missing} rules={rulesFor(day.occasion, day.line)} />
+                  <MissingPieces missing={day.missing} rules={rulesFor(day.occasion, day.line)} line={day.line} />
                   {day.outfit && !day.isLocked && <Text type="supporting" color="secondary">{day.outfit.reason}</Text>}
                   {day.relaxed && <Text type="supporting">{day.relaxed}</Text>}
                 </VStack>

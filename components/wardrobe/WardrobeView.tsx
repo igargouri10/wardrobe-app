@@ -13,6 +13,7 @@ import { useWardrobe } from "@/components/WardrobeProvider";
 import { CATEGORIES, STATUS_LABELS, itemName, itemSizeLine, type Item } from "@/lib/model";
 import AddFromPhotos from "@/components/photos/AddFromPhotos";
 import { storageUsage } from "@/lib/storage";
+import WardrobeGaps from "./WardrobeGaps";
 import ItemSheet from "./ItemSheet";
 import ItemForm from "./ItemForm";
 
@@ -114,6 +115,8 @@ export default function WardrobeView() {
           onDelete={() => { deleteItem(openItem.id); setOpenId(null); }}
         />
       )}
+
+      <WardrobeGaps items={items} outfitsFor={state.profile.outfitsFor} />
 
       {fromPhotos && <AddFromPhotos onClose={() => setFromPhotos(false)} />}
 

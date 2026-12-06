@@ -12,7 +12,7 @@ import OccasionPicker from "./OccasionPicker";
 import LineSwitch from "./LineSwitch";
 import StylePicker, { stylesFor } from "./StylePicker";
 import WhyThisWorks from "./WhyThisWorks";
-import MissingList from "./MissingList";
+import MissingPieces from "./MissingPieces";
 import { suggest, type Outfit } from "@/lib/outfits";
 import { rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { styleById } from "@/lib/styles";
@@ -79,7 +79,7 @@ export default function TodayView() {
           <OutfitFan outfit={result.best} />
           {result.missing.length > 0 && <Text type="label">Incomplete outfit: some pieces are missing</Text>}
           <Text type="body" justify="center" textWrap="balance">{result.best.reason}</Text>
-          <MissingList missing={result.missing} rules={rules} />
+          <MissingPieces missing={result.missing} rules={rules} line={line} />
           {result.missing.length > 0 ? (
             <Button label="Go to my wardrobe" variant="secondary" href="/wardrobe" />
           ) : (
@@ -98,7 +98,7 @@ export default function TodayView() {
         </VStack>
       ) : (
         <VStack gap={3} hAlign="center">
-          {result.missing.length > 0 ? <MissingList missing={result.missing} rules={rules} /> : <Text type="body">No outfit: add more clean clothes.</Text>}
+          {result.missing.length > 0 ? <MissingPieces missing={result.missing} rules={rules} line={line} /> : <Text type="body">No outfit: add more clean clothes.</Text>}
           <Button label="Go to my wardrobe" variant="primary" href="/wardrobe" />
         </VStack>
       )}
