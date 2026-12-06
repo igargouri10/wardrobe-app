@@ -77,41 +77,42 @@ export function keepLargePieces(
   h: number,
   ratio = 0.25,
 ): { mask: Uint8Array; pieces: number } {
-  const seen = new Uint8Array(mask.length);
-  const components: number[][] = [];
+  const labels = new Int32Array(mask.length); // 0 = unlabelled
+  const sizes: number[] = [0];
   const stack: number[] = [];
+  const visit = (n: number, label: number): void => {
+    if (mask[n] && !labels[n]) {
+      labels[n] = label;
+      stack.push(n);
+    }
+  };
   for (let start = 0; start < mask.length; start++) {
-    if (!mask[start] || seen[start]) continue;
-    const comp: number[] = [];
-    seen[start] = 1;
+    if (!mask[start] || labels[start]) continue;
+    const label = sizes.length;
+    let size = 0;
+    labels[start] = label;
     stack.push(start);
     while (stack.length) {
       const i = stack.pop() as number;
-      comp.push(i);
+      size++;
       const x = i % w;
       const y = (i - x) / w;
-      if (x > 0) push(i - 1);
-      if (x < w - 1) push(i + 1);
-      if (y > 0) push(i - w);
-      if (y < h - 1) push(i + w);
+      if (x > 0) visit(i - 1, label);
+      if (x < w - 1) visit(i + 1, label);
+      if (y > 0) visit(i - w, label);
+      if (y < h - 1) visit(i + w, label);
     }
-    components.push(comp);
-  }
-  function push(n: number): void {
-    if (mask[n] && !seen[n]) {
-      seen[n] = 1;
-      stack.push(n);
-    }
+    sizes.push(size);
   }
   const out = new Uint8Array(mask.length);
-  if (components.length === 0) return { mask: out, pieces: 0 };
-  const largest = Math.max(...components.map((c) => c.length));
+  let largest = 0;
+  for (let k = 1; k < sizes.length; k++) if (sizes[k] > largest) largest = sizes[k];
+  if (largest === 0) return { mask: out, pieces: 0 };
   let pieces = 0;
-  for (const comp of components) {
-    if (comp.length >= ratio * largest) {
-      pieces++;
-      for (const i of comp) out[i] = 1;
-    }
+  for (let k = 1; k < sizes.length; k++) if (sizes[k] >= ratio * largest) pieces++;
+  for (let i = 0; i < mask.length; i++) {
+    const l = labels[i];
+    if (l && sizes[l] >= ratio * largest) out[i] = 1;
   }
   return { mask: out, pieces };
 }
