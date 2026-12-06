@@ -48,11 +48,11 @@ export const WEIGHTS: Record<ChartGarment, Partial<Record<Measure, number>>> = {
 
 /** The chart garment for a wardrobe type, with fallbacks when a brand has no exact chart. */
 export function chartGarmentsFor(type: string): ChartGarment[] {
-  if (["t-shirt", "polo", "shirt", "sweater", "crewneck"].includes(type)) return ["t-shirt", "hoodie"];
+  if (["t-shirt", "polo", "shirt", "sweater", "crewneck", "graphic-tee", "tank", "blouse", "dress-shirt", "quarter-zip", "turtleneck"].includes(type)) return ["t-shirt", "hoodie"];
   if (["hoodie", "track-jacket", "jacket"].includes(type)) return ["hoodie", "t-shirt"];
   if (["jeans", "chinos", "trousers", "cargo"].includes(type)) return ["jeans", "trousers", "joggers"];
-  if (["joggers", "shorts"].includes(type)) return ["joggers", "trousers", "jeans"];
-  if (["sneakers", "boots", "loafers"].includes(type)) return ["sneakers"];
+  if (["joggers", "shorts", "sweatpants", "leggings"].includes(type)) return ["joggers", "trousers", "jeans"];
+  if (["sneakers", "running-shoes", "high-top-sneakers", "boots", "chelsea-boots", "loafers", "oxfords", "derbies", "heels", "flats", "sandals"].includes(type)) return ["sneakers"];
   return [];
 }
 
