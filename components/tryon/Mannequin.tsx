@@ -18,8 +18,10 @@ const MODELS = "/models/";
 
 // Spec §6 layering, bottom first. Each layer draws after and is pulled toward the camera more than the one below.
 const LAYER: Partial<Record<Slot, number>> = { bottom: 1, top: 2, dress: 2, outer: 3, shoes: 4, accessory: 5 };
-// Only these carry the front projection; bottoms and shoes wear the photo as a fabric swatch only.
-const PROJECTED: MeshId[] = ["tee", "shirt", "sweater", "hoodie", "jacket", "dress"];
+// Only these carry the photo projection; bottoms wear the photo as a fabric swatch only.
+// Garments take it on their front; shoes on both sides (UV1 is a side projection, heel to toe).
+const PROJECTED: MeshId[] = ["tee", "shirt", "sweater", "hoodie", "jacket", "dress", "sneaker", "boot", "loafer"];
+const SHOE_MESHES: MeshId[] = ["sneaker", "boot", "loafer"];
 
 // Depth pull per layer, in metres along the view ray: more than the gap between a layer's folded rim and
 // the shell below it (rims sit 1 mm off the body, bottoms 4 mm), so an upper layer always wins at the hem.
@@ -53,7 +55,7 @@ type PhotoUniforms = {
   photoMap: { value: Texture | null };
   photoRepeat: { value: Vector2 };
   photoOffset: { value: Vector2 };
-  photoMode: { value: number }; // 0 none, 1 front (normal.z > 0)
+  photoMode: { value: number }; // 0 none, 1 front (normal.z > 0), 2 sides (shoes)
   layerDepth: { value: number };
 };
 
@@ -90,7 +92,12 @@ varying vec2 vPhotoUv;
 varying float vPhotoFacing;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 vPhotoUv = uv1;
-vPhotoFacing = objectNormal.z;`)
+vPhotoFacing = objectNormal.z;
+if (photoMode == 2) {
+  // Shoe: the photo goes on the faces turned sideways. The +x side is seen toe-left, so mirror it there.
+  vPhotoUv.x = objectNormal.x > 0.0 ? 1.0 - uv1.x : uv1.x;
+  vPhotoFacing = abs(objectNormal.x);
+}`)
       .replace("#include <project_vertex>", `#include <project_vertex>
 gl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * layerDepth, 1.0);`);
     shader.fragmentShader = shader.fragmentShader
@@ -130,7 +137,7 @@ function applyLook(
   uniforms.photoMap.value = photo.texture;
   uniforms.photoRepeat.value.set(...repeat);
   uniforms.photoOffset.value.set(...offset);
-  uniforms.photoMode.value = 1;
+  uniforms.photoMode.value = SHOE_MESHES.includes(id) ? 2 : 1;
 }
 
 function Body({ body, weights }: { body: BodyId; weights: Record<ShapeKey, number> }) {
