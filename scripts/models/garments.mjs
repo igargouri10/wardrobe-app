@@ -410,15 +410,24 @@ function cap(ctx) {
 function belt(ctx) {
   const SEG = 64, H = 0.0175, OUT = 0.016, THICK = 0.004;
   // Waist outline: the outermost torso vertex near beltY in each direction, smoothed round the loop.
+  // Each direction also keeps the body vertex that set it, so the belt follows the shape keys.
   const r = new Float64Array(SEG);
+  const from = new Array(SEG).fill(-1);
   for (const v of ctx.used) {
     const pt = part(ctx, v).part;
     const p = P(ctx, v);
     if ((pt !== "torso" && pt !== "thigh") || Math.abs(p[1] - ctx.beltY) > 0.012) continue;
     const a = Math.round(((Math.atan2(p[0], p[2]) / (2 * Math.PI)) * SEG + SEG) % SEG) % SEG;
-    r[a] = Math.max(r[a], Math.hypot(p[0], p[2]));
+    const d = Math.hypot(p[0], p[2]);
+    if (d > r[a]) {
+      r[a] = d;
+      from[a] = v;
+    }
   }
-  for (let k = 0; k < SEG; k++) if (!r[k]) r[k] = (r[(k + SEG - 1) % SEG] + r[(k + 1) % SEG]) / 2;
+  for (let k = 0; k < SEG; k++) if (!r[k]) {
+    r[k] = (r[(k + SEG - 1) % SEG] + r[(k + 1) % SEG]) / 2;
+    from[k] = from[(k + SEG - 1) % SEG] >= 0 ? from[(k + SEG - 1) % SEG] : from[(k + 1) % SEG];
+  }
   let rs = r;
   for (let it = 0; it < 3; it++) rs = rs.map((_, k) => (rs[(k + SEG - 1) % SEG] + 2 * rs[k] + rs[(k + 1) % SEG]) / 4);
   const pos = [];
@@ -426,7 +435,7 @@ function belt(ctx) {
   const ring = (dr, y) => Array.from({ length: SEG }, (_, k) => {
     const a = (k / SEG) * 2 * Math.PI;
     pos.push(Math.sin(a) * (rs[k] + dr), y, Math.cos(a) * (rs[k] + dr));
-    src.push(-1);
+    src.push(from[k]);
     return src.length - 1;
   });
   const y0 = ctx.beltY - H, y1 = ctx.beltY + H;
@@ -440,7 +449,45 @@ function belt(ctx) {
   }
   const zFront = rs[0] + OUT;
   const buckle = box([0, ctx.beltY, zFront + 0.002], [0.025, 0.02, 0.004], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  buckle.src.fill(from[0]); // the buckle moves with the front of the waist
   return merge({ pos, faces, src }, buckle);
+}
+
+/**
+ * A hood lying down: a tube lofted along the back and sides of the hoodie's neckline, thick and
+ * hanging low at the back, tapering to nothing toward the front. Each cross-section is an ellipse in
+ * the plane of the outward direction and the vertical.
+ */
+function hood(ctx, top) {
+  const { J } = ctx;
+  const meanY = (l) => l.reduce((m, i) => m + top.pos[i * 3 + 1], 0) / l.length;
+  const neckline = top.loops.reduce((a, b) => (meanY(a) > meanY(b) ? a : b));
+  const SEC = 12;
+  const pos = [];
+  const src = [];
+  const rings = neckline.map((i) => {
+    const p = vget(top.pos, i);
+    const d = norm([p[0] - J.neck[0], 0, p[2] - J.neck[2]]);
+    const back = smoothstep(-0.3, 0.9, -d[2]); // 1 at the back of the neck, 0 at the front
+    const t = 0.004 + 0.05 * back; // depth out from the neckline
+    const h = 0.004 + 0.12 * back; // height: the hood's fabric hangs down the back
+    const c = [p[0] + d[0] * t, p[1] - 0.55 * h, p[2] + d[2] * t];
+    return Array.from({ length: SEC }, (_, k) => {
+      const a = (k / SEC) * 2 * Math.PI;
+      pos.push(c[0] + d[0] * t * Math.cos(a), c[1] + h * Math.sin(a), c[2] + d[2] * t * Math.cos(a));
+      src.push(top.src[i]);
+      return src.length - 1;
+    });
+  });
+  const faces = [];
+  for (let j = 0; j < rings.length; j++) {
+    const r0 = rings[j], r1 = rings[(j + 1) % rings.length];
+    for (let k = 0; k < SEC; k++) {
+      const k1 = (k + 1) % SEC;
+      faces.push({ v: [r0[k], r1[k], r1[k1], r0[k1]], t: [-1, -1, -1, -1] });
+    }
+  }
+  return { pos, faces, src };
 }
 
 /** Every garment, as a function of the body context. */
@@ -458,15 +505,12 @@ export const GARMENTS = {
     return -0.004 * rib; // ribbed cuffs and hem sit closer
   }),
   hoodie: (c) => {
-    const { J } = c;
-    const hoodC = [0, J.neck[1] - 0.02, J.neck[2] - 0.05];
     const pouchTop = c.hem + 0.17;
-    return top(c, { sleeve: "long", hem: c.hem - 0.01, frontDrop: 0.03, backDrop: -0.04, offset: 0.013 }, (v) => {
+    const body = top(c, { sleeve: "long", hem: c.hem - 0.01, frontDrop: 0.03, backDrop: -0.04, offset: 0.013 }, (v) => {
       const p = P(c, v);
-      const hood = 0.06 * (1 - smoothstep(0.02, 0.15, len(sub(p, hoodC)))) * (1 - smoothstep(J.neck[2] - 0.04, J.neck[2] + 0.02, p[2]));
-      const pouch = p[2] > 0 && Math.abs(p[0]) < 0.1 && p[1] > c.hem + 0.03 && p[1] < pouchTop ? 0.006 : 0;
-      return hood + pouch;
+      return p[2] > 0 && Math.abs(p[0]) < 0.1 && p[1] > c.hem + 0.03 && p[1] < pouchTop ? 0.006 : 0; // front pouch
     });
+    return merge(body, hood(c, body));
   },
   jacket: (c) => {
     const { J } = c;
@@ -475,9 +519,9 @@ export const GARMENTS = {
     return shell(c, (v) => {
       const p = P(c, v);
       if (!topRegion(c, v, { sleeve: "long", hem: c.crotch + 0.03, frontDrop: 0.03, backDrop: -0.025 })) return false;
-      // Open V front between the lapels.
-      if (p[2] > 0.02 && p[1] > vBottom) {
-        const half = 0.075 * smoothstep(vBottom, neckY, p[1]);
+      // Open front: a narrow gap from the hem up to mid-chest, widening into a V between the lapels.
+      if (p[2] > 0.02) {
+        const half = 0.012 + 0.063 * smoothstep(vBottom, neckY, p[1]);
         if (Math.abs(p[0]) < half) return false;
       }
       return true;

@@ -1,5 +1,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { MeshoptDecoder } from "meshoptimizer";
 import { describe, expect, it } from "vitest";
 import { TYPES } from "../model";
 import { MESH_IDS, meshFor, type MeshManifest } from "./meshes";
@@ -59,5 +62,37 @@ describe("public/models", () => {
     const licences = readFileSync(join(MODELS, "LICENSES.md"), "utf8");
     expect(glbs().length).toBeGreaterThan(0);
     for (const f of glbs()) expect(licences, f).toContain(f);
+  });
+});
+
+// Garments worn on the torso or legs must follow the body's bust, waist and hips shape keys.
+// The head and feet do not change with those keys, so the cap and shoes carry no targets.
+const FOLLOWS_BODY = MESH_IDS.filter((id) => !["cap", "sneaker", "boot", "loafer"].includes(id));
+
+describe("garment GLBs", async () => {
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
+  const files = MESH_IDS.flatMap((id) => (["male", "female"] as const).map((body) => ({ id, file: manifest().meshes[id][body] }))).filter((f) => f.file);
+
+  it.each(files)("$file has a front projection (TEXCOORD_1)", async ({ file }) => {
+    const prim = (await io.read(join(MODELS, file!))).getRoot().listMeshes()[0].listPrimitives()[0];
+    expect(prim.getAttribute("TEXCOORD_1")).not.toBeNull();
+  });
+
+  it.each(files)("$file follows the body's shape keys where it should", async ({ id, file }) => {
+    const prim = (await io.read(join(MODELS, file!))).getRoot().listMeshes()[0].listPrimitives()[0];
+    const targets = prim.listTargets();
+    if (!FOLLOWS_BODY.includes(id)) {
+      expect(targets).toHaveLength(0);
+      return;
+    }
+    expect(targets).toHaveLength(manifest().bodies.male.shapeKeys.length);
+    // Not every key moves every garment (bust does not move jeans), but some key must.
+    let max = 0;
+    for (const t of targets) {
+      const a = t.getAttribute("POSITION")!;
+      for (let i = 0; i < a.getCount(); i++) max = Math.max(max, ...a.getElement(i, [0, 0, 0]).map(Math.abs));
+    }
+    expect(max, file).toBeGreaterThan(0.001);
   });
 });
