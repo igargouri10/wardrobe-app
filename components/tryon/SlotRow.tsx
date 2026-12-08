@@ -13,14 +13,15 @@ import ItemVisual from "@/components/ItemVisual";
 import MeasureInput from "@/components/MeasureInput";
 import { money, OFF_TEXT } from "@/components/listings/Replacements";
 import { BRANDS, COLORS, TYPES, categoryInfo, itemName, STATUS_LABELS, type Item, type Line, type OccasionId, type Profile } from "@/lib/model";
-import { ebaySearchUrl, queryForSlot, type Listing, type ListingQuery, type ListingsResponse, type SlotQuery } from "@/lib/listings";
+import { ebaySearchUrl, type Listing, type ListingQuery, type ListingsResponse, type SlotQuery } from "@/lib/listings";
 import { rulesFor, type Slot } from "@/lib/occasions";
 import type { StyleMode } from "@/lib/styles";
 import { canProject } from "@/lib/tryon/texture";
-import { suggestedQueries } from "@/lib/tryon/online";
+import { sizeFor, suggestedQueries, type SizeSource } from "@/lib/tryon/online";
+import { chartGarmentsFor, type SizeChartFile } from "@/lib/fit";
 import type { Piece } from "@/lib/tryon/state";
 
-export type SlotCtx = { occasion: OccasionId; line: Line; style?: StyleMode; wardrobe: Item[]; profile: Profile };
+export type SlotCtx = { occasion: OccasionId; line: Line; style?: StyleMode; wardrobe: Item[]; profile: Profile; chart: SizeChartFile | null };
 /** What a listing was searched as: its type, and the colour when the person or a rule chose one. */
 export type ListingPick = { type: string; color?: string };
 
@@ -109,15 +110,38 @@ function ListingCards({ results, chosenId, onPick, fallback, empty }: {
   );
 }
 
+/** Where the search size came from, in plain words. A size from measurements is a fit confidence, never a promise. */
+function SizeNote({ source, type }: { source: SizeSource | null; type: string }) {
+  if (!source) {
+    return chartGarmentsFor(type).length ? (
+      <Text type="supporting" color="secondary">
+        Add a piece like this to your wardrobe, or your measurements on <Link href="/profile">My measurements</Link>, so the search knows your size.
+      </Text>
+    ) : (
+      <Text type="supporting" color="secondary">Add a piece like this to your wardrobe first, so the search knows your size.</Text>
+    );
+  }
+  return (
+    <Text type="supporting" color="secondary">
+      {source.from === "owned"
+        ? `Size ${source.size}, from a similar piece you own.`
+        : `Size ${source.size} from your measurements (${source.confidence} fit confidence). Check the size on each listing.`}
+    </Text>
+  );
+}
+
 function Suggested({ slot, ctx, chosenId, onPick }: { slot: Slot; ctx: SlotCtx; chosenId: string | null; onPick: ListingCardsProps["onPick"] }) {
   const all = suggestedQueries(slot, ctx);
   const queries = all.filter(withSize);
   const results = useListings(queries);
   if (!all.length) return <Text type="supporting" color="secondary">Nothing to suggest for this occasion.</Text>;
-  if (!queries.length) {
-    return <Text type="supporting" color="secondary">Add a piece like this to your wardrobe first, so the search knows your size.</Text>;
-  }
-  return <ListingCards results={results} chosenId={chosenId} onPick={onPick} fallback={queries[0]} empty="No new listings right now." />;
+  if (!queries.length) return <SizeNote source={null} type={all[0].type} />;
+  return (
+    <VStack gap={2}>
+      <SizeNote source={queries[0].sizeFrom ?? null} type={queries[0].type} />
+      <ListingCards results={results} chosenId={chosenId} onPick={onPick} fallback={queries[0]} empty="No new listings right now." />
+    </VStack>
+  );
 }
 type ListingCardsProps = Parameters<typeof ListingCards>[0];
 
@@ -129,7 +153,8 @@ function Search({ slot, ctx, chosenId, onPick }: { slot: Slot; ctx: SlotCtx; cho
   const [brand, setBrand] = useState<string | null>(null);
   const [maxPrice, setMaxPrice] = useState(150);
   const [submitted, setSubmitted] = useState<ListingQuery | null>(null);
-  const size = queryForSlot({ slot, types: [type], ruleId: "search", inLaundry: null }, ctx.wardrobe, ctx.profile, ctx.line).size;
+  const source = sizeFor(slot, type, ctx, brand ?? undefined);
+  const size = source?.size;
   const query: SlotQuery = { type, maxPrice, ...(size ? { size } : {}), ...(color ? { color } : {}), ...(brand ? { brand } : {}) };
 
   return (
@@ -146,8 +171,7 @@ function Search({ slot, ctx, chosenId, onPick }: { slot: Slot; ctx: SlotCtx; cho
         <Button label="Search eBay" variant="secondary" isDisabled={!withSize(query)}
           onClick={() => withSize(query) && setSubmitted(query)} />
       </HStack>
-      {!size && <Text type="supporting" color="secondary">Add a piece like this to your wardrobe first, so the search knows your size.</Text>}
-      {size && <Text type="supporting" color="secondary">{`Size ${size}, from a similar piece you own.`}</Text>}
+      <SizeNote source={source} type={type} />
       {submitted && <SearchResults query={submitted} chosenId={chosenId} onPick={onPick} />}
     </VStack>
   );

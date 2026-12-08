@@ -28,6 +28,7 @@ import { fromItems, hasOnline, parseQuery, put, remove, saveAction, toQuery, typ
 import { toPiece } from "@/lib/tryon/online";
 import { sampleCentreColor } from "@/lib/tryon/texture";
 import { hasWebGL } from "@/lib/tryon/webgl";
+import { useSizeChart } from "@/lib/useSizeChart";
 
 const Mannequin = dynamic(() => import("./Mannequin"), {
   ssr: false,
@@ -92,6 +93,12 @@ function sampleListingColor(url: string): Promise<string | null> {
   });
 }
 
+/** Today's (or the day's) best outfit for a context, as on Today: the owned pieces the mannequin wears. */
+function bestItems(state: WardrobeState, occasion: OccasionId, styleId: string | null, line: Line, date: string): Item[] {
+  const style = styleId && stylesFor(occasion).some((s) => s.id === styleId) ? styleById(styleId) : undefined;
+  return suggest(state.items, { rules: rulesFor(occasion, line), style, date, wearLog: state.wearLog }).best?.items ?? [];
+}
+
 type Start = { occasion: OccasionId; style: string | null; line: Line; worn: TryOnState };
 
 /** Where the page starts: the outfit in the URL, else the first suggestion for the day (spec §11a). */
@@ -104,11 +111,9 @@ function startOf(state: WardrobeState, sp: URLSearchParams, today: string): { da
   const line: Line = outfitsFor === "both" ? planned?.line ?? "menswear" : outfitsFor;
   // A planned day other than today brings its own occasion; otherwise the occasion last chosen on Today.
   const ctx = day && day !== today && planned ? { occasion: planned.occasion, style: planned.style ?? null } : readCtx();
-  const style = ctx.style && stylesFor(ctx.occasion).some((s) => s.id === ctx.style) ? styleById(ctx.style) : undefined;
-  const worn = fromUrl ?? fromItems(
-    suggest(state.items, { rules: rulesFor(ctx.occasion, line), style, date, wearLog: state.wearLog }).best?.items ?? [],
-  );
-  return { day, occasion: ctx.occasion, style: style?.id ?? null, line, worn };
+  const style = ctx.style && stylesFor(ctx.occasion).some((s) => s.id === ctx.style) ? ctx.style : null;
+  const worn = fromUrl ?? fromItems(bestItems(state, ctx.occasion, style, line, date));
+  return { day, occasion: ctx.occasion, style, line, worn };
 }
 
 const owned = (s: TryOnState): Item[] => Object.values(s.worn).flatMap((p) => (p.source === "mine" ? [p.item] : []));
@@ -122,6 +127,7 @@ export default function TryOnView() {
   const today = useMemo(() => localToday(), []);
   const canRender3d = useSyncExternalStore(noSubscribe, probeWebGL, () => false);
   const isWide = useSyncExternalStore(subscribeWide, isWideNow, () => false);
+  const chart = useSizeChart();
 
   const [start, setStart] = useState<({ day: string | null } & Start) | null>(null);
   const [occasion, setOccasion] = useState<OccasionId>("casual");
@@ -149,7 +155,20 @@ export default function TryOnView() {
   const outfitsFor = state.profile.outfitsFor;
   const line: Line = outfitsFor === "both" ? lineSel ?? "menswear" : outfitsFor;
   const style = styleId && stylesFor(occasion).some((s) => s.id === styleId) ? styleById(styleId) : undefined;
-  const ctx = { occasion, line, style, wardrobe: state.items, profile: state.profile };
+  const ctx = { occasion, line, style, wardrobe: state.items, profile: state.profile, chart };
+
+  // A new occasion, style or line re-dresses the mannequin with that context's best outfit, as Today does.
+  // Online pieces stay in their slots.
+  const redress = (next: { occasion?: OccasionId; styleId?: string | null; line?: Line }) => {
+    const o = next.occasion ?? occasion, l = next.line ?? line;
+    const st = next.styleId !== undefined ? next.styleId : styleId;
+    setOccasion(o);
+    setStyleId(st);
+    if (next.line) setLineSel(next.line);
+    let worn = fromItems(bestItems(state, o, st, l, day ?? today));
+    for (const [slot, p] of Object.entries(tryOn.worn) as [Slot, Piece][]) if (p.source === "online") worn = put(worn, slot, p);
+    setTryOn(worn);
+  };
 
   const wornKey = JSON.stringify(Object.entries(tryOn.worn).map(([slot, p]) => [slot, p.source === "mine" ? p.item.id : p.listing.id]));
   const failed = !!failure && failure.line === line && failure.worn === wornKey;
@@ -197,13 +216,16 @@ export default function TryOnView() {
         <Heading level={1} type="display-2" justify="center">
           {day && day !== today ? `Try on for ${weekdayLong(day)}` : "Try on"}
         </Heading>
+        <Text type="supporting" color="secondary" justify="center">
+          Pick pieces from your wardrobe or from eBay to see them on the mannequin.
+        </Text>
       </VStack>
 
       <VStack gap={4} hAlign="center">
-        <OccasionPicker value={occasion} line={line} onChange={(id) => { setOccasion(id); setStyleId(null); }} />
+        <OccasionPicker value={occasion} line={line} onChange={(id) => redress({ occasion: id, styleId: null })} />
         <HStack gap={4} wrap="wrap" hAlign="center" vAlign="end">
-          <LineSwitch outfitsFor={outfitsFor} value={line} onChange={setLineSel} />
-          <StylePicker occasion={occasion} value={style?.id ?? null} onChange={setStyleId} />
+          <LineSwitch outfitsFor={outfitsFor} value={line} onChange={(l) => redress({ line: l })} />
+          <StylePicker occasion={occasion} value={style?.id ?? null} onChange={(id) => redress({ styleId: id })} />
         </HStack>
       </VStack>
 
