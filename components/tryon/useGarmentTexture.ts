@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useThree } from "@react-three/fiber";
-import { CanvasTexture, MirroredRepeatWrapping, RepeatWrapping, SRGBColorSpace, Texture } from "three";
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace, Texture } from "three";
 import { colorInfo, COLORS, type Item } from "@/lib/model";
 import type { Piece } from "@/lib/tryon/state";
-import { alphaBounds, canProject, patternCanvasSpec, swatchRect } from "@/lib/tryon/texture";
+import { alphaBounds, canProject, flattenTile, patternCanvasSpec, quietSwatchRect, seamlessTile } from "@/lib/tryon/texture";
 
 // Tile repeats over the body's own UV map (TEXCOORD_0), which spans the whole figure.
 const PATTERN_REPEAT = 8;
-// A photo swatch is about a quarter of the garment's short side; this keeps a weave like denim at a plausible scale.
+// A photo swatch is about an eighth of the garment's short side; this keeps a weave like denim at a plausible scale.
 const SWATCH_REPEAT = 14;
 
 export type GarmentLook = {
@@ -68,15 +68,23 @@ async function fromCutout(src: string): Promise<Loaded | null> {
   const crop = canvas(b.w, b.h);
   crop.getContext("2d")!.drawImage(full, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
 
-  const s = swatchRect(ctx.getImageData(b.x, b.y, b.w, b.h).data, b.w, b.h);
-  const sw = canvas(s.size, s.size);
-  const sctx = sw.getContext("2d")!;
-  sctx.fillStyle = "#808080"; // under any stray transparent pixels; the material ignores alpha
-  sctx.fillRect(0, 0, s.size, s.size);
-  sctx.drawImage(crop, s.x, s.y, s.size, s.size, 0, 0, s.size, s.size);
+  // A feature-free square, cross-faded at its edges so plain repeat shows no seam and no mirrored diamonds.
+  const cropData = ctx.getImageData(b.x, b.y, b.w, b.h);
+  const s = quietSwatchRect(cropData.data, b.w, b.h);
+  const blend = Math.max(1, Math.round(s.size * 0.12));
+  const side = Math.min(s.size, b.w, b.h);
+  const raw = canvas(side, side).getContext("2d")!;
+  raw.fillStyle = "#808080"; // under any stray transparent pixels; the material ignores alpha
+  raw.fillRect(0, 0, side, side);
+  raw.drawImage(crop, s.x, s.y, side, side, 0, 0, side, side);
+  const tile = seamlessTile(raw.getImageData(0, 0, side, side).data, side, Math.min(blend, side - 1));
+  const flat = flattenTile(tile.data, tile.size, Math.round(tile.size / 4)); // no blotch to repeat as a diamond
+  for (let i = 3; i < flat.length; i += 4) flat[i] = 255;
+  const sw = canvas(tile.size, tile.size);
+  sw.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(flat), tile.size, tile.size), 0, 0);
 
   const swatch = srgb(sw);
-  swatch.wrapS = swatch.wrapT = MirroredRepeatWrapping; // mirrored, so tile edges meet without seams
+  swatch.wrapS = swatch.wrapT = RepeatWrapping;
   swatch.repeat.set(SWATCH_REPEAT, SWATCH_REPEAT);
   const texture = srgb(crop);
   texture.flipY = false; // UV1 has v = 0 at the top of the garment, like the image's first row

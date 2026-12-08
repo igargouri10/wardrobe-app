@@ -50,7 +50,7 @@ export function alphaBounds(px: Uint8ClampedArray, w: number, h: number): { x: n
 }
 
 /**
- * A square fabric swatch in an RGBA image (a cropped cut-out): about 25% of the short side, at the centre,
+ * A square fabric swatch in an RGBA image (a cropped cut-out): about 12% of the short side: small, so no wrinkle or whisker fits in it, at the centre,
  * or moved to the nearest spot with no transparent pixels. If no such spot exists the square shrinks
  * (down to 10%); failing that, the spot with the most opaque pixels is used.
  */
@@ -62,6 +62,87 @@ export function swatchRect(px: Uint8ClampedArray, w: number, h: number): { x: nu
     if (!fallback || r.frac > fallback.frac) fallback = r;
   }
   return { x: fallback!.x, y: fallback!.y, size: fallback!.size };
+}
+
+const luma = (px: Uint8ClampedArray, i: number) => 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+
+/**
+ * A feature-free square in a cut-out: of an 8x8 grid of fully opaque squares (about 12% of the short side: small, so no wrinkle or whisker fits in it),
+ * the one whose luminance varies least, so a pocket, a seam or a fade does not repeat across the garment.
+ * Falls back to `swatchRect` when no square is fully opaque. Ties go to the one nearest the centre.
+ */
+export function quietSwatchRect(px: Uint8ClampedArray, w: number, h: number): { x: number; y: number; size: number } {
+  const size = Math.max(2, Math.round(Math.min(w, h) * 0.12));
+  if (size > w || size > h) return swatchRect(px, w, h);
+  let best: { x: number; y: number; v: number; dist: number } | null = null;
+  const cx = (w - size) / 2, cy = (h - size) / 2;
+  for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) {
+    const x = Math.round(((w - size) * gx) / 7), y = Math.round(((h - size) * gy) / 7);
+    let n = 0, sum = 0, sumSq = 0, clear = false;
+    for (let j = y; j < y + size && !clear; j++) for (let i = x; i < x + size; i++) {
+      const o = (j * w + i) * 4;
+      if (px[o + 3] < OPAQUE) { clear = true; break; }
+      const l = luma(px, o);
+      n++; sum += l; sumSq += l * l;
+    }
+    if (clear) continue;
+    const v = sumSq / n - (sum / n) ** 2;
+    const dist = (x - cx) ** 2 + (y - cy) ** 2;
+    if (!best || v < best.v - 1e-9 || (Math.abs(v - best.v) <= 1e-9 && dist < best.dist)) best = { x, y, v, dist };
+  }
+  return best ? { x: best.x, y: best.y, size } : swatchRect(px, w, h);
+}
+
+/**
+ * Makes an RGBA square of side `src` tile without seams under plain repeat: returns a (src - blend) square whose
+ * opposite edges meet, by cross-fading the last `blend` pixels of each row and column into the first ones.
+ */
+export function seamlessTile(px: Uint8ClampedArray, src: number, blend: number): { size: number; data: Uint8ClampedArray } {
+  const size = src - blend;
+  // Horizontal pass: tile column x < blend fades from the pixel `size` further right (x + size) to x itself.
+  const wide = new Float32Array(size * src * 4);
+  for (let y = 0; y < src; y++) for (let x = 0; x < size; x++) for (let c = 0; c < 4; c++) {
+    const a = px[(y * src + x) * 4 + c];
+    wide[(y * size + x) * 4 + c] = x < blend ? px[(y * src + x + size) * 4 + c] * (1 - x / blend) + a * (x / blend) : a;
+  }
+  const data = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) for (let c = 0; c < 4; c++) {
+    const a = wide[(y * size + x) * 4 + c];
+    data[(y * size + x) * 4 + c] = y < blend ? wide[((y + size) * size + x) * 4 + c] * (1 - y / blend) + a * (y / blend) : a;
+  }
+  return { size, data };
+}
+
+/**
+ * Removes the slow light and dark blotches (shadow, fold, fade) from a tile that repeats, keeping its mean colour:
+ * subtracts a wrapped box blur of radius `radius` from each RGB channel. A repeated blotch reads as a diamond pattern.
+ */
+export function flattenTile(data: Uint8ClampedArray, size: number, radius: number): Uint8ClampedArray {
+  const r = Math.max(1, Math.min(radius, Math.floor((size - 1) / 2)));
+  const win = 2 * r + 1;
+  const blurAxis = (src: Float32Array, horizontal: boolean) => {
+    const out = new Float32Array(src.length);
+    for (let a = 0; a < size; a++) for (let c = 0; c < 3; c++) {
+      const at = (k: number) => (horizontal ? (a * size + ((k % size) + size) % size) : ((((k % size) + size) % size) * size + a)) * 4 + c;
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += src[at(k)];
+      for (let k = 0; k < size; k++) {
+        out[at(k)] = sum / win;
+        sum += src[at(k + r + 1)] - src[at(k - r)];
+      }
+    }
+    return out;
+  };
+  const f = Float32Array.from(data);
+  const blur = blurAxis(blurAxis(f, true), false);
+  const mean = [0, 0, 0];
+  for (let i = 0; i < size * size; i++) for (let c = 0; c < 3; c++) mean[c] += f[i * 4 + c] / (size * size);
+  const out = new Uint8ClampedArray(data.length);
+  for (let i = 0; i < size * size; i++) {
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(f[i * 4 + c] - blur[i * 4 + c] + mean[c]);
+    out[i * 4 + 3] = data[i * 4 + 3];
+  }
+  return out;
 }
 
 /** The most opaque size×size square, nearest the centre on ties, on a quarter-size grid through the centre. */
