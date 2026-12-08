@@ -17,6 +17,7 @@ import { defaultLine } from "@/lib/migrate";
 import { addDays, mondayOf, planWeek, withProfileLine } from "@/lib/planner";
 import { itemName, type Plan } from "@/lib/model";
 import { localToday, monthDay, weekdayLong, weekdayShort } from "@/lib/dates";
+import { fromItems, toQuery } from "@/lib/tryon/state";
 
 /** Occasion options labelled by the rules of the given line (so womenswear days read right). */
 const occasionOptions = (line: Line) => OCCASION_IDS.map((id) => ({ value: id, label: rulesFor(id, line).label }));
@@ -125,6 +126,9 @@ export default function WeekView() {
                     else delete next[String(i)];
                     change({ locked: next });
                   }} />
+                {day.outfit && (
+                  <Button label="Try on" size="sm" variant="secondary" href={`/try-on?${toQuery(day.date, fromItems(day.outfit.items))}`} />
+                )}
                 {isToday && day.outfit && day.missing.length === 0 && (
                   <Button label="I'm wearing this today" size="sm" variant="primary"
                     onClick={() => logWear(day.outfit!.items.map((it) => it.id), today)} />

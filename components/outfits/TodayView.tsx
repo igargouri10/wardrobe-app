@@ -18,6 +18,13 @@ import { rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { styleById } from "@/lib/styles";
 import { localToday, monthDay, weekdayLong } from "@/lib/dates";
 import { mondayOf } from "@/lib/planner";
+import { fromItems, toQuery } from "@/lib/tryon/state";
+
+/** The try-on page opened from the nav starts from the occasion and style last chosen here (spec §11a). */
+const rememberForTryOn = (occasion: OccasionId, style: string | null) => {
+  try { sessionStorage.setItem("tryon:ctx", JSON.stringify({ occasion, style })); } catch { /* storage blocked: the try-on falls back to casual */ }
+};
+const tryOnHref = (o: Outfit) => `/try-on?${toQuery(null, fromItems(o.items))}`;
 
 export default function TodayView() {
   const { status, state, logWear } = useWardrobe();
@@ -62,10 +69,10 @@ export default function TodayView() {
 
       <VStack gap={4} hAlign="center">
         <OccasionPicker value={occasion} line={line}
-          onChange={(id) => { setOccasionSel(id); setStyleSel(null); reset(); }} />
+          onChange={(id) => { setOccasionSel(id); setStyleSel(null); rememberForTryOn(id, null); reset(); }} />
         <HStack gap={4} wrap="wrap" hAlign="center" vAlign="end">
           <LineSwitch outfitsFor={outfitsFor} value={line} onChange={(l) => { setLineSel(l); reset(); }} />
-          <StylePicker occasion={occasion} value={style?.id ?? null} onChange={(id) => { setStyleSel(id); reset(); }} />
+          <StylePicker occasion={occasion} value={style?.id ?? null} onChange={(id) => { setStyleSel(id); rememberForTryOn(occasion, id); reset(); }} />
         </HStack>
       </VStack>
 
@@ -81,12 +88,16 @@ export default function TodayView() {
           <Text type="body" justify="center" textWrap="balance">{result.best.reason}</Text>
           <MissingPieces missing={result.missing} rules={rules} line={line} />
           {result.missing.length > 0 ? (
-            <Button label="Go to my wardrobe" variant="secondary" href="/wardrobe" />
+            <HStack gap={3} wrap="wrap" hAlign="center">
+              <Button label="Go to my wardrobe" variant="secondary" href="/wardrobe" />
+              <Button label="Try on" variant="secondary" href={tryOnHref(result.best)} />
+            </HStack>
           ) : (
             <HStack gap={3} wrap="wrap" hAlign="center">
               <Button label={isWorn(result.best) ? "Logged for today" : "I'm wearing this"} variant="primary"
                 isDisabled={isWorn(result.best)} onClick={() => wear(result.best!)} />
               <Button label="Show me another" variant="secondary" onClick={() => { setSeed((s) => s + 1); setWorn(null); }} />
+              <Button label="Try on" variant="secondary" href={tryOnHref(result.best)} />
             </HStack>
           )}
           <WhyThisWorks rules={rules} ruleIds={result.best.ruleIds} />

@@ -13,7 +13,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Try on (M7): listing photos load from eBay's image host, and are read for their colour when CORS allows.
+  "img-src 'self' data: blob: https://i.ebayimg.com",
   "font-src 'self'",
   `connect-src 'self' https://huggingface.co https://cdn-lfs.huggingface.co https://*.hf.co${isDev ? " ws:" : ""}`,
   "object-src 'none'",
