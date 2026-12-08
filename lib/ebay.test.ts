@@ -55,6 +55,12 @@ describe("listings", () => {
     expect(toListing(summary("2", "20.00", "0.00", "CALCULATED"))!.shipping).toBeNull();
     expect(toListing({ ...summary("3", "1"), itemWebUrl: "javascript:alert(1)" })).toBeNull();
   });
+  it("keeps only ebayimg https image urls", () => {
+    const withImg = (imageUrl: string) => ({ ...summary("9", "5"), image: { imageUrl } });
+    expect(toListing(withImg("https://i.ebayimg.com/images/g/abc/s-l225.jpg"))!.imageUrl).toBe("https://i.ebayimg.com/images/g/abc/s-l225.jpg");
+    expect(toListing(withImg("http://evil.example/x.jpg"))!.imageUrl).toBeNull();
+    expect(toListing(summary("9", "5"))!.imageUrl).toBeNull();
+  });
   it("ranks by total price, unknown shipping last", () => {
     const ls = ["a:30:0", "b:20:15", "c:25:0", "d:5:x"].map((s) => {
       const [id, p, sh] = s.split(":");

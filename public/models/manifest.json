@@ -1,0 +1,142 @@
+{
+  "bodies": {
+    "male": {
+      "file": "body-male.glb",
+      "heightM": 1.7304,
+      "shapeKeys": [
+        "bust-incr",
+        "bust-decr",
+        "waist-incr",
+        "waist-decr",
+        "hips-incr",
+        "hips-decr"
+      ]
+    },
+    "female": {
+      "file": "body-female.glb",
+      "heightM": 1.5898,
+      "shapeKeys": [
+        "bust-incr",
+        "bust-decr",
+        "waist-incr",
+        "waist-decr",
+        "hips-incr",
+        "hips-decr"
+      ]
+    }
+  },
+  "meshes": {
+    "tee": {
+      "male": "tee-male.glb",
+      "female": "tee-female.glb",
+      "frontPanel": {
+        "w": 0.5348,
+        "h": 0.5548
+      }
+    },
+    "shirt": {
+      "male": "shirt-male.glb",
+      "female": "shirt-female.glb",
+      "frontPanel": {
+        "w": 0.9694,
+        "h": 0.5974
+      }
+    },
+    "sweater": {
+      "male": "sweater-male.glb",
+      "female": "sweater-female.glb",
+      "frontPanel": {
+        "w": 0.9799,
+        "h": 0.5729
+      }
+    },
+    "hoodie": {
+      "male": "hoodie-male.glb",
+      "female": "hoodie-female.glb",
+      "frontPanel": {
+        "w": 1.0026,
+        "h": 0.6716
+      }
+    },
+    "jacket": {
+      "male": "jacket-male.glb",
+      "female": "jacket-female.glb",
+      "frontPanel": {
+        "w": 1.0274,
+        "h": 0.6619
+      }
+    },
+    "jeans": {
+      "male": "jeans-male.glb",
+      "female": "jeans-female.glb",
+      "frontPanel": {
+        "w": 0.459,
+        "h": 0.9478
+      }
+    },
+    "shorts": {
+      "male": "shorts-male.glb",
+      "female": "shorts-female.glb",
+      "frontPanel": {
+        "w": 0.4004,
+        "h": 0.4369
+      }
+    },
+    "dress": {
+      "male": "dress-male.glb",
+      "female": "dress-female.glb",
+      "frontPanel": {
+        "w": 0.4238,
+        "h": 0.8865
+      }
+    },
+    "skirt": {
+      "male": "skirt-male.glb",
+      "female": "skirt-female.glb",
+      "frontPanel": {
+        "w": 0.6181,
+        "h": 0.598
+      }
+    },
+    "sneaker": {
+      "male": "sneaker-male.glb",
+      "female": "sneaker-female.glb",
+      "frontPanel": {
+        "w": 0.2558,
+        "h": 0.1122
+      }
+    },
+    "boot": {
+      "male": "boot-male.glb",
+      "female": "boot-female.glb",
+      "frontPanel": {
+        "w": 0.272,
+        "h": 0.194
+      }
+    },
+    "loafer": {
+      "male": "loafer-male.glb",
+      "female": "loafer-female.glb",
+      "frontPanel": {
+        "w": 0.2547,
+        "h": 0.1136
+      }
+    },
+    "cap": {
+      "male": "cap-male.glb",
+      "female": "cap-female.glb",
+      "frontPanel": {
+        "w": 0.1547,
+        "h": 0.1255
+      }
+    },
+    "belt": {
+      "male": "belt-male.glb",
+      "female": "belt-female.glb",
+      "frontPanel": {
+        "w": 0.4162,
+        "h": 0.04
+      }
+    }
+  }
+}

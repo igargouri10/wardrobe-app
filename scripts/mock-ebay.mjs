@@ -7,6 +7,7 @@ const item = (id, title, price, ship, type = "FIXED") => ({
   itemWebUrl: `https://www.ebay.com/itm/${id}`,
   price: { value: price, currency: "USD" },
   shippingOptions: [{ shippingCostType: type, shippingCost: { value: ship, currency: "USD" } }],
+  image: { imageUrl: `https://i.ebayimg.com/images/g/mock${id}/s-l225.jpg` },
   seller: { feedbackPercentage: "99.6", feedbackScore: 1200 },
 });
 
@@ -21,7 +22,7 @@ createServer((req, res) => {
     if (url.searchParams.get("fieldgroups")?.includes("ASPECT_REFINEMENTS"))
       return res.end(JSON.stringify({ refinement: { dominantCategoryId: "11483", aspectDistributions: [
         { localizedAspectName: "Waist Size", aspectValueDistributions: [{ localizedAspectValue: "30 in" }, { localizedAspectValue: "32 in" }] },
-        { localizedAspectName: "Size", aspectValueDistributions: [{ localizedAspectValue: "M" }, { localizedAspectValue: "L" }] },
+        { localizedAspectName: "Size", aspectValueDistributions: [{ localizedAspectValue: "S" }, { localizedAspectValue: "M" }, { localizedAspectValue: "L" }] },
       ] }, itemSummaries: [] }));
     return res.end(JSON.stringify({ itemSummaries: [
       item("200", "Mock Levi's 505 Regular Fit Jeans", "49.50", "0.00"),

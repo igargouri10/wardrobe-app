@@ -23,6 +23,7 @@ export interface Listing {
   currency: string;
   condition: string;
   url: string; // the listing on eBay: checkout happens there
+  imageUrl: string | null; // https://i.ebayimg.com/... only
   sellerFeedback: number | null; // percent
 }
 

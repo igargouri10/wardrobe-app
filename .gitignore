@@ -72,3 +72,6 @@ __pycache__/
 
 # ONNX Runtime WASM, copied from node_modules by scripts/copy-ort.mjs
 public/ort/
+
+# MakeHuman source files fetched by scripts/models/build.mjs
+/scripts/models/.cache/

@@ -1,0 +1,267 @@
+"use client";
+
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2 } from "three";
+import type { Line, Profile } from "@/lib/model";
+import type { Slot } from "@/lib/occasions";
+import { meshFor, type BodyId, type MeshId, type MeshManifest } from "@/lib/tryon/meshes";
+import { shapeWeights, type ShapeKey } from "@/lib/tryon/shape";
+import { wornLabel, type TryOnState } from "@/lib/tryon/state";
+import { stretchFit } from "@/lib/tryon/texture";
+import manifestJson from "@/public/models/manifest.json";
+import { lookOf, useGarmentTexture, type GarmentLook } from "./useGarmentTexture";
+
+const manifest = manifestJson as MeshManifest;
+const MODELS = "/models/";
+
+// Spec §6 layering, bottom first. Each layer draws after and is pulled toward the camera more than the one below.
+const LAYER: Partial<Record<Slot, number>> = { bottom: 1, top: 2, dress: 2, outer: 3, shoes: 4, accessory: 5 };
+// Only these carry the front projection; bottoms and shoes wear the photo as a fabric swatch only.
+const PROJECTED: MeshId[] = ["tee", "shirt", "sweater", "hoodie", "jacket", "dress"];
+
+// Depth pull per layer, in metres along the view ray: more than the gap between a layer's folded rim and
+// the shell below it (rims sit 1 mm off the body, bottoms 4 mm), so an upper layer always wins at the hem.
+// Moving along the view ray changes depth only, never the screen position. polygonOffset covers the rest.
+const LAYER_DEPTH_M = 0.004;
+
+const FOV = 30;
+const DEG_PER_PX = 0.5;
+
+const bodyOf = (line: Line): BodyId => (line === "womenswear" ? "female" : "male");
+
+/** The single mesh of a generated GLB, cloned with its node transform baked into a fixed matrix. */
+function cloneMesh(scene: Object3D): Mesh {
+  scene.updateMatrixWorld(true);
+  let src: Mesh | undefined;
+  scene.traverse((o) => { if (!src && (o as Mesh).isMesh) src = o as Mesh; });
+  if (!src) throw new Error("GLB has no mesh");
+  const mesh = src.clone();
+  mesh.matrixAutoUpdate = false;
+  mesh.matrix.copy(src.matrixWorld);
+  return mesh;
+}
+
+function setShape(mesh: Mesh, weights: Record<ShapeKey, number>) {
+  const dict = mesh.morphTargetDictionary, inf = mesh.morphTargetInfluences;
+  if (!dict || !inf) return;
+  for (const [key, w] of Object.entries(weights)) if (key in dict) inf[dict[key]] = w;
+}
+
+type PhotoUniforms = {
+  photoMap: { value: Texture | null };
+  photoRepeat: { value: Vector2 };
+  photoOffset: { value: Vector2 };
+  photoMode: { value: number }; // 0 none, 1 front (normal.z > 0)
+  layerDepth: { value: number };
+};
+
+/**
+ * Base material: the fabric (photo swatch or pattern tile) on UV0. On tops the cut-out photo is laid over it on UV1 (the planar projection),
+ * only on faces turned toward the projection, and only inside the fitted photo rectangle (outside stays base).
+ */
+function garmentMaterial(layer: number): { material: MeshStandardMaterial; uniforms: PhotoUniforms } {
+  const uniforms: PhotoUniforms = {
+    photoMap: { value: null },
+    photoRepeat: { value: new Vector2(1, 1) },
+    photoOffset: { value: new Vector2(0, 0) },
+    photoMode: { value: 0 },
+    layerDepth: { value: layer * LAYER_DEPTH_M },
+  };
+  const material = new MeshStandardMaterial({
+    roughness: 0.9,
+    metalness: 0,
+    side: DoubleSide, // garments are open shells
+    polygonOffset: true,
+    polygonOffsetFactor: -layer,
+    polygonOffsetUnits: -layer,
+  });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>
+#ifndef USE_UV1
+attribute vec2 uv1;
+#endif
+uniform int photoMode;
+uniform float layerDepth;
+varying vec2 vPhotoUv;
+varying float vPhotoFacing;`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+vPhotoUv = uv1;
+vPhotoFacing = objectNormal.z;`)
+      .replace("#include <project_vertex>", `#include <project_vertex>
+gl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * layerDepth, 1.0);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>
+uniform sampler2D photoMap;
+uniform vec2 photoRepeat;
+uniform vec2 photoOffset;
+uniform int photoMode;
+varying vec2 vPhotoUv;
+varying float vPhotoFacing;`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+if (photoMode > 0) {
+  vec2 p = vPhotoUv * photoRepeat + photoOffset;
+  if (all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, vec2(1.0)))) {
+    vec4 c = texture2D(photoMap, p);
+    diffuseColor.rgb = mix(diffuseColor.rgb, c.rgb, smoothstep(0.35, 0.65, c.a) * smoothstep(0.0, 0.2, vPhotoFacing));
+  }
+}`);
+  };
+  material.customProgramCacheKey = () => "tryon-garment";
+  return { material, uniforms };
+}
+
+function applyLook(
+  material: MeshStandardMaterial, uniforms: PhotoUniforms, id: MeshId,
+  base: Texture, photo: { texture: Texture; width: number; height: number } | null,
+) {
+  material.map = base;
+  material.needsUpdate = true;
+  if (!photo || !PROJECTED.includes(id)) {
+    uniforms.photoMap.value = null;
+    uniforms.photoMode.value = 0;
+    return;
+  }
+  const panel = manifest.meshes[id].frontPanel;
+  const { repeat, offset } = stretchFit(photo.width, photo.height, panel.w, panel.h);
+  uniforms.photoMap.value = photo.texture;
+  uniforms.photoRepeat.value.set(...repeat);
+  uniforms.photoOffset.value.set(...offset);
+  uniforms.photoMode.value = 1;
+}
+
+function Body({ body, weights }: { body: BodyId; weights: Record<ShapeKey, number> }) {
+  const gltf = useGLTF(MODELS + manifest.bodies[body].file, false, true);
+  const mesh = useMemo(() => cloneMesh(gltf.scene), [gltf.scene]);
+  const invalidate = useThree((s) => s.invalidate);
+  useLayoutEffect(() => { setShape(mesh, weights); invalidate(); }, [mesh, weights, invalidate]);
+  return <primitive object={mesh} />;
+}
+
+function Garment({ id, body, look, layer, weights }: {
+  id: MeshId; body: BodyId; look: GarmentLook; layer: number; weights: Record<ShapeKey, number>;
+}) {
+  const file = manifest.meshes[id][body]!;
+  const gltf = useGLTF(MODELS + file, false, true);
+  const { base, photo } = useGarmentTexture(look);
+  const invalidate = useThree((s) => s.invalidate);
+
+  const { mesh, material, uniforms } = useMemo(() => {
+    const mesh = cloneMesh(gltf.scene);
+    const { material, uniforms } = garmentMaterial(layer);
+    mesh.material = material;
+    mesh.renderOrder = layer;
+    return { mesh, material, uniforms };
+  }, [gltf.scene, layer]);
+  useEffect(() => () => material.dispose(), [material]);
+
+  useLayoutEffect(() => { setShape(mesh, weights); invalidate(); }, [mesh, weights, invalidate]);
+
+  useLayoutEffect(() => {
+    applyLook(material, uniforms, id, base, photo);
+    invalidate();
+  }, [material, uniforms, base, photo, id, invalidate]);
+
+  return <primitive object={mesh} />;
+}
+
+/** Keeps the whole figure in view, head to toe, whatever the canvas shape. */
+function Framing({ heightM }: { heightM: number }) {
+  const get = useThree((s) => s.get);
+  const { width, height } = useThree((s) => s.size);
+  useLayoutEffect(() => {
+    const { camera, invalidate } = get();
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const t = Math.tan(((FOV / 2) * Math.PI) / 180);
+    const aspect = width / Math.max(1, height);
+    const dist = Math.max((heightM * 0.56) / t, (heightM * 0.36) / (t * aspect)); // A-pose span is about 0.6 × height
+    camera.fov = FOV;
+    camera.position.set(0, heightM / 2, dist);
+    camera.lookAt(0, heightM / 2, 0);
+    camera.near = dist / 10;
+    camera.far = dist * 10;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [get, width, height, heightM]);
+  return null;
+}
+
+class LoadBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+/**
+ * The 3D mannequin wearing `state.worn` (spec §5–7). Loaded with next/dynamic (ssr: false) on /try-on only.
+ * Rotation is controlled: drag reports the new angle in degrees through `onRotate`; there is no auto-spin.
+ */
+export default function Mannequin({ state, line, profile, rotation, onRotate, onError }: {
+  state: TryOnState;
+  line: Line;
+  profile: Profile;
+  rotation: number;
+  onRotate: (deg: number) => void;
+  onError: () => void;
+}) {
+  const body = bodyOf(line);
+  const scale = profile.heightCm ? profile.heightCm / (manifest.bodies[body].heightM * 100) : 1;
+  const weights = useMemo(
+    () => shapeWeights(line, profile),
+    [line, profile.chestCm, profile.waistCm, profile.hipsCm], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const garments = (Object.entries(state.worn) as [Slot, NonNullable<TryOnState["worn"][Slot]>][]).flatMap(([slot, piece]) => {
+    const look = lookOf(piece);
+    const id = meshFor(look.type);
+    const layer = LAYER[slot];
+    if (!id || !layer || !manifest.meshes[id][body]) return [];
+    return [{ slot, id, look, layer }];
+  });
+
+  const drag = useRef<{ x: number; start: number } | null>(null);
+
+  return (
+    <Canvas
+      role="img"
+      aria-label={wornLabel(state)}
+      frameloop="demand"
+      dpr={[1, 2]}
+      camera={{ fov: FOV }}
+      style={{ touchAction: "pan-y", cursor: "grab" }}
+      onPointerDown={(e) => {
+        drag.current = { x: e.clientX, start: rotation };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current) return;
+        const deg = drag.current.start + (e.clientX - drag.current.x) * DEG_PER_PX;
+        onRotate(((deg % 360) + 360) % 360);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <hemisphereLight args={["#ffffff", "#b8b2a8", 1.6]} />
+      <directionalLight position={[1.5, 3, 4]} intensity={1.6} />
+      <directionalLight position={[-2, 2, -3]} intensity={0.6} />
+      <Framing heightM={manifest.bodies[body].heightM * scale} />
+      <LoadBoundary onError={onError}>
+        <Suspense fallback={null}>
+          <group scale={scale} rotation-y={(rotation * Math.PI) / 180}>
+            <Body body={body} weights={weights} />
+            {garments.map((g) => (
+              // Each garment suspends on its own, so changing one never blanks the rest.
+              <Suspense key={`${g.slot}:${g.id}`} fallback={null}>
+                <Garment id={g.id} body={body} look={g.look} layer={g.layer} weights={weights} />
+              </Suspense>
+            ))}
+          </group>
+        </Suspense>
+      </LoadBoundary>
+    </Canvas>
+  );
+}
