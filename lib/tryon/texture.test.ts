@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "../model";
-import { alphaBounds, canProject, frontFit, patternCanvasSpec, flattenTile, quietSwatchRect, sampleCentreColor, seamlessTile, stretchFit, swatchRect } from "./texture";
+import { alphaBounds, canProject, pairSplit, frontFit, patternCanvasSpec, flattenTile, quietSwatchRect, sampleCentreColor, seamlessTile, stretchFit, swatchRect } from "./texture";
 
 const item = (p: Partial<Item>) => p as Item;
 
@@ -211,5 +211,30 @@ describe("flattenTile", () => {
     const out = flattenTile(grey(size, size, () => 90), size, size);
     expect(new Set(Array.from(out.filter((_, i) => i % 4 === 0)))).toEqual(new Set([90]));
     expect(out[3]).toBe(255);
+  });
+});
+
+describe("pairSplit", () => {
+  // rows: [opaque fraction] built from a list of per-row opaque pixel counts out of w = 10
+  const img = (rows: number[]) => {
+    const px = new Uint8ClampedArray(rows.length * 10 * 4);
+    rows.forEach((n, y) => { for (let x = 0; x < n; x++) px[(y * 10 + x) * 4 + 3] = 255; });
+    return px;
+  };
+  it("finds the empty band between two shoes", () => {
+    const rows = [...Array(10).fill(9), 0, 0, ...Array(8).fill(9)];
+    expect(pairSplit(img(rows), 10, rows.length)).toEqual({ topEnd: 10, bottomStart: 12 });
+  });
+  it("tolerates a few stray pixels in the gap", () => {
+    const rows = [...Array(10).fill(9), 1, 0, ...Array(8).fill(9)];
+    expect(pairSplit(img(rows), 10, rows.length)).toEqual({ topEnd: 10, bottomStart: 12 });
+  });
+  it("returns null for a single shoe", () => {
+    const rows = Array(20).fill(8);
+    expect(pairSplit(img(rows), 10, rows.length)).toBeNull();
+  });
+  it("returns null when a gap leaves a shoe under a quarter of the height", () => {
+    const rows = [...Array(3).fill(9), 0, 0, ...Array(15).fill(9)];
+    expect(pairSplit(img(rows), 10, rows.length)).toBeNull();
   });
 });

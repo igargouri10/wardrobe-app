@@ -23,6 +23,7 @@ const OVERRIDES: Record<string, MeshId | null> = {
   skirt: "skirt",
   leggings: "jeans",
   cardigan: "jacket",
+  "high-top-sneakers": "boot", // the low sneaker mesh cannot show a high-top; the boot mesh is the tallest we have
   tie: null,
   bag: null,
 };
