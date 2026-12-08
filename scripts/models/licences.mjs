@@ -110,9 +110,9 @@ and the comments of its \`.mhclo\` file, quoted below. Only the geometry (.obj) 
 are used; no textures. The meshes here are the assets fitted to the two bodies, cut and pushed clear of
 the body where noted in \`scripts/models/wardrobe.mjs\`, and are released under the same licence.
 
-${assets.map((a) => `### ${a.asset} (${a.pack})
+${assets.map((a) => `### ${a.label ?? a.asset} (${a.pack})
 
-- Used for: ${a.ids.map((id) => `\`${id}\``).join(", ")}
+${a.label ? `- Upstream asset id: \`${a.asset}\`\n` : ""}- Used for: ${a.ids.map((id) => `\`${id}\``).join(", ")}
 - Author: ${a.author}
 - Source: ${a.source}
 - Licence: ${a.licence}${a.licence.startsWith("CC BY") ? ` (credit: ${a.author}, ${a.source})` : ""}
