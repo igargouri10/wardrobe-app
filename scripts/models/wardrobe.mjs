@@ -15,7 +15,7 @@ const INNER = ["tee", "shirt"];
  * MeshId -> source. `pieces` picks connected pieces of the asset by size rank (largest first), for
  * the system suits, which hold a top and trousers in one file. `cut(joints)` is a height: the fitted
  * mesh is cut there and its new hem levelled. `gap` is how far outside the body every vertex must
- * sit (metres). `over` lists the MeshIds a layer is worn over: it is kept outside all of them, so
+ * sit (metres). `label` is the name shown in LICENSES.md when the upstream asset id should not be the heading. `over` lists the MeshIds a layer is worn over: it is kept outside all of them, so
  * tops hang over the trousers' waistbands, tuck into the skirt, and the jacket goes over any other top.
  */
 export const WARDROBE = {
@@ -37,7 +37,7 @@ export const WARDROBE = {
   sneaker: { pack: SYSTEM, asset: "shoes01", pieces: [0, 1], gap: 0.003 },
   boot: { pack: "shoes01", asset: "toigo_ankle_boots_male", gap: 0.003 },
   loafer: { pack: SYSTEM, asset: "shoes02", pieces: [0, 1], gap: 0.003 },
-  cap: { pack: "hats01", asset: "toigo_maga_hat", gap: 0.004 },
+  cap: { pack: "hats01", asset: "toigo_maga_hat", label: "Baseball cap", gap: 0.004 },
   // No CC0 belt asset: a band built from the waist outline (garments.mjs), over the tops and
   // waistbands, under the jacket.
   belt: { code: true, gap: 0.012, over: [...INNER, "sweater", "hoodie", ...BOTTOMS] },

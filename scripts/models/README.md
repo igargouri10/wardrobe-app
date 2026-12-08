@@ -76,7 +76,7 @@ egg head first, so hats sit on it.
 | sneaker | `shoes01` (system) | without its socks |
 | boot | `toigo_ankle_boots_male` (shoes01) | |
 | loafer | `shoes02` (system) | without its socks |
-| cap | `toigo_maga_hat` (hats01) | a plain baseball cap (geometry only, no texture or print) |
+| cap | baseball cap (hats01, upstream asset id `toigo_maga_hat`) | plain cap: geometry only, no texture or print |
 | belt | code-built | no CC0 belt asset in the packs |
 
 The system suits hold a top and trousers in one file; `wardrobe.mjs` keeps the connected pieces it
