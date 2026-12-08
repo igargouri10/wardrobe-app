@@ -28,6 +28,6 @@ const OVERRIDES: Record<string, MeshId | null> = {
 };
 
 export function meshFor(type: string): MeshId | null {
-  if (type in OVERRIDES) return OVERRIDES[type];
+  if (Object.hasOwn(OVERRIDES, type)) return OVERRIDES[type];
   return TYPES.find((t) => t.value === type)?.kind ?? null;
 }

@@ -109,7 +109,15 @@ function eggHead(pos, faces, joints) {
   const top = push(egg(0, 0));
   for (let k = 0; k < ring.length; k++) newFaces.push({ v: [prev[(k + 1) % ring.length], prev[k], top], t: [-1, -1, -1], g: "head" });
   // A loop runs with its faces' winding, so new faces cross each loop edge the other way.
-  return { pos: Float64Array.from(out), faces: [...kept, ...newFaces], added };
+  // Maps a point of the original head onto the egg (the original head's box onto the egg's), so
+  // clothes bound to head vertices (hats) sit on the egg. Fades in above the neck cut.
+  const box = [(hi[0] + lo[0]) / 2, (hi[1] + cutY) / 2, (hi[2] + lo[2]) / 2];
+  const half = [(hi[0] - lo[0]) / 2, (hi[1] - cutY) / 2, (hi[2] - lo[2]) / 2];
+  const toEgg = (p) => {
+    const w = smoothstep(cutY, cutY + 0.25 * (hi[1] - cutY), p[1]);
+    return p.map((x, k) => x + (c[k] + ((x - box[k]) / half[k]) * r[k] - x) * w);
+  };
+  return { pos: Float64Array.from(out), faces: [...kept, ...newFaces], added, toEgg };
 }
 
 /**
@@ -150,12 +158,21 @@ export function buildBody(base, sex) {
 
   const jm = Object.fromEntries(Object.entries(joints).map(([k, p]) => [k, toM(p)]));
   smoothFront(out, head.faces, jm);
+  // Positions clothes are fitted to: the body as built, with the original head's vertices (which
+  // hats are bound to, helpers included) mapped onto the egg head.
+  const fitPos = Float64Array.from(out);
+  for (let i = 0; i < pos.length / 3; i++) {
+    const p = vget(pos, i);
+    const e = head.toEgg(p);
+    if (e[1] !== p[1] || e[0] !== p[0] || e[2] !== p[2]) fitPos.set(toM(e), i * 3);
+  }
 
   const keys = {};
   for (const k of SHAPE_KEYS) keys[k] = targetDeltas(base.keys[k], out.length / 3, DM_TO_M);
   return {
     sex,
     pos: out, // every base-mesh vertex (helpers included), then the egg-head vertices
+    fitPos,
     faces: head.faces, // the visible body: body group without the modelled head, plus the egg head
     helperFaces: base.obj.faces.filter((f) => f.g.startsWith("helper-")),
     headVerts: new Set(head.added),

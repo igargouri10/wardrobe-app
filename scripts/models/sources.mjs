@@ -1,8 +1,10 @@
-// CC0 MakeHuman source files, pinned to one commit so the build can be repeated.
-// Licence: makehuman/LICENSE.md §C ("These assets have been released under CC0 1.0 Universal").
+// MakeHuman source files, pinned so the build can be repeated: the base mesh and targets at one
+// commit of the MakeHuman repository (licence: makehuman/LICENSE.md §C, CC0 1.0), and the CC0 asset
+// packs the clothes come from (licences per asset, read from each pack: see licences.mjs).
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { zipEntries, zipRead } from "./zip.mjs";
 import { fileURLToPath } from "node:url";
 
 export const COMMIT = "3c701a8e52f09e69922e8b598d23be2d7dfc49e3";
@@ -44,19 +46,56 @@ export const FILES = {
 
 export const CACHE = join(dirname(fileURLToPath(import.meta.url)), ".cache");
 
-/** Returns the text of a source file, downloading it into the cache first if needed. */
-export async function source(path) {
-  const local = join(CACHE, path);
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+/** The bytes of `local`, downloaded from `url` first if needed; the hash is checked before writing. */
+async function cached(local, url, want) {
   if (!existsSync(local)) {
-    const res = await fetch(BASE_URL + path);
-    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (sha256(bytes) !== want) throw new Error(`${url}: sha256 ${sha256(bytes)}, expected ${want}`);
     mkdirSync(dirname(local), { recursive: true });
-    writeFileSync(local, Buffer.from(await res.arrayBuffer()));
+    writeFileSync(local, bytes);
   }
   const bytes = readFileSync(local);
-  const sha = createHash("sha256").update(bytes).digest("hex");
+  if (sha256(bytes) !== want) throw new Error(`${local}: sha256 ${sha256(bytes)}, expected ${want}`);
+  return bytes;
+}
+
+/** Returns the text of a source file, downloading it into the cache first if needed. */
+export async function source(path) {
   const want = FILES[path];
   if (want === undefined) throw new Error(`${path} is not a pinned source`);
-  if (want && want !== sha) throw new Error(`${path}: sha256 ${sha}, expected ${want}`);
-  return bytes.toString("utf8");
+  return (await cached(join(CACHE, path), BASE_URL + path, want)).toString("utf8");
+}
+
+// MakeHuman community asset packs (CC0 downloads), pinned by URL and SHA-256.
+const PACK_URL = "https://files2.makehumancommunity.org/asset_packs";
+export const PACKS = Object.fromEntries(Object.entries({
+  makehuman_system_assets: "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+  shirts01: "a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3",
+  pants01: "e4e0ec60db34f279be291a83cfd7b342a7c5cf09bb7676682a5f39f4f6ac4ad9",
+  skirts01: "293fa0c15e28e8dcea8dfff20cae31aa4b0d1268a6e6ba0a53a92ebb0f36c882",
+  dress01: "f49ba54a3c93acd3c3307cc5a96cfc65daf8abfed9212a7e580791d821c9e93a",
+  hats01: "97b70d7bd90e74ee87a49faeb7c4a1b2762b311902974db575851daaae05b50e",
+  shoes01: "ded3f70428505eabbf1f6d7b5f61196a7366ef20757103d276ad0ed336c35ada",
+}).map(([pack, sha]) => [pack, { url: `${PACK_URL}/${pack}/${pack}_cc0.zip`, sha256: sha }]));
+
+const packs = new Map();
+
+/** A pack's zip entries, downloading the pack into the cache first if needed. */
+export async function pack(name) {
+  if (!packs.has(name)) {
+    const p = PACKS[name];
+    if (!p) throw new Error(`${name} is not a pinned asset pack`);
+    const buf = await cached(join(CACHE, "packs", `${name}_cc0.zip`), p.url, p.sha256);
+    const entries = zipEntries(buf);
+    packs.set(name, (path) => {
+      const e = entries.get(path);
+      if (!e) throw new Error(`${name}: no ${path}`);
+      return zipRead(buf, e).toString("utf8");
+    });
+  }
+  return packs.get(name);
 }
