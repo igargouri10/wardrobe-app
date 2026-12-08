@@ -16,15 +16,16 @@ import LineSwitch from "@/components/outfits/LineSwitch";
 import StylePicker, { stylesFor } from "@/components/outfits/StylePicker";
 import { money } from "@/components/listings/Replacements";
 import SlotRow, { type ListingPick } from "./SlotRow";
-import { OCCASION_IDS, rulesFor, type Line, type OccasionId, type Slot } from "@/lib/occasions";
+import { LINES, OCCASION_IDS, rulesFor, type Line, type OccasionId, type Slot } from "@/lib/occasions";
 import { styleById } from "@/lib/styles";
 import { suggest, type Outfit } from "@/lib/outfits";
 import { localToday, monthDay, weekdayLong } from "@/lib/dates";
 import { mondayOf } from "@/lib/planner";
-import type { Item } from "@/lib/model";
+import { itemName, type Item } from "@/lib/model";
 import type { Listing } from "@/lib/listings";
 import type { WardrobeState } from "@/lib/store";
 import { fromItems, hasOnline, parseQuery, put, remove, saveAction, toQuery, type Piece, type TryOnState } from "@/lib/tryon/state";
+import { meshFor } from "@/lib/tryon/meshes";
 import { toPiece } from "@/lib/tryon/online";
 import { sampleCentreColor } from "@/lib/tryon/texture";
 import { hasWebGL } from "@/lib/tryon/webgl";
@@ -41,16 +42,16 @@ const OPTIONAL: Slot[] = ["outer", "accessory", "dress"];
 const TURN_DEG = 30;
 const CTX_KEY = "tryon:ctx";
 
-/** The occasion and style last chosen on Today (written by TodayView); casual and no style when missing or corrupt. */
-function readCtx(): { occasion: OccasionId; style: string | null } {
+/** The occasion, style and line last chosen on Today (written by TodayView); null when missing or corrupt. */
+function readCtx(): { occasion: OccasionId; style: string | null; line: Line | null } | null {
   try {
-    const raw = JSON.parse(sessionStorage.getItem(CTX_KEY) ?? "null") as { occasion?: unknown; style?: unknown } | null;
+    const raw = JSON.parse(sessionStorage.getItem(CTX_KEY) ?? "null") as { occasion?: unknown; style?: unknown; line?: unknown } | null;
     const occasion = OCCASION_IDS.find((o) => o === raw?.occasion);
-    if (!occasion) return { occasion: "casual", style: null };
+    if (!occasion) return null;
     const style = typeof raw?.style === "string" && stylesFor(occasion).some((s) => s.id === raw.style) ? raw.style : null;
-    return { occasion, style };
+    return { occasion, style, line: LINES.find((l) => l === raw?.line) ?? null };
   } catch {
-    return { occasion: "casual", style: null };
+    return null;
   }
 }
 
@@ -103,14 +104,18 @@ type Start = { occasion: OccasionId; style: string | null; line: Line; worn: Try
 
 /** Where the page starts: the outfit in the URL, else the first suggestion for the day (spec §11a). */
 function startOf(state: WardrobeState, sp: URLSearchParams, today: string): { day: string | null } & Start {
-  const { day, state: fromUrl } = parseQuery(sp, state.items);
+  const { day, state: fromUrl, line: urlLine, occasion: urlOccasion, style: urlStyle } = parseQuery(sp, state.items);
   const date = day ?? today;
   const plan = state.plan && state.plan.weekStart === mondayOf(date) ? state.plan : null;
   const planned = plan?.days[(new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7];
+  const stored = readCtx();
   const outfitsFor = state.profile.outfitsFor;
-  const line: Line = outfitsFor === "both" ? planned?.line ?? "menswear" : outfitsFor;
-  // A planned day other than today brings its own occasion; otherwise the occasion last chosen on Today.
-  const ctx = day && day !== today && planned ? { occasion: planned.occasion, style: planned.style ?? null } : readCtx();
+  // The link's own context wins, then the planned day, then what was last chosen on Today (nav link).
+  const line: Line = outfitsFor === "both" ? urlLine ?? planned?.line ?? stored?.line ?? "menswear" : outfitsFor;
+  const fromPlan = planned ? { occasion: planned.occasion, style: planned.style ?? null } : null;
+  const ctx = urlOccasion ? { occasion: urlOccasion, style: urlStyle }
+    : day && day !== today && fromPlan ? fromPlan
+    : stored ?? fromPlan ?? { occasion: "casual" as OccasionId, style: null };
   const style = ctx.style && stylesFor(ctx.occasion).some((s) => s.id === ctx.style) ? ctx.style : null;
   const worn = fromUrl ?? fromItems(bestItems(state, ctx.occasion, style, line, date));
   return { day, occasion: ctx.occasion, style, line, worn };
@@ -121,9 +126,14 @@ const flat = (items: Item[]): Outfit => ({
   slots: {}, items, score: 0, parts: { style: 0, color: 0, formality: 0, freshness: 0, season: 0 }, reason: "", ruleIds: [],
 });
 
+/** Remounts the page whenever the URL changes, so the start state (day, line, outfit) is read again. */
 export default function TryOnView() {
-  const { status, state, logWear, setPlan } = useWardrobe();
   const sp = useSearchParams();
+  return <TryOnInner key={sp.toString()} query={sp.toString()} />;
+}
+
+function TryOnInner({ query }: { query: string }) {
+  const { status, state, logWear, setPlan } = useWardrobe();
   const today = useMemo(() => localToday(), []);
   const canRender3d = useSyncExternalStore(noSubscribe, probeWebGL, () => false);
   const isWide = useSyncExternalStore(subscribeWide, isWideNow, () => false);
@@ -140,7 +150,7 @@ export default function TryOnView() {
 
   // Set up once, when the wardrobe has loaded; later wear logs or plan edits don't reset what the person built.
   if (state && !start) {
-    const s = startOf(state, new URLSearchParams(sp.toString()), today);
+    const s = startOf(state, new URLSearchParams(query), today);
     setStart(s);
     setOccasion(s.occasion);
     setStyleId(s.style);
@@ -195,10 +205,15 @@ export default function TryOnView() {
   };
 
   const online = Object.values(tryOn.worn).flatMap((p) => (p.source === "online" ? [p] : []));
+  // A worn tie or bag has no 3D model (spec §11a): it is listed beside the mannequin with its photo.
+  const unmodelled = Object.values(tryOn.worn).flatMap((p) => (p.source === "mine" && !meshFor(p.item.type) ? [p.item] : []));
   const action = saveAction(day, today, state.plan);
   const ids = owned(tryOn).map((i) => i.id);
   const saveKey = toQuery(day, tryOn);
-  const isSaved = saved === saveKey;
+  // Wear already logged for today (this visit or an earlier one) is not logged twice.
+  const alreadyLogged = action.kind === "wear" && ids.length > 0
+    && ids.every((id) => state.wearLog.some((w) => w.itemId === id && w.date === today));
+  const isSaved = saved === saveKey || alreadyLogged;
   const isOnline = hasOnline(tryOn);
   const save = () => {
     if (action.kind === "wear") logWear(ids, today);
@@ -275,6 +290,25 @@ export default function TryOnView() {
                   <Text type="label">{p.listing.title}</Text>
                   <Text type="supporting">{money(p.listing.price, p.listing.currency)}</Text>
                   <Link href={p.listing.url} isExternalLink>View on eBay</Link>
+                </VStack>
+              </HStack>
+            </VStack>
+          ))}
+
+          {unmodelled.map((it) => (
+            <VStack key={it.id} gap={2} role="region" aria-label={`Worn, not shown on the mannequin: ${itemName(it)}`}>
+              <Divider />
+              <HStack gap={3} vAlign="start">
+                {it.photo && (
+                  <VStack width="30%">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={it.photo} alt={itemName(it)}
+                      style={{ display: "block", width: "100%", height: "auto", borderRadius: "var(--radius-md)" }} />
+                  </VStack>
+                )}
+                <VStack gap={1}>
+                  <Text type="label">{itemName(it)}</Text>
+                  <Text type="supporting" color="secondary">Worn, but not shown on the mannequin.</Text>
                 </VStack>
               </HStack>
             </VStack>

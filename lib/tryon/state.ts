@@ -1,7 +1,7 @@
 import { weekdayLong } from "../dates";
 import type { Listing } from "../listings";
 import { itemName, typeInfo, type Item, type Plan } from "../model";
-import { SLOTS, type Slot } from "../occasions";
+import { LINES, OCCASION_IDS, SLOTS, type Line, type OccasionId, type Slot } from "../occasions";
 import { slotsOf } from "../outfits";
 
 export type Piece =
@@ -59,20 +59,33 @@ const validDay = (d: string) => {
   return DAY.test(d) && !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
 };
 
-export function parseQuery(sp: URLSearchParams, wardrobe: Item[]): { day: string | null; state: TryOnState | null } {
+/** The context a try-on link can carry besides the outfit: all optional. */
+export type TryOnCtx = { line?: Line | null; occasion?: OccasionId | null; style?: string | null };
+
+export function parseQuery(
+  sp: URLSearchParams,
+  wardrobe: Item[],
+): { day: string | null; state: TryOnState | null; line: Line | null; occasion: OccasionId | null; style: string | null } {
   const rawDay = sp.get("day");
   const day = rawDay && validDay(rawDay) ? rawDay : null;
   const ids = (sp.get("items") ?? "").split(",").filter(Boolean);
   const byId = new Map(wardrobe.map((i) => [i.id, i]));
   const items = ids.flatMap((id) => byId.get(id) ?? []);
-  return { day, state: items.length ? fromItems(items) : null };
+  const line = LINES.find((l) => l === sp.get("line")) ?? null;
+  const occasion = OCCASION_IDS.find((o) => o === sp.get("occasion")) ?? null;
+  const rawStyle = sp.get("style");
+  const style = rawStyle && /^[\w-]{1,40}$/.test(rawStyle) ? rawStyle : null;
+  return { day, state: items.length ? fromItems(items) : null, line, occasion, style };
 }
 
-export function toQuery(day: string | null, s: TryOnState): string {
+export function toQuery(day: string | null, s: TryOnState, ctx: TryOnCtx = {}): string {
   const ids = Object.values(s.worn).flatMap((p) => (p.source === "mine" ? [p.item.id] : []));
   const parts: string[] = [];
   if (day) parts.push(`day=${day}`);
   if (ids.length) parts.push(`items=${ids.map(encodeURIComponent).join(",")}`);
+  if (ctx.line) parts.push(`line=${ctx.line}`);
+  if (ctx.occasion) parts.push(`occasion=${ctx.occasion}`);
+  if (ctx.style) parts.push(`style=${encodeURIComponent(ctx.style)}`);
   return parts.join("&");
 }
 

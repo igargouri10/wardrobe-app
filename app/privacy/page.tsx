@@ -35,8 +35,9 @@ export default function Privacy() {
         Buying happens on eBay, under eBay&apos;s privacy policy.
       </Text>
       <Text type="body">
-        Try on draws the mannequin on this device, so your photos and measurements are not uploaded; listing photos on
-        it load from eBay&apos;s image server.
+        Try on draws the mannequin on this device, so your photos and measurements are not uploaded. Listing photos
+        are shown beside the mannequin, not on it, and load from eBay&apos;s image server when shown, so eBay&apos;s image
+        host sees your IP address like any image request.
       </Text>
       <Text type="body">
         Size charts come from each brand&apos;s public size guide, with a link to the source. The site sets no
