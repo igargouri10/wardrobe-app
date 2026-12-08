@@ -243,8 +243,9 @@ the body where noted in `scripts/models/wardrobe.mjs`, and are released under th
 > Copyright (C) 2020 Joel Palmius
 > Copyright (C) 2020 Jonas Hauquier
 
-### toigo_maga_hat (hats01)
+### Baseball cap (hats01)
 
+- Upstream asset id: `toigo_maga_hat`
 - Used for: `cap`
 - Author: MargaretToigo
 - Source: http://www.makehumancommunity.org/node/652
