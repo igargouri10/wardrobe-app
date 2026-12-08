@@ -30,13 +30,14 @@ jobs:
           NEXT_PUBLIC_CUTOUT_MOCK: "1"
         run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: axe accessibility + end-to-end flow checks against next start
+      - name: axe accessibility + end-to-end flow and try-on checks against next start
         run: |
           node scripts/mock-ebay.mjs &
           EBAY_CLIENT_ID=ci EBAY_CLIENT_SECRET=ci EBAY_API_ROOT=http://localhost:4010 npx next start -p 3000 &
           npx --yes wait-on@8 http://localhost:3000 http://localhost:4010/health --timeout 60000
           BASE_URL=http://localhost:3000 npm run axe
           BASE_URL=http://localhost:3000 npm run flow
+          BASE_URL=http://localhost:3000 npm run tryon
 
   data:
     runs-on: ubuntu-latest
