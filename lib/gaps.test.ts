@@ -37,7 +37,7 @@ describe("queryForSlot", () => {
   });
   it("query sends only allowed keys", () => {
     const q = queryForSlot(m, TEST_WARDROBE, profile, "menswear");
-    for (const k of Object.keys(q)) expect(["type", "size", "color", "brand", "maxPrice"]).toContain(k);
+    for (const k of Object.keys(q)) expect(["type", "size", "color", "brand", "maxPrice", "line"]).toContain(k);
     expect(q).not.toHaveProperty("brand");
   });
   it("omits size when nothing similar is owned", () => {

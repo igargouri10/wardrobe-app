@@ -1,6 +1,6 @@
 // Server-only eBay Browse client. Imported by app/api/listings/route.ts; never by a client component
 // (the credentials come from server env vars, which Next does not expose to the browser).
-import { keywords, type Listing, type ListingQuery, type ListingsResponse } from "./listings";
+import { ebayCategory, keywords, type Listing, type ListingQuery, type ListingsResponse } from "./listings";
 
 type Fetch = typeof fetch;
 
@@ -37,8 +37,10 @@ export function tokenSource(cfg: EbayConfig, f: Fetch = fetch, now = () => Date.
 
 export class EbayError extends Error {}
 
+/** Floor of $5 keeps $0.99 junk (labels, patches) out of a cheapest-first list. The cap never goes below it. */
+const MIN_PRICE = 5;
 const FILTER = (max: number) =>
-  `price:[..${max}],priceCurrency:USD,buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:US`;
+  `price:[${Math.min(MIN_PRICE, max)}..${max}],priceCurrency:USD,buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:US`;
 
 /** "32 in" -> "32", "US 10" -> "10", "m" -> "M": compares eBay size values with ours. */
 export const sizeKey = (s: string) => s.toUpperCase().replace(/^US\s*/, "").replace(/\s*(IN|INCH|INCHES|")$/, "").replace(/\s+/g, "");
@@ -109,9 +111,10 @@ export async function searchListings(q: ListingQuery, cfg: EbayConfig, token: ()
     if (!res.ok) throw new EbayError(`search ${res.status}`);
     return res.json() as Promise<{ itemSummaries?: Summary[]; refinement?: Refinement }>;
   };
-  const common = { q: keywords(q), filter: FILTER(q.maxPrice), sort: "price", limit: String(limit) };
+  const hint = ebayCategory(q.type, q.line);
+  const common = { q: keywords(q), filter: FILTER(q.maxPrice), sort: "price", limit: String(limit), ...(hint ? { category_ids: hint } : {}) };
   const first = await get({ ...common, fieldgroups: "ASPECT_REFINEMENTS,MATCHING_ITEMS" });
-  const cat = first.refinement?.dominantCategoryId;
+  const cat = first.refinement?.dominantCategoryId ?? hint;
   const size = cat && first.refinement ? pickSize(first.refinement, q.size) : null;
   let items = first.itemSummaries ?? [];
   let calls = 1;

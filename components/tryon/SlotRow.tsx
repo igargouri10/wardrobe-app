@@ -56,7 +56,7 @@ function useListings(queries: (ListingQuery & { reason?: string })[]): Results {
     let live = true;
     const qs = JSON.parse(key) as (ListingQuery & { reason?: string })[];
     // Only the query labels go out, never the reason text.
-    Promise.all(qs.map((q) => fetchListings({ type: q.type, size: q.size, color: q.color, brand: q.brand, maxPrice: q.maxPrice }))).then((all) => {
+    Promise.all(qs.map((q) => fetchListings({ type: q.type, size: q.size, color: q.color, brand: q.brand, maxPrice: q.maxPrice, line: q.line }))).then((all) => {
       if (!live) return;
       const done = all.flatMap((r, i) => (r.kind === "done" ? [{ r: r.data, q: qs[i] }] : []));
       if (!done.length) {
@@ -155,7 +155,7 @@ function Search({ slot, ctx, chosenId, onPick }: { slot: Slot; ctx: SlotCtx; cho
   const [submitted, setSubmitted] = useState<ListingQuery | null>(null);
   const source = sizeFor(slot, type, ctx, brand ?? undefined);
   const size = source?.size;
-  const query: SlotQuery = { type, maxPrice, ...(size ? { size } : {}), ...(color ? { color } : {}), ...(brand ? { brand } : {}) };
+  const query: SlotQuery = { type, maxPrice, line: ctx.line, ...(size ? { size } : {}), ...(color ? { color } : {}), ...(brand ? { brand } : {}) };
 
   return (
     <VStack gap={3}>
