@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   const parsed = listingQuerySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!parsed.success) return off("bad_query", 400);
   const q = parsed.data;
-  const key = JSON.stringify([q.type, q.size.toUpperCase(), q.color, q.brand, q.maxPrice]);
+  const key = JSON.stringify([q.type, q.size.toUpperCase(), q.color, q.brand, q.maxPrice, q.line]);
   const hit = cache.get(key);
   if (hit) return NextResponse.json(hit, { headers: { "Cache-Control": "private, max-age=300" } });
 
