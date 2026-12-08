@@ -13,11 +13,11 @@ type State =
   | { kind: "off"; why: "search_off" | "over_quota" | "rate_limited" | "error" }
   | { kind: "done"; data: ListingsResponse };
 
-const money = (n: number, cur: string) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(n);
+export const money = (n: number, cur: string) => new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(n);
 const shipLine = (l: Listing) =>
   l.shipping === null ? "shipping calculated at checkout" : l.shipping === 0 ? "free shipping" : `${money(l.shipping, l.currency)} shipping (${money(l.price + l.shipping, l.currency)} total)`;
 
-const OFF_TEXT = {
+export const OFF_TEXT = {
   search_off: "Live listings are not switched on here yet.",
   over_quota: "Live listings are paused for today.",
   rate_limited: "Too many searches in the last hour. Try again later.",
