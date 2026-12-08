@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BRANDS, COLORS, TYPES, colorInfo, typeInfo, type Item, type Line, type Profile } from "./model";
+import { BRANDS, COLORS, LINES, TYPES, colorInfo, typeInfo, type Item, type Line, type Profile } from "./model";
 import type { MissingSlot } from "./outfits";
 
 /**
@@ -12,6 +12,8 @@ export const listingQuerySchema = z.object({
   color: z.enum(COLORS.map((c) => c.value) as [string, ...string[]]).optional(),
   brand: z.enum(BRANDS as unknown as [string, ...string[]]).optional(),
   maxPrice: z.coerce.number().int().min(1).max(1000).default(150),
+  /** Menswear or womenswear: picks eBay's men's or women's category. A label, never body data. */
+  line: z.enum(LINES).optional(),
 });
 export type ListingQuery = z.infer<typeof listingQuerySchema>;
 
@@ -54,16 +56,16 @@ export const slotLabel = (m: Pick<MissingSlot, "types">) => (typeInfo(m.types[0]
  * Query for a piece missing from the wardrobe. Type = the rule's first type; size = the size label of the most
  * similar owned piece (same type, else same category). No brand or color. Only labels leave the browser.
  */
-// profile and line are part of the agreed signature; today the size comes from owned pieces only (no body measurements are sent).
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function queryForSlot(m: MissingSlot, wardrobe: Item[], _profile: Profile, _line: Line): SlotQuery {
+// profile is part of the agreed signature; the size comes from owned pieces only (no body measurements are sent).
+// The line goes out as a label so eBay searches the men's or women's category.
+export function queryForSlot(m: MissingSlot, wardrobe: Item[], _profile: Profile, line: Line): SlotQuery {
   const type = m.types[0];
   const same = wardrobe.filter((i) => i.category === m.slot);
   const rank = (i: Item) => (i.type === type ? 0 : 1) + (i.status === "worn_out" ? 2 : 0);
   const like = [...same].sort((a, b) => rank(a) - rank(b))[0];
   const size = like ? (like.category === "bottom" && like.waistIn ? String(like.waistIn) : like.sizeLabel).slice(0, 20) : undefined;
   const ok = size && listingQuerySchema.shape.size.safeParse(size).success ? size : undefined;
-  return { type, ...(ok ? { size: ok } : {}), maxPrice: 150 };
+  return { type, ...(ok ? { size: ok } : {}), maxPrice: 150, line };
 }
 
 /** Keywords for the search box: brand, color, type. No gendered word: the line is not part of the query. */
@@ -75,5 +77,34 @@ export function keywords(q: SlotQuery): string {
 
 /** Plain eBay search link: the fallback when the API route is off or over quota. */
 export function ebaySearchUrl(q: SlotQuery): string {
-  return `https://www.ebay.com/sch/i.html?${new URLSearchParams({ _nkw: [keywords(q), q.size].filter(Boolean).join(" ") })}`;
+  const cat = ebayCategory(q.type, q.line);
+  return `https://www.ebay.com/sch/i.html?${new URLSearchParams({ _nkw: [keywords(q), q.size].filter(Boolean).join(" "), ...(cat ? { _sacat: cat } : {}) })}`;
+}
+
+/**
+ * eBay US category ids (Browse API `category_ids`) per line. Without one, a keyword like "jacket" matches
+ * pet clothes, repair tape and address labels. Types not listed fall back to the line's whole clothing or
+ * shoe category; accessories get none (bags, belts and hats live in many categories).
+ */
+const CATEGORY = {
+  menswear: { clothing: "1059", shoes: "93427", coat: "57988", sweater: "11484", pants: "57989", jeans: "11483", shorts: "15689" },
+  womenswear: { clothing: "15724", shoes: "3034", coat: "63862", sweater: "63866", pants: "63863", jeans: "11554", shorts: "11555", skirt: "63864", dress: "63861" },
+} as const;
+
+const BY_TYPE: Record<string, string> = {
+  jacket: "coat", coat: "coat", "track-jacket": "coat", cardigan: "sweater", sweater: "sweater",
+  jeans: "jeans", chinos: "pants", trousers: "pants", cargo: "pants", joggers: "pants", sweatpants: "pants", leggings: "pants",
+  shorts: "shorts", skirt: "skirt", dress: "dress",
+};
+
+/** The eBay category id to restrict a search to, or undefined when the line or type gives no safe choice. */
+export function ebayCategory(type: string, line?: Line): string | undefined {
+  if (!line) return undefined;
+  const cats = CATEGORY[line] as Record<string, string>;
+  const cat = TYPES.find((t) => t.value === type)?.category;
+  const key = BY_TYPE[type];
+  if (key && cats[key]) return cats[key];
+  if (cat === "shoes") return cats.shoes;
+  if (cat === "accessory") return undefined;
+  return cats.clothing;
 }
