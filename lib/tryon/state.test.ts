@@ -8,7 +8,7 @@ const wardrobe = sampleWardrobe(new Date("2026-12-07T12:00:00Z"));
 const first = (category: string, type?: string) => wardrobe.find((i) => i.category === category && (!type || i.type === type))!;
 const mine = (item: (typeof wardrobe)[number]): Piece => ({ source: "mine", item });
 const dressItem = { ...first("top"), id: "dress-1", category: "dress" as const, type: "dress" };
-const listing: Listing = { id: "L1", title: "Tee", price: 10, shipping: null, currency: "USD", condition: "Used", url: "https://example.com", sellerFeedback: 99 };
+const listing: Listing = { id: "L1", title: "Tee", price: 10, shipping: null, currency: "USD", condition: "Used", url: "https://example.com", imageUrl: null, sellerFeedback: 99 };
 const online: Piece = { source: "online", listing, type: "t-shirt", color: "red", pattern: "plain" };
 const empty: TryOnState = { worn: {}, hidden: {} };
 

@@ -63,7 +63,11 @@ interface Summary {
   price?: { value: string; currency: string };
   shippingOptions?: { shippingCost?: { value: string }; shippingCostType?: string }[];
   seller?: { feedbackPercentage?: string };
+  image?: { imageUrl?: string };
 }
+
+/** Only eBay's own image host is kept: the try-on page loads it as a texture. */
+const safeImage = (u?: string) => (u?.startsWith("https://i.ebayimg.com/") ? u : null);
 
 export function toListing(s: Summary): Listing | null {
   if (!s.price || !s.itemWebUrl?.startsWith("https://")) return null;
@@ -77,6 +81,7 @@ export function toListing(s: Summary): Listing | null {
     currency: s.price.currency,
     condition: s.condition ?? "New",
     url: s.itemWebUrl,
+    imageUrl: safeImage(s.image?.imageUrl),
     sellerFeedback: s.seller?.feedbackPercentage ? Number(s.seller.feedbackPercentage) : null,
   };
 }
