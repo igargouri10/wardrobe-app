@@ -43,8 +43,10 @@ MakeHuman's rest A-pose.
 
 **Shape keys.** Each body has six morph targets from MakeHuman's measure targets:
 `bust-incr`, `bust-decr`, `waist-incr`, `waist-decr`, `hips-incr`, `hips-decr`. Weight 1 is the
-full MakeHuman slider. Every garment carries the same six targets, copied from the body vertex
-it was built from, so a garment follows the body when the same weights are set on both.
+full MakeHuman slider. Every garment worn on the torso or legs carries the same six targets, copied
+from the body vertex each of its vertices was built from (the belt and hood from the waist and
+neckline vertices they are lofted from), so it follows the body when the same weights are set on
+both. The cap and shoes carry no targets: those keys do not move the head or feet.
 
 **Garments.** Each garment is a shell of the body.
 - **Body faces:** the faces in limb and height bands, set from MakeHuman's joint markers.
@@ -92,7 +94,8 @@ Garments that are not plain shells:
 
 - **Fit:** shells cling. There is no drape, and no folds. Sleeves and trouser legs flare a
   little toward the cuff.
-- **Hoodie hood:** only a raised roll at the back of the neck.
-- **Jacket:** an open V front with no lapels; the hem stops above the crotch.
+- **Hoodie hood:** a hood lying down, lofted along the back and sides of the neckline; it is never up.
+- **Jacket:** open down the front (a V above mid-chest, a narrow gap below), with no lapels; the
+  hem stops above the crotch.
 - **Belt:** worn over the top, per the spec's layering order, so it shows over an untucked tee.
 - **Shoes:** heels and flats share the loafer mesh.

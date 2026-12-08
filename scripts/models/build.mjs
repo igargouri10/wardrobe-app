@@ -181,9 +181,12 @@ async function main() {
         const s = g.src[i];
         return s >= 0 && firstVt.has(s) ? uvAt(firstVt.get(s)) : uv1(vget(g.pos, i));
       };
-      const deltas = SHAPE_KEYS.map((k) => (i) => keyDelta(k)(g.src[i]));
+      // Garments carry the body's shape keys, unless no key moves them (the cap and shoes: the head
+      // and feet do not change with bust, waist or hips).
+      const moves = g.src.some((v) => v >= 0 && SHAPE_KEYS.some((k) => vget(body.keys[k], v).some((x) => x !== 0)));
+      const deltas = moves ? SHAPE_KEYS.map((k) => (i) => keyDelta(k)(g.src[i])) : null;
       const file = `${id}-${sex}.glb`;
-      await writeGlb(file, flatten(g, { uv0, uv1, deltas }), { color: GARMENT_COLOR, doubleSided: true, targetNames: SHAPE_KEYS });
+      await writeGlb(file, flatten(g, { uv0, uv1, deltas }), { color: GARMENT_COLOR, doubleSided: true, targetNames: moves ? SHAPE_KEYS : [] });
       (manifest.meshes[id] ??= {})[sex] = file;
       (panels[id] ??= []).push(panel);
     }
