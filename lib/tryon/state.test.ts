@@ -65,7 +65,7 @@ describe("parseQuery / toQuery", () => {
     expect((state!.worn.bottom as { item: { id: string } }).item.id).toBe(jeans[0].id);
   });
   it("rejects an impossible day", () => {
-    expect(parseQuery(new URLSearchParams("day=2026-13-40"), wardrobe)).toEqual({ day: null, state: null });
+    expect(parseQuery(new URLSearchParams("day=2026-13-40"), wardrobe)).toEqual({ day: null, state: null, line: null, occasion: null, style: null });
   });
   it("round-trips", () => {
     const s = fromItems([first("top"), first("bottom"), first("shoes")]);
@@ -73,6 +73,20 @@ describe("parseQuery / toQuery", () => {
     const back = parseQuery(new URLSearchParams(q), wardrobe);
     expect(back.day).toBe("2026-12-09");
     expect(back.state).toEqual(s);
+  });
+  it("round-trips line, occasion and style", () => {
+    const s = fromItems([first("top")]);
+    const q = toQuery("2026-12-09", s, { line: "womenswear", occasion: "business", style: "minimal" });
+    const back = parseQuery(new URLSearchParams(q), wardrobe);
+    expect(back).toMatchObject({ day: "2026-12-09", line: "womenswear", occasion: "business", style: "minimal" });
+    expect(back.state).toEqual(s);
+  });
+  it("ignores an unknown line or occasion and a malformed style", () => {
+    const back = parseQuery(new URLSearchParams("line=kids&occasion=gala&style=a%20b%26c"), wardrobe);
+    expect(back).toMatchObject({ line: null, occasion: null, style: null });
+  });
+  it("toQuery adds no context params when none is given", () => {
+    expect(toQuery(null, fromItems([first("top")]))).not.toMatch(/line|occasion|style/);
   });
   it("toQuery skips online pieces", () => {
     expect(toQuery(null, put(empty, "top", online))).toBe("");

@@ -127,7 +127,7 @@ export default function WeekView() {
                     change({ locked: next });
                   }} />
                 {day.outfit && (
-                  <Button label="Try on" size="sm" variant="secondary" href={`/try-on?${toQuery(day.date, fromItems(day.outfit.items))}`} />
+                  <Button label="Try on" size="sm" variant="secondary" href={`/try-on?${toQuery(day.date, fromItems(day.outfit.items), { line: day.line, occasion: day.occasion, style: day.style })}`} />
                 )}
                 {isToday && day.outfit && day.missing.length === 0 && (
                   <Button label="I'm wearing this today" size="sm" variant="primary"
