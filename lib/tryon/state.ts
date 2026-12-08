@@ -1,7 +1,7 @@
 import { weekdayLong } from "../dates";
 import type { Listing } from "../listings";
-import type { Item, Plan } from "../model";
-import type { Slot } from "../occasions";
+import { itemName, typeInfo, type Item, type Plan } from "../model";
+import { SLOTS, type Slot } from "../occasions";
 import { slotsOf } from "../outfits";
 
 export type Piece =
@@ -90,3 +90,15 @@ export function saveAction(
 }
 
 export const hasOnline = (s: TryOnState): boolean => Object.values(s.worn).some((p) => p.source === "online");
+
+const pieceName = (p: Piece): string => {
+  if (p.source === "online") return itemName({ color: p.color, type: p.type });
+  const { item } = p;
+  return item.brand ? `${item.brand} ${(typeInfo(item.type)?.label ?? item.type).toLowerCase()}` : itemName(item);
+};
+
+/** Text alternative for the mannequin: what is worn, top to toe ("Mannequin wearing White t-shirt, Lee jeans"). */
+export function wornLabel(s: TryOnState): string {
+  const names = SLOTS.flatMap((slot) => (s.worn[slot] ? [pieceName(s.worn[slot])] : []));
+  return names.length ? `Mannequin wearing ${names.join(", ")}` : "Mannequin, nothing worn";
+}
