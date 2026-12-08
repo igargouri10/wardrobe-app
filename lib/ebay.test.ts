@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { pickSize, rank, searchListings, sizeKey, toListing, tokenSource, type EbayConfig } from "./ebay";
 import { dailyCap, rateLimiter, ttlCache } from "./guard";
-import { ebaySearchUrl, keywords, listingQuerySchema, queryFor } from "./listings";
+import { ebayCategory, ebaySearchUrl, keywords, listingQuerySchema, queryFor } from "./listings";
 import type { Item } from "./model";
 
 const cfg: EbayConfig = { clientId: "id", clientSecret: "secret", env: "sandbox" };
@@ -29,6 +29,45 @@ describe("listing query", () => {
     expect(keywords(q)).toBe("Levi's Indigo denim Jeans");
     expect(keywords({ type: "heels", maxPrice: 150 })).toBe("Heels"); // no gendered word, so womenswear searches read right
     expect(ebaySearchUrl(q)).toMatch(/^https:\/\/www\.ebay\.com\/sch\/i\.html\?_nkw=Levi%27s/);
+  });
+});
+
+describe("category filter", () => {
+  it("maps line and type to eBay's men's or women's category", () => {
+    expect(ebayCategory("jacket", "menswear")).toBe("57988");
+    expect(ebayCategory("coat", "womenswear")).toBe("63862");
+    expect(ebayCategory("cardigan", "menswear")).toBe("11484"); // a sweater, not a coat
+    expect(ebayCategory("jeans", "womenswear")).toBe("11554");
+    expect(ebayCategory("blazer", "menswear")).toBe("1059"); // no narrower id we are sure of: the line's clothing category
+    expect(ebayCategory("sneakers", "womenswear")).toBe("3034");
+    expect(ebayCategory("dress", "menswear")).toBe("1059");
+    expect(ebayCategory("belt", "menswear")).toBeUndefined();
+    expect(ebayCategory("jacket")).toBeUndefined(); // no line: unchanged behaviour
+  });
+  it("accepts line as a label only and links the plain eBay search to the category", () => {
+    const q = listingQuerySchema.parse({ type: "jacket", size: "M", line: "menswear" });
+    expect(q.line).toBe("menswear");
+    expect(listingQuerySchema.safeParse({ type: "jacket", size: "M", line: "kids" }).success).toBe(false);
+    expect(new URL(ebaySearchUrl(q)).searchParams.get("_sacat")).toBe("57988");
+    expect(new URL(ebaySearchUrl({ type: "jacket", maxPrice: 150 })).searchParams.has("_sacat")).toBe(false);
+  });
+  it("restricts both Browse calls to the category and sets a price floor", async () => {
+    const f = vi.fn().mockResolvedValueOnce(json({ refinement: { dominantCategoryId: "57988", aspectDistributions: [
+      { localizedAspectName: "Size", aspectValueDistributions: [{ localizedAspectValue: "M" }] }] }, itemSummaries: [] }))
+      .mockResolvedValueOnce(json({ itemSummaries: [summary("a", "40", "0")] }));
+    await searchListings(listingQuerySchema.parse({ type: "jacket", size: "M", line: "menswear", maxPrice: 100 }), cfg, async () => "t", f);
+    for (const c of f.mock.calls) {
+      const u = new URL(c[0]);
+      expect(u.searchParams.get("category_ids")).toBe("57988");
+      expect(u.searchParams.get("filter")).toContain("price:[5..100]");
+    }
+    expect(new URL(f.mock.calls[0][0]).searchParams.get("q")).toBe("Jacket"); // no gendered word in the keywords
+  });
+  it("keeps the hint category when eBay returns no refinement", async () => {
+    const f = vi.fn().mockResolvedValueOnce(json({ itemSummaries: [summary("a", "10", "0")] }));
+    const r = await searchListings(listingQuerySchema.parse({ type: "jacket", size: "M", line: "womenswear" }), cfg, async () => "t", f);
+    expect([r.calls, r.sizeFiltered, r.listings.length]).toEqual([1, false, 1]);
+    expect(new URL(f.mock.calls[0][0]).searchParams.get("category_ids")).toBe("63862");
   });
 });
 
@@ -85,7 +124,7 @@ describe("searchListings", () => {
     expect(second.origin).toBe("https://api.sandbox.ebay.com");
     expect(second.searchParams.get("aspect_filter")).toBe("categoryId:11483,Waist Size:{32 in}");
     expect(second.searchParams.get("category_ids")).toBe("11483");
-    expect(second.searchParams.get("filter")).toBe("price:[..80],priceCurrency:USD,buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:US");
+    expect(second.searchParams.get("filter")).toBe("price:[5..80],priceCurrency:USD,buyingOptions:{FIXED_PRICE},conditions:{NEW},deliveryCountry:US");
     expect(second.searchParams.get("sort")).toBe("price");
     expect(f.mock.calls[1][1].headers.Authorization).toBe("Bearer tok");
     // Nothing body-related is ever sent.
