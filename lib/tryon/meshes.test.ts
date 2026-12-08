@@ -30,6 +30,10 @@ describe("meshFor", () => {
   it("gives null for an unknown type", () => {
     expect(meshFor("spacesuit")).toBeNull();
   });
+  it("does not treat inherited object keys as overrides", () => {
+    expect(meshFor("toString")).toBeNull();
+    expect(meshFor("constructor")).toBeNull();
+  });
 });
 
 describe("public/models", () => {
@@ -63,6 +67,14 @@ describe("public/models", () => {
     expect(glbs().length).toBeGreaterThan(0);
     for (const f of glbs()) expect(licences, f).toContain(f);
   });
+  it("gives every GLB a CC0 or CC-BY licence in LICENSES.md", () => {
+    const lines = readFileSync(join(MODELS, "LICENSES.md"), "utf8").split("\n");
+    for (const f of glbs()) {
+      const line = lines.find((l) => l.startsWith(`- \`${f}\``));
+      expect(line, f).toBeDefined();
+      expect(line, f).toMatch(/\b(CC0 1\.0|CC BY)\b/);
+    }
+  });
 });
 
 // Garments worn on the torso or legs must follow the body's bust, waist and hips shape keys.
@@ -77,6 +89,25 @@ describe("garment GLBs", async () => {
   it.each(files)("$file has a front projection (TEXCOORD_1)", async ({ file }) => {
     const prim = (await io.read(join(MODELS, file!))).getRoot().listMeshes()[0].listPrimitives()[0];
     expect(prim.getAttribute("TEXCOORD_1")).not.toBeNull();
+  });
+
+  // Positions in model space: quantisation puts a transform on the node.
+  const positions = async (file: string) => {
+    const node = (await io.read(join(MODELS, file))).getRoot().listNodes()[0];
+    const m = node.getWorldMatrix();
+    const a = node.getMesh()!.listPrimitives()[0].getAttribute("POSITION")!;
+    return Array.from({ length: a.getCount() }, (_, i) => {
+      const [x, y, z] = a.getElement(i, [0, 0, 0]);
+      return [0, 1, 2].map((k) => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]);
+    });
+  };
+
+  it.each(["male", "female"] as const)("the %s tee has a crew neck, not a wide one", async (body) => {
+    const tee = await positions(manifest().meshes.tee[body]!);
+    const top = Math.max(...tee.map((p) => p[1]));
+    // The top centimetre of a crew-neck tee is the band round the neck, not the shoulders.
+    const xs = tee.filter((p) => p[1] > top - 0.01).map((p) => p[0]);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(0.2);
   });
 
   it.each(files)("$file follows the body's shape keys where it should", async ({ id, file }) => {
