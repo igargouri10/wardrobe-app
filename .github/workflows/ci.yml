@@ -37,7 +37,7 @@ jobs:
           npx --yes wait-on@8 http://localhost:3000 http://localhost:4010/health --timeout 60000
           BASE_URL=http://localhost:3000 npm run axe
           BASE_URL=http://localhost:3000 npm run flow
-          BASE_URL=http://localhost:3000 npm run tryon
+          BASE_URL=http://localhost:3000 REQUIRE_WEBGL=1 npm run tryon
 
   data:
     runs-on: ubuntu-latest

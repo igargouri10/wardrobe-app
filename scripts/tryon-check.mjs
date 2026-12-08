@@ -8,7 +8,9 @@ const CANVAS = '[role="img"][aria-label^="Mannequin wearing"]';
 // 1x1 PNG, served for every eBay image so CI makes no real network call.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
+const requireWebGL = process.env.REQUIRE_WEBGL === "1"; // CI: a canvas that fails to mount must fail the check
 const browser = await chromium.launch();
+try {
 const errors = [];
 const fail = (msg) => { console.error(`FAIL: ${msg}`); process.exitCode = 1; };
 const check = (cond, msg) => (cond ? console.log(`ok: ${msg}`) : fail(msg));
@@ -42,7 +44,8 @@ const settle = async (page) => {
 {
   const page = await open("/try-on");
   const before = await settle(page);
-  if (before === null) {
+  if (before === null && requireWebGL) fail("REQUIRE_WEBGL=1 but the default outfit showed the fallback notice, not the canvas");
+  else if (before === null) {
     console.log("note: this browser has no WebGL; the canvas checks are replaced by the fallback check");
     check(await page.getByText(NOTICE).isVisible(), "no-WebGL runner shows the fallback notice");
   } else {
@@ -66,6 +69,7 @@ const settle = async (page) => {
   const bogus = await open("/try-on?items=bogus");
   const plain = await open("/try-on");
   const [a, b] = await Promise.all([settle(bogus), settle(plain)]);
+  check(a !== null || !requireWebGL, "REQUIRE_WEBGL=1: bogus-items page rendered the canvas");
   check(a === b, `items=bogus falls back to the default outfit (${a})`);
   await bogus.context().close(); await plain.context().close();
 }
@@ -101,4 +105,6 @@ const settle = async (page) => {
 }
 
 check(errors.length === 0, `no console or page errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
-await browser.close();
+} finally {
+  await browser.close();
+}
