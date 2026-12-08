@@ -67,7 +67,8 @@ async function writeGlb(file, flat, { color, doubleSided, targetNames }) {
     .setMaterial(doc.createMaterial("mannequin").setBaseColorFactor(color).setRoughnessFactor(0.9).setMetallicFactor(0).setDoubleSided(doubleSided));
   if (flat.tex0.length) prim.setAttribute("TEXCOORD_0", acc("VEC2", new Float32Array(flat.tex0)));
   if (flat.tex1.length) prim.setAttribute("TEXCOORD_1", acc("VEC2", new Float32Array(flat.tex1)));
-  for (const d of flat.morph) prim.addTarget(doc.createPrimitiveTarget().setAttribute("POSITION", acc("VEC3", new Float32Array(d))));
+  // The writer takes extras.targetNames from the targets' own names, so each target must carry its shape key.
+  flat.morph.forEach((d, i) => prim.addTarget(doc.createPrimitiveTarget(targetNames[i]).setAttribute("POSITION", acc("VEC3", new Float32Array(d)))));
   const mesh = doc.createMesh(file.replace(/\.glb$/, "")).addPrimitive(prim);
   if (targetNames.length) {
     mesh.setWeights(targetNames.map(() => 0));
