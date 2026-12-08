@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 
 const base = process.env.BASE_URL ?? "http://localhost:3000";
-const paths = ["/", "/privacy", "/wardrobe", "/profile", "/today", "/week", ...(process.env.AXE_EXTRA_PATHS ?? "").split(",").filter(Boolean)];
+const paths = ["/", "/privacy", "/wardrobe", "/profile", "/today", "/week", "/try-on", ...(process.env.AXE_EXTRA_PATHS ?? "").split(",").filter(Boolean)];
 const browser = await chromium.launch();
 let failed = false;
 for (const p of paths) {
