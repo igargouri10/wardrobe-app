@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sampleWardrobe } from "../sample";
 import type { Plan } from "../model";
 import type { Listing } from "../listings";
-import { fromItems, hasOnline, parseQuery, put, remove, saveAction, toQuery, type Piece, type TryOnState } from "./state";
+import { fromItems, hasOnline, parseQuery, put, remove, saveAction, toQuery, wornLabel, type Piece, type TryOnState } from "./state";
 
 const wardrobe = sampleWardrobe(new Date("2026-12-07T12:00:00Z"));
 const first = (category: string, type?: string) => wardrobe.find((i) => i.category === category && (!type || i.type === type))!;
@@ -99,5 +99,20 @@ describe("hasOnline", () => {
   it("is true only with an online piece worn", () => {
     expect(hasOnline(put(empty, "top", mine(first("top"))))).toBe(false);
     expect(hasOnline(put(empty, "top", online))).toBe(true);
+  });
+});
+
+describe("wornLabel", () => {
+  it("lists what is worn, top to toe, with the brand when known", () => {
+    const s = fromItems([first("bottom", "jeans"), first("top", "t-shirt"), first("shoes", "high-top-sneakers")]);
+    expect(wornLabel(s)).toBe("Mannequin wearing White t-shirt, Lee jeans, Converse high-top sneakers");
+  });
+  it("names online pieces by colour and type, and ignores hidden pieces", () => {
+    const s = put(put(empty, "top", online), "dress", mine(dressItem));
+    expect(wornLabel(s)).toBe("Mannequin wearing White dress");
+    expect(wornLabel(put(empty, "top", online))).toBe("Mannequin wearing Red t-shirt");
+  });
+  it("says so when nothing is worn", () => {
+    expect(wornLabel(empty)).toBe("Mannequin, nothing worn");
   });
 });
