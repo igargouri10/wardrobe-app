@@ -185,8 +185,9 @@ function TryOnInner({ query }: { query: string }) {
   const show3d = canRender3d && !failed;
 
   const rules = rulesFor(occasion, line);
+  // Outer is always offered: a jacket can go over any top, owned or found online.
   const rows = ROW_ORDER.filter((slot) =>
-    tryOn.worn[slot] || tryOn.hidden[slot] || rules.slots.some((s) => s.slot === slot)
+    slot === "outer" || tryOn.worn[slot] || tryOn.hidden[slot] || rules.slots.some((s) => s.slot === slot)
     || state.items.some((i) => i.category === slot && i.status !== "worn_out"));
 
   const pick = (slot: Slot, p: Piece | { listing: Listing; pick: ListingPick }) => {

@@ -38,6 +38,11 @@ describe("suggestedQueries", () => {
     expect(qs.length).toBeGreaterThan(0);
     expect(qs.length).toBeLessThanOrEqual(3);
   });
+  it("offers a jacket over any top, even when the occasion has no outer rule", () => {
+    const qs = suggestedQueries("outer", { occasion: "athletic", line: "menswear", wardrobe, profile });
+    expect(qs.map((q) => q.type)).toEqual(["track-jacket", "jacket"]);
+    for (const q of qs) expect(q.reason).toMatch(/layer/i);
+  });
   it("returns [] for a slot the occasion does not use", () => {
     expect(suggestedQueries("dress", { occasion: "formal", line: "menswear", wardrobe, profile })).toEqual([]);
   });
