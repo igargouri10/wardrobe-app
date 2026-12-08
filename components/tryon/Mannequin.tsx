@@ -3,7 +3,7 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2 } from "three";
+import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2, Vector4 } from "three";
 import type { Line, Profile } from "@/lib/model";
 import type { Slot } from "@/lib/occasions";
 import { meshFor, type BodyId, type MeshId, type MeshManifest } from "@/lib/tryon/meshes";
@@ -11,7 +11,7 @@ import { shapeWeights, type ShapeKey } from "@/lib/tryon/shape";
 import { wornLabel, type TryOnState } from "@/lib/tryon/state";
 import { stretchFit } from "@/lib/tryon/texture";
 import manifestJson from "@/public/models/manifest.json";
-import { lookOf, useGarmentTexture, type GarmentLook } from "./useGarmentTexture";
+import { lookOf, useGarmentTexture, type GarmentLook, type Photo } from "./useGarmentTexture";
 
 const manifest = manifestJson as MeshManifest;
 const MODELS = "/models/";
@@ -55,6 +55,9 @@ type PhotoUniforms = {
   photoMap: { value: Texture | null };
   photoRepeat: { value: Vector2 };
   photoOffset: { value: Vector2 };
+  photoRepeat2: { value: Vector2 }; // the lower shoe of a pair photo (shoes only)
+  photoOffset2: { value: Vector2 };
+  photoBands: { value: Vector4 }; // upper shoe y0, height, lower shoe y0, height, as fractions of the photo; height 0 = one photo for all
   photoMode: { value: number }; // 0 none, 1 front (normal.z > 0), 2 sides (shoes)
   layerDepth: { value: number };
 };
@@ -68,6 +71,9 @@ function garmentMaterial(layer: number): { material: MeshStandardMaterial; unifo
     photoMap: { value: null },
     photoRepeat: { value: new Vector2(1, 1) },
     photoOffset: { value: new Vector2(0, 0) },
+    photoRepeat2: { value: new Vector2(1, 1) },
+    photoOffset2: { value: new Vector2(0, 0) },
+    photoBands: { value: new Vector4(0, 0, 0, 0) },
     photoMode: { value: 0 },
     layerDepth: { value: layer * LAYER_DEPTH_M },
   };
@@ -89,9 +95,11 @@ attribute vec2 uv1;
 uniform int photoMode;
 uniform float layerDepth;
 varying vec2 vPhotoUv;
-varying float vPhotoFacing;`)
+varying float vPhotoFacing;
+varying float vFoot;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 vPhotoUv = uv1;
+vFoot = position.x > 0.0 ? 1.0 : 0.0;
 vPhotoFacing = objectNormal.z;
 if (photoMode == 2) {
   // Shoe: the photo goes on the faces turned sideways. The +x side is seen toe-left, so mirror it there.
@@ -105,14 +113,27 @@ gl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz
 uniform sampler2D photoMap;
 uniform vec2 photoRepeat;
 uniform vec2 photoOffset;
+uniform vec2 photoRepeat2;
+uniform vec2 photoOffset2;
+uniform vec4 photoBands;
 uniform int photoMode;
 varying vec2 vPhotoUv;
-varying float vPhotoFacing;`)
+varying float vPhotoFacing;
+varying float vFoot;`)
       .replace("#include <map_fragment>", `#include <map_fragment>
 if (photoMode > 0) {
-  vec2 p = vPhotoUv * photoRepeat + photoOffset;
+  vec2 rep = photoRepeat;
+  vec2 off = photoOffset;
+  float y0 = 0.0;
+  float yl = 1.0;
+  if (photoMode == 2 && photoBands.y > 0.0) {
+    // A pair photo: one shoe of it on each foot.
+    if (vFoot > 0.5) { y0 = photoBands.x; yl = photoBands.y; }
+    else { rep = photoRepeat2; off = photoOffset2; y0 = photoBands.z; yl = photoBands.w; }
+  }
+  vec2 p = vPhotoUv * rep + off;
   if (all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, vec2(1.0)))) {
-    vec4 c = texture2D(photoMap, p);
+    vec4 c = texture2D(photoMap, vec2(p.x, y0 + p.y * yl));
     diffuseColor.rgb = mix(diffuseColor.rgb, c.rgb, smoothstep(0.35, 0.65, c.a) * smoothstep(0.0, 0.2, vPhotoFacing));
   }
 }`);
@@ -123,7 +144,7 @@ if (photoMode > 0) {
 
 function applyLook(
   material: MeshStandardMaterial, uniforms: PhotoUniforms, id: MeshId,
-  base: Texture, photo: { texture: Texture; width: number; height: number } | null,
+  base: Texture, photo: Photo | null,
 ) {
   material.map = base;
   material.needsUpdate = true;
@@ -133,11 +154,24 @@ function applyLook(
     return;
   }
   const panel = manifest.meshes[id].frontPanel;
-  const { repeat, offset } = stretchFit(photo.width, photo.height, panel.w, panel.h);
+  const shoe = SHOE_MESHES.includes(id);
   uniforms.photoMap.value = photo.texture;
-  uniforms.photoRepeat.value.set(...repeat);
-  uniforms.photoOffset.value.set(...offset);
-  uniforms.photoMode.value = SHOE_MESHES.includes(id) ? 2 : 1;
+  uniforms.photoBands.value.set(0, 0, 0, 0);
+  if (shoe && photo.pair) {
+    const { top, bottom } = photo.pair;
+    const fit = (r: [number, number]) => stretchFit(photo.width, r[1] - r[0], panel.w, panel.h);
+    const a = fit(top), b = fit(bottom);
+    uniforms.photoRepeat.value.set(...a.repeat);
+    uniforms.photoOffset.value.set(...a.offset);
+    uniforms.photoRepeat2.value.set(...b.repeat);
+    uniforms.photoOffset2.value.set(...b.offset);
+    uniforms.photoBands.value.set(top[0] / photo.height, (top[1] - top[0]) / photo.height, bottom[0] / photo.height, (bottom[1] - bottom[0]) / photo.height);
+  } else {
+    const { repeat, offset } = stretchFit(photo.width, photo.height, panel.w, panel.h);
+    uniforms.photoRepeat.value.set(...repeat);
+    uniforms.photoOffset.value.set(...offset);
+  }
+  uniforms.photoMode.value = shoe ? 2 : 1;
 }
 
 function Body({ body, weights }: { body: BodyId; weights: Record<ShapeKey, number> }) {
