@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "../model";
-import { alphaBounds, canProject, frontFit, patternCanvasSpec, sampleCentreColor, stretchFit, swatchRect } from "./texture";
+import { alphaBounds, canProject, frontFit, patternCanvasSpec, flattenTile, quietSwatchRect, sampleCentreColor, seamlessTile, stretchFit, swatchRect } from "./texture";
 
 const item = (p: Partial<Item>) => p as Item;
 
@@ -145,5 +145,71 @@ describe("stretchFit", () => {
     const tall = stretchFit(100, 100, 1, 2);
     expect(tall.repeat[1]).toBeCloseTo(2 / 1.3);
     expect(tall.repeat[0]).toBe(1);
+  });
+});
+
+/** An opaque w×h image whose grey level is f(x, y). */
+const grey = (w: number, h: number, f: (x: number, y: number) => number) => {
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.set([f(x, y), f(x, y), f(x, y), 255], (y * w + x) * 4);
+  return px;
+};
+
+describe("quietSwatchRect", () => {
+  it("avoids a busy centre and picks the flat corner", () => {
+    // Flat 100 everywhere, but a high-contrast stripe pattern in the middle where the centre swatch would sit.
+    const px = grey(80, 80, (x, y) => (x > 25 && x < 55 && y > 25 && y < 55 ? (x % 2 ? 0 : 255) : 100));
+    const r = quietSwatchRect(px, 80, 80);
+    expect(r.size).toBe(10);
+    const busy = r.x + r.size > 26 && r.x < 55 && r.y + r.size > 26 && r.y < 55;
+    expect(busy).toBe(false);
+  });
+  it("keeps to opaque squares", () => {
+    const px = grey(60, 60, () => 120);
+    for (let y = 0; y < 60; y++) for (let x = 0; x < 30; x++) px[(y * 60 + x) * 4 + 3] = 0; // left half cut away
+    const r = quietSwatchRect(px, 60, 60);
+    expect(r.x).toBeGreaterThanOrEqual(30);
+  });
+  it("falls back to swatchRect when nothing is fully opaque", () => {
+    const px = new Uint8ClampedArray(40 * 40 * 4); // all transparent
+    expect(quietSwatchRect(px, 40, 40)).toEqual(swatchRect(px, 40, 40));
+  });
+});
+
+describe("seamlessTile", () => {
+  it("returns a (size - blend) square whose opposite edges are continuous", () => {
+    const src = 40, blend = 8;
+    const px = grey(src, src, (x, y) => (x * 6 + y * 3) % 256); // a ramp that jumps at the wrap
+    const { size, data } = seamlessTile(px, src, blend);
+    expect(size).toBe(32);
+    const at = (x: number, y: number) => data[(y * size + x) * 4];
+    // Step across the wrap (last column to first) is no larger than a step inside the tile.
+    for (let y = 0; y < size; y += 5) expect(Math.abs(at(0, y) - at(size - 1, y))).toBeLessThanOrEqual(8);
+    for (let x = 0; x < size; x += 5) expect(Math.abs(at(x, 0) - at(x, size - 1))).toBeLessThanOrEqual(8);
+  });
+  it("leaves a flat colour flat", () => {
+    const { data } = seamlessTile(grey(20, 20, () => 77), 20, 4);
+    expect(new Set(Array.from(data.filter((_, i) => i % 4 === 0)))).toEqual(new Set([77]));
+  });
+});
+
+describe("flattenTile", () => {
+  const size = 24;
+  const range = (d: Uint8ClampedArray) => {
+    const v = Array.from(d.filter((_, i) => i % 4 === 0));
+    return Math.max(...v) - Math.min(...v);
+  };
+  it("takes out a slow blotch and keeps the mean colour", () => {
+    // One broad bump across the tile (wraps cleanly) on top of a fine speckle.
+    const px = grey(size, size, (x, y) => 120 + 60 * Math.sin((2 * Math.PI * x) / size) * Math.sin((2 * Math.PI * y) / size) + ((x * 7 + y * 13) % 5));
+    const out = flattenTile(px, size, 4);
+    expect(range(out)).toBeLessThan(range(px) / 2);
+    const mean = (d: Uint8ClampedArray) => Array.from(d.filter((_, i) => i % 4 === 0)).reduce((a, b) => a + b, 0) / (size * size);
+    expect(Math.abs(mean(out) - mean(px))).toBeLessThan(2);
+  });
+  it("leaves a flat tile flat, and keeps alpha", () => {
+    const out = flattenTile(grey(size, size, () => 90), size, size);
+    expect(new Set(Array.from(out.filter((_, i) => i % 4 === 0)))).toEqual(new Set([90]));
+    expect(out[3]).toBe(255);
   });
 });
