@@ -5,6 +5,7 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import { describe, expect, it } from "vitest";
 import { TYPES } from "../model";
+import { SHAPE_KEYS } from "./shape";
 import { MESH_IDS, meshFor, type MeshManifest } from "./meshes";
 
 const MODELS = join(__dirname, "../../public/models");
@@ -73,6 +74,26 @@ describe("public/models", () => {
       const line = lines.find((l) => l.startsWith(`- \`${f}\``));
       expect(line, f).toBeDefined();
       expect(line, f).toMatch(/\b(CC0 1\.0|CC BY)\b/);
+    }
+  });
+});
+
+describe("body shape keys", () => {
+  it("names every body GLB's morph targets exactly as SHAPE_KEYS", async () => {
+    const m = manifest();
+    for (const body of ["male", "female"] as const) {
+      const { json } = await new NodeIO().binaryToJSON(new Uint8Array(readFileSync(join(MODELS, m.bodies[body].file))));
+      const meshes = (json.meshes ?? []) as { extras?: { targetNames?: string[] } }[];
+      expect(meshes.length, body).toBeGreaterThan(0);
+      for (const mesh of meshes) expect(mesh.extras?.targetNames, body).toEqual([...SHAPE_KEYS]);
+    }
+  });
+  it("names the morph targets of every garment that has them the same way", async () => {
+    for (const f of glbs()) {
+      const { json } = await new NodeIO().binaryToJSON(new Uint8Array(readFileSync(join(MODELS, f))));
+      for (const mesh of (json.meshes ?? []) as { extras?: { targetNames?: string[] } }[]) {
+        if (mesh.extras?.targetNames) expect(mesh.extras.targetNames, f).toEqual([...SHAPE_KEYS]);
+      }
     }
   });
 });
