@@ -390,7 +390,7 @@ await p8.getByRole("region", { name: "Replacements in your size" }).waitFor();
 check(listingCalls.length >= 1, "Find oxfords calls /api/listings");
 const sent8 = new URL(listingCalls[0] ?? `${base}/x`).searchParams;
 check(sent8.get("type") === "oxfords", `the query asks for oxfords (${sent8.get("type")})`);
-check([...sent8.keys()].every((k) => ["type", "size", "color", "brand", "maxPrice"].includes(k)), `the query sends only allowed keys (${[...sent8.keys()].join(",")})`);
+check([...sent8.keys()].every((k) => ["type", "size", "color", "brand", "maxPrice", "line"].includes(k)), `the query sends only allowed keys (${[...sent8.keys()].join(",")})`);
 await p8.goto(`${base}/wardrobe`);
 // M6d: Athletic takes running shoes or sneakers and the sample owns both, so both go to the laundry.
 for (const shoes of [/^Cream sneakers/, /^Orange running shoes/]) {
