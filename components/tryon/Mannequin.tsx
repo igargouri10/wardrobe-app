@@ -3,13 +3,13 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2, Vector3 } from "three";
+import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2 } from "three";
 import type { Line, Profile } from "@/lib/model";
 import type { Slot } from "@/lib/occasions";
 import { meshFor, type BodyId, type MeshId, type MeshManifest } from "@/lib/tryon/meshes";
 import { shapeWeights, type ShapeKey } from "@/lib/tryon/shape";
 import { wornLabel, type TryOnState } from "@/lib/tryon/state";
-import { frontFit } from "@/lib/tryon/texture";
+import { stretchFit } from "@/lib/tryon/texture";
 import manifestJson from "@/public/models/manifest.json";
 import { lookOf, useGarmentTexture, type GarmentLook } from "./useGarmentTexture";
 
@@ -18,7 +18,13 @@ const MODELS = "/models/";
 
 // Spec §6 layering, bottom first. Each layer draws after and is pulled toward the camera more than the one below.
 const LAYER: Partial<Record<Slot, number>> = { bottom: 1, top: 2, dress: 2, outer: 3, shoes: 4, accessory: 5 };
-const SHOES: MeshId[] = ["sneaker", "boot", "loafer"];
+// Only these carry the front projection; bottoms and shoes wear the photo as a fabric swatch only.
+const PROJECTED: MeshId[] = ["tee", "shirt", "sweater", "hoodie", "jacket", "dress"];
+
+// Depth pull per layer, in metres along the view ray: more than the gap between a layer's folded rim and
+// the shell below it (rims sit 1 mm off the body, bottoms 4 mm), so an upper layer always wins at the hem.
+// Moving along the view ray changes depth only, never the screen position. polygonOffset covers the rest.
+const LAYER_DEPTH_M = 0.004;
 
 const FOV = 30;
 const DEG_PER_PX = 0.5;
@@ -47,12 +53,12 @@ type PhotoUniforms = {
   photoMap: { value: Texture | null };
   photoRepeat: { value: Vector2 };
   photoOffset: { value: Vector2 };
-  photoMode: { value: number }; // 0 none, 1 front (normal.z > 0), 2 outer side of each shoe
-  photoCentreX: { value: number }; // body x = 0 in the mesh's (quantised) attribute space
+  photoMode: { value: number }; // 0 none, 1 front (normal.z > 0)
+  layerDepth: { value: number };
 };
 
 /**
- * Base material: the pattern tile on UV0. The cut-out photo is laid over it on UV1 (the planar projection),
+ * Base material: the fabric (photo swatch or pattern tile) on UV0. On tops the cut-out photo is laid over it on UV1 (the planar projection),
  * only on faces turned toward the projection, and only inside the fitted photo rectangle (outside stays base).
  */
 function garmentMaterial(layer: number): { material: MeshStandardMaterial; uniforms: PhotoUniforms } {
@@ -61,7 +67,7 @@ function garmentMaterial(layer: number): { material: MeshStandardMaterial; unifo
     photoRepeat: { value: new Vector2(1, 1) },
     photoOffset: { value: new Vector2(0, 0) },
     photoMode: { value: 0 },
-    photoCentreX: { value: 0 },
+    layerDepth: { value: layer * LAYER_DEPTH_M },
   };
   const material = new MeshStandardMaterial({
     roughness: 0.9,
@@ -79,12 +85,14 @@ function garmentMaterial(layer: number): { material: MeshStandardMaterial; unifo
 attribute vec2 uv1;
 #endif
 uniform int photoMode;
-uniform float photoCentreX;
+uniform float layerDepth;
 varying vec2 vPhotoUv;
 varying float vPhotoFacing;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 vPhotoUv = uv1;
-vPhotoFacing = photoMode == 2 ? sign(transformed.x - photoCentreX) * objectNormal.x : objectNormal.z;`);
+vPhotoFacing = objectNormal.z;`)
+      .replace("#include <project_vertex>", `#include <project_vertex>
+gl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * layerDepth, 1.0);`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>
 uniform sampler2D photoMap;
@@ -98,7 +106,7 @@ if (photoMode > 0) {
   vec2 p = vPhotoUv * photoRepeat + photoOffset;
   if (all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, vec2(1.0)))) {
     vec4 c = texture2D(photoMap, p);
-    diffuseColor.rgb = mix(diffuseColor.rgb, c.rgb, c.a * smoothstep(0.0, 0.2, vPhotoFacing));
+    diffuseColor.rgb = mix(diffuseColor.rgb, c.rgb, smoothstep(0.35, 0.65, c.a) * smoothstep(0.0, 0.2, vPhotoFacing));
   }
 }`);
   };
@@ -112,17 +120,17 @@ function applyLook(
 ) {
   material.map = base;
   material.needsUpdate = true;
-  if (!photo) {
+  if (!photo || !PROJECTED.includes(id)) {
     uniforms.photoMap.value = null;
     uniforms.photoMode.value = 0;
     return;
   }
   const panel = manifest.meshes[id].frontPanel;
-  const { repeat, offset } = frontFit(photo.width, photo.height, panel.w, panel.h);
+  const { repeat, offset } = stretchFit(photo.width, photo.height, panel.w, panel.h);
   uniforms.photoMap.value = photo.texture;
   uniforms.photoRepeat.value.set(...repeat);
   uniforms.photoOffset.value.set(...offset);
-  uniforms.photoMode.value = SHOES.includes(id) ? 2 : 1;
+  uniforms.photoMode.value = 1;
 }
 
 function Body({ body, weights }: { body: BodyId; weights: Record<ShapeKey, number> }) {
@@ -146,7 +154,6 @@ function Garment({ id, body, look, layer, weights }: {
     const { material, uniforms } = garmentMaterial(layer);
     mesh.material = material;
     mesh.renderOrder = layer;
-    uniforms.photoCentreX.value = new Vector3().applyMatrix4(mesh.matrix.clone().invert()).x;
     return { mesh, material, uniforms };
   }, [gltf.scene, layer]);
   useEffect(() => () => material.dispose(), [material]);
