@@ -50,12 +50,16 @@ export function sizeFor(
 }
 
 /** Up to 3 listing queries for a slot, from the style's types and palette, else the occasion rule's types. */
+const OUTER_FALLBACK = ["track-jacket", "jacket"];
+
 export function suggestedQueries(
   slot: Slot,
   ctx: { occasion: OccasionId; line: Line; style?: StyleMode; wardrobe: Item[]; profile: Profile; chart?: SizeChartFile | null },
 ): (SlotQuery & { reason: string; sizeFrom?: SizeSource })[] {
   const rules = rulesFor(ctx.occasion, ctx.line);
-  const rule = rules.slots.find((s) => s.slot === slot);
+  // A jacket can go over any top: occasions without an outer rule (athletic) still get layer ideas.
+  const fallback = slot === "outer" ? { types: OUTER_FALLBACK } : undefined;
+  const rule = rules.slots.find((s) => s.slot === slot) ?? fallback;
   if (!rule) return [];
   const { style } = ctx;
   const styled = style
@@ -67,7 +71,9 @@ export function suggestedQueries(
     const color = useStyle ? style!.palette[i % Math.max(style!.palette.length, 1)] : undefined;
     const missing: MissingSlot = { slot, types: [type], ruleId: useStyle ? `style:${style!.id}` : `${rules.occasion}.${rules.line}`, inLaundry: null };
     const label = [color ? colorInfo(color)?.label : undefined, typeInfo(type)?.label ?? type].filter(Boolean).join(" ").toLowerCase();
-    const reason = `${useStyle ? style!.label : rules.label}: ${useStyle ? label : slotLabel(missing)}`;
+    const reason = rule === fallback && !useStyle
+      ? `Layer: ${label}`
+      : `${useStyle ? style!.label : rules.label}: ${useStyle ? label : slotLabel(missing)}`;
     const sizeFrom = sizeFor(slot, type, ctx) ?? undefined;
     return {
       ...queryForSlot(missing, ctx.wardrobe, ctx.profile, ctx.line),
