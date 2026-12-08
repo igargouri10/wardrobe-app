@@ -26,6 +26,17 @@ export function canProject(item: Item): boolean {
 
 const TILE = 256;
 
+/** Small seeded PRNG with good low-bit distribution; returns floats in [0, 1). */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /** 256-px tile for a garment pattern in the given base colour. */
 export function patternCanvasSpec(
   pattern: Item["pattern"], colorHex: string,
@@ -44,13 +55,8 @@ export function patternCanvasSpec(
     } else if (pattern === "graphic" || pattern === "print") {
       // Deterministic speckle (no Math.random) so tiles are stable between renders.
       ctx.fillStyle = "rgba(255,255,255,0.18)";
-      let s = pattern === "graphic" ? 7 : 13;
-      for (let i = 0; i < 60; i++) {
-        s = (s * 1103515245 + 12345) & 0x7fffffff;
-        const x = s % TILE;
-        s = (s * 1103515245 + 12345) & 0x7fffffff;
-        ctx.fillRect(x, s % TILE, 4, 4);
-      }
+      const rand = mulberry32(pattern === "graphic" ? 7 : 13);
+      for (let i = 0; i < 60; i++) ctx.fillRect(Math.floor(rand() * TILE), Math.floor(rand() * TILE), 4, 4);
     }
   };
   return { size: TILE, draw };

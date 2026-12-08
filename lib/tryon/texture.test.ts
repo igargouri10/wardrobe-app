@@ -39,17 +39,21 @@ describe("canProject", () => {
 describe("patternCanvasSpec", () => {
   const stub = () => {
     const calls: string[] = [];
+    const rects: number[][] = [];
     const ctx = new Proxy({}, {
-      get: (_t, name: string) => (name === "fillStyle" || name === "strokeStyle" ? "" : (..._a: unknown[]) => void calls.push(name)),
+      get: (_t, name: string) =>
+        name === "fillStyle" || name === "strokeStyle"
+          ? ""
+          : (...a: number[]) => { calls.push(name); if (name === "fillRect") rects.push(a); },
       set: () => true,
     }) as unknown as CanvasRenderingContext2D;
-    return { ctx, calls };
+    return { ctx, calls, rects };
   };
   const run = (p: Item["pattern"]) => {
     const s = stub();
     const spec = patternCanvasSpec(p, "#336699");
     spec.draw(s.ctx);
-    return { spec, calls: s.calls.filter((c) => c === "fillRect").length };
+    return { spec, rects: s.rects, calls: s.calls.filter((c) => c === "fillRect").length };
   };
   it("uses a 256 tile", () => expect(run("plain").spec.size).toBe(256));
   it("plain fills once", () => expect(run("plain").calls).toBe(1));
@@ -58,6 +62,11 @@ describe("patternCanvasSpec", () => {
   it("graphic and print add speckle", () => {
     expect(run("graphic").calls).toBeGreaterThan(1);
     expect(run("print").calls).toBeGreaterThan(1);
+  });
+  it.each(["graphic", "print"] as const)("%s speckle coordinates are well spread", (p) => {
+    const specks = run(p).rects.slice(1); // first rect is the base fill
+    expect(new Set(specks.map((r) => r[0])).size).toBeGreaterThan(30);
+    expect(new Set(specks.map((r) => r[1])).size).toBeGreaterThan(30);
   });
 });
 
