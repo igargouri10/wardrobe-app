@@ -125,7 +125,7 @@ async function assetLicences() {
     if (!byAsset.has(key)) {
       const meta = JSON.parse((await pack(spec.pack))(`packs/${spec.pack}.json`))[spec.asset];
       const { text, mhclo } = await assetFiles(spec.pack, spec.asset);
-      byAsset.set(key, { pack: spec.pack, asset: spec.asset, ids: [], ...checkLicence(spec.pack, spec.asset, meta, text, mhclo.header) });
+      byAsset.set(key, { pack: spec.pack, asset: spec.asset, label: spec.label, ids: [], ...checkLicence(spec.pack, spec.asset, meta, text, mhclo.header) });
     }
     byAsset.get(key).ids.push(id);
   }
