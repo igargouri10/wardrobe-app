@@ -2,19 +2,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useThree } from "@react-three/fiber";
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace, Texture, TextureLoader } from "three";
+import { CanvasTexture, MirroredRepeatWrapping, RepeatWrapping, SRGBColorSpace, Texture } from "three";
 import { colorInfo, COLORS, type Item } from "@/lib/model";
 import type { Piece } from "@/lib/tryon/state";
-import { canProject, patternCanvasSpec } from "@/lib/tryon/texture";
+import { alphaBounds, canProject, patternCanvasSpec, swatchRect } from "@/lib/tryon/texture";
 
-// The pattern tile repeats over the body's own UV map (TEXCOORD_0), which spans the whole figure.
+// Tile repeats over the body's own UV map (TEXCOORD_0), which spans the whole figure.
 const PATTERN_REPEAT = 8;
+// A photo swatch is about a quarter of the garment's short side; this keeps a weave like denim at a plausible scale.
+const SWATCH_REPEAT = 14;
 
 export type GarmentLook = {
   type: string;
   colorHex: string;
   pattern: Item["pattern"];
-  photo: string | null; // a cut-out to project on the front (UV1), or null for colour and pattern only
+  photo: string | null; // a cut-out: fabric swatch for the base, and the front projection on tops; null for colour and pattern only
 };
 
 /** What a worn piece looks like: online pieces and non-cut-out photos get colour and pattern only. */
@@ -31,51 +33,101 @@ export function lookOf(piece: Piece): GarmentLook {
   };
 }
 
-/** The base pattern tile (item colour) and, once loaded, the cut-out photo with its pixel size. */
+const canvas = (w: number, h: number) => {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+};
+
+const srgb = (c: HTMLCanvasElement) => {
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+};
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+type Loaded = { src: string; swatch: Texture; photo: { texture: Texture; width: number; height: number } };
+
+/** The cut-out cropped to its opaque pixels (alpha >= 128), and a square fabric swatch from its centre. */
+async function fromCutout(src: string): Promise<Loaded | null> {
+  const img = await loadImage(src);
+  const full = canvas(img.naturalWidth, img.naturalHeight);
+  const ctx = full.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(img, 0, 0);
+  const b = alphaBounds(ctx.getImageData(0, 0, full.width, full.height).data, full.width, full.height);
+  if (!b) return null;
+  const crop = canvas(b.w, b.h);
+  crop.getContext("2d")!.drawImage(full, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
+
+  const s = swatchRect(ctx.getImageData(b.x, b.y, b.w, b.h).data, b.w, b.h);
+  const sw = canvas(s.size, s.size);
+  const sctx = sw.getContext("2d")!;
+  sctx.fillStyle = "#808080"; // under any stray transparent pixels; the material ignores alpha
+  sctx.fillRect(0, 0, s.size, s.size);
+  sctx.drawImage(crop, s.x, s.y, s.size, s.size, 0, 0, s.size, s.size);
+
+  const swatch = srgb(sw);
+  swatch.wrapS = swatch.wrapT = MirroredRepeatWrapping; // mirrored, so tile edges meet without seams
+  swatch.repeat.set(SWATCH_REPEAT, SWATCH_REPEAT);
+  const texture = srgb(crop);
+  texture.flipY = false; // UV1 has v = 0 at the top of the garment, like the image's first row
+  return { src, swatch, photo: { texture, width: b.w, height: b.h } };
+}
+
+function dispose(r: Loaded) {
+  r.swatch.dispose();
+  r.photo.texture.dispose();
+}
+
+/**
+ * The fabric base and, for a cut-out, the cropped photo with its pixel size. A cut-out's base is a swatch of
+ * the photo; otherwise (online pieces, uploads, no photo, or while loading) the pattern tile in the item's colour.
+ */
 export function useGarmentTexture(look: GarmentLook): {
   base: Texture;
   photo: { texture: Texture; width: number; height: number } | null;
 } {
   const invalidate = useThree((s) => s.invalidate);
 
-  const base = useMemo(() => {
+  const tile = useMemo(() => {
     const { size, draw } = patternCanvasSpec(look.pattern, look.colorHex);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    draw(canvas.getContext("2d")!);
-    const t = new CanvasTexture(canvas);
-    t.colorSpace = SRGBColorSpace;
+    const c = canvas(size, size);
+    draw(c.getContext("2d")!);
+    const t = srgb(c);
     t.wrapS = t.wrapT = RepeatWrapping;
     t.repeat.set(PATTERN_REPEAT, PATTERN_REPEAT);
     return t;
   }, [look.pattern, look.colorHex]);
-  useEffect(() => () => base.dispose(), [base]);
+  useEffect(() => () => tile.dispose(), [tile]);
 
-  const [photo, setPhoto] = useState<{ src: string; texture: Texture; width: number; height: number } | null>(null);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
   useEffect(() => {
     if (!look.photo) return;
     let alive = true;
-    let loaded: Texture | null = null;
-    new TextureLoader().load(
-      look.photo,
-      (t) => {
-        loaded = t;
-        if (!alive) return t.dispose();
-        t.colorSpace = SRGBColorSpace;
-        t.flipY = false; // UV1 has v = 0 at the top of the garment, like the image's first row
-        t.needsUpdate = true;
-        const img = t.image as { width: number; height: number };
-        setPhoto({ src: look.photo!, texture: t, width: img.width, height: img.height });
-        invalidate();
-      },
-      undefined,
-      () => {}, // a photo that fails to load leaves colour and pattern: not an error for the scene
-    );
+    let result: Loaded | null = null;
+    // A photo that fails to load leaves colour and pattern: not an error for the scene.
+    fromCutout(look.photo).then((r) => {
+      result = r;
+      if (!r) return;
+      if (!alive) return dispose(r);
+      setLoaded(r);
+      invalidate();
+    }, () => {});
     return () => {
       alive = false;
-      loaded?.dispose();
+      if (result) dispose(result);
     };
   }, [look.photo, invalidate]);
 
-  return { base, photo: photo && photo.src === look.photo ? photo : null };
+  const current = loaded && loaded.src === look.photo ? loaded : null;
+  return { base: current?.swatch ?? tile, photo: current?.photo ?? null };
 }
