@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2, Vector4 } from "three";
@@ -27,6 +27,10 @@ const SHOE_MESHES: MeshId[] = ["sneaker", "boot", "loafer"];
 // the shell below it (rims sit 1 mm off the body, bottoms 4 mm), so an upper layer always wins at the hem.
 // Moving along the view ray changes depth only, never the screen position. polygonOffset covers the rest.
 const LAYER_DEPTH_M = 0.004;
+
+// Jeans end just above the shoe, so the whole shoe shows and no shoe is hidden or poking out beneath a hem.
+const HEM_ABOVE_SHOE_M = 0.02;
+const CLIP_BOTTOMS: MeshId[] = ["jeans"];
 
 const FOV = 30;
 const DEG_PER_PX = 0.5;
@@ -58,6 +62,7 @@ type PhotoUniforms = {
   photoRepeat2: { value: Vector2 }; // the lower shoe of a pair photo (shoes only)
   photoOffset2: { value: Vector2 };
   photoBands: { value: Vector4 }; // upper shoe y0, height, lower shoe y0, height, as fractions of the photo; height 0 = one photo for all
+  hemY: { value: number }; // jeans only: fragments below this height are dropped
   photoMode: { value: number }; // 0 none, 1 front (normal.z > 0), 2 sides (shoes)
   layerDepth: { value: number };
 };
@@ -68,6 +73,7 @@ type PhotoUniforms = {
  */
 function garmentMaterial(layer: number): { material: MeshStandardMaterial; uniforms: PhotoUniforms } {
   const uniforms: PhotoUniforms = {
+    hemY: { value: 0 },
     photoMap: { value: null },
     photoRepeat: { value: new Vector2(1, 1) },
     photoOffset: { value: new Vector2(0, 0) },
@@ -96,7 +102,8 @@ uniform int photoMode;
 uniform float layerDepth;
 varying vec2 vPhotoUv;
 varying float vPhotoFacing;
-varying float vFoot;`)
+varying float vFoot;
+varying float vWorldY;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
 vPhotoUv = uv1;
 vFoot = position.x > 0.0 ? 1.0 : 0.0;
@@ -107,6 +114,7 @@ if (photoMode == 2) {
   vPhotoFacing = abs(objectNormal.x);
 }`)
       .replace("#include <project_vertex>", `#include <project_vertex>
+vWorldY = (modelMatrix * vec4(transformed, 1.0)).y;
 gl_Position = projectionMatrix * vec4(mvPosition.xyz + normalize(-mvPosition.xyz) * layerDepth, 1.0);`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>
@@ -116,11 +124,14 @@ uniform vec2 photoOffset;
 uniform vec2 photoRepeat2;
 uniform vec2 photoOffset2;
 uniform vec4 photoBands;
+uniform float hemY;
 uniform int photoMode;
 varying vec2 vPhotoUv;
 varying float vPhotoFacing;
-varying float vFoot;`)
+varying float vFoot;
+varying float vWorldY;`)
       .replace("#include <map_fragment>", `#include <map_fragment>
+if (hemY > 0.0 && vWorldY < hemY) discard;
 if (photoMode > 0) {
   vec2 rep = photoRepeat;
   vec2 off = photoOffset;
@@ -141,6 +152,8 @@ if (photoMode > 0) {
   material.customProgramCacheKey = () => "tryon-garment";
   return { material, uniforms };
 }
+
+const setHem = (uniforms: PhotoUniforms, y: number) => { uniforms.hemY.value = y; };
 
 function applyLook(
   material: MeshStandardMaterial, uniforms: PhotoUniforms, id: MeshId,
@@ -182,8 +195,10 @@ function Body({ body, weights }: { body: BodyId; weights: Record<ShapeKey, numbe
   return <primitive object={mesh} />;
 }
 
-function Garment({ id, body, look, layer, weights }: {
+function Garment({ id, body, look, layer, weights, hemY, onShoeTop }: {
   id: MeshId; body: BodyId; look: GarmentLook; layer: number; weights: Record<ShapeKey, number>;
+  hemY: number; // jeans: cut below this height (metres); 0 = no cut
+  onShoeTop: (y: number) => void; // shoes report the height of their top
 }) {
   const file = manifest.meshes[id][body]!;
   const gltf = useGLTF(MODELS + file, false, true);
@@ -200,6 +215,17 @@ function Garment({ id, body, look, layer, weights }: {
   useEffect(() => () => material.dispose(), [material]);
 
   useLayoutEffect(() => { setShape(mesh, weights); invalidate(); }, [mesh, weights, invalidate]);
+
+  useLayoutEffect(() => {
+    if (!SHOE_MESHES.includes(id)) return;
+    mesh.geometry.computeBoundingBox();
+    onShoeTop(mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrix).max.y + HEM_ABOVE_SHOE_M);
+  }, [mesh, id, onShoeTop]);
+
+  useLayoutEffect(() => {
+    setHem(uniforms, CLIP_BOTTOMS.includes(id) ? hemY : 0);
+    invalidate();
+  }, [uniforms, id, hemY, invalidate]);
 
   useLayoutEffect(() => {
     applyLook(material, uniforms, id, base, photo);
@@ -264,6 +290,9 @@ export default function Mannequin({ state, line, profile, rotation, onRotate, on
     return [{ slot, id, look, layer }];
   });
 
+  const [shoeTop, setShoeTop] = useState(0);
+  const hemY = garments.some((g) => SHOE_MESHES.includes(g.id)) ? shoeTop : 0;
+
   const drag = useRef<{ x: number; start: number } | null>(null);
 
   return (
@@ -297,7 +326,7 @@ export default function Mannequin({ state, line, profile, rotation, onRotate, on
             {garments.map((g) => (
               // Each garment suspends on its own, so changing one never blanks the rest.
               <Suspense key={`${g.slot}:${g.id}`} fallback={null}>
-                <Garment id={g.id} body={body} look={g.look} layer={g.layer} weights={weights} />
+                <Garment id={g.id} body={body} look={g.look} layer={g.layer} weights={weights} hemY={hemY} onShoeTop={setShoeTop} />
               </Suspense>
             ))}
           </group>
