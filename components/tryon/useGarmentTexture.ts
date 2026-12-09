@@ -5,7 +5,7 @@ import { useThree } from "@react-three/fiber";
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace, Texture } from "three";
 import { colorInfo, COLORS, type Item } from "@/lib/model";
 import type { Piece } from "@/lib/tryon/state";
-import { alphaBounds, canProject, flattenTile, patternCanvasSpec, quietSwatchRect, seamlessTile } from "@/lib/tryon/texture";
+import { alphaBounds, canProject, pairSplit, flattenTile, patternCanvasSpec, quietSwatchRect, seamlessTile } from "@/lib/tryon/texture";
 
 // Tile repeats over the body's own UV map (TEXCOORD_0), which spans the whole figure.
 const PATTERN_REPEAT = 8;
@@ -55,7 +55,9 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-type Loaded = { src: string; swatch: Texture; photo: { texture: Texture; width: number; height: number } };
+/** A cut-out photo; `pair` holds the two shoes of a pair photo as pixel row ranges of the cropped image. */
+export type Photo = { texture: Texture; width: number; height: number; pair?: { top: [number, number]; bottom: [number, number] } };
+type Loaded = { src: string; swatch: Texture; photo: Photo };
 
 /** The cut-out cropped to its opaque pixels (alpha >= 128), and a square fabric swatch from its centre. */
 async function fromCutout(src: string): Promise<Loaded | null> {
@@ -88,7 +90,9 @@ async function fromCutout(src: string): Promise<Loaded | null> {
   swatch.repeat.set(SWATCH_REPEAT, SWATCH_REPEAT);
   const texture = srgb(crop);
   texture.flipY = false; // UV1 has v = 0 at the top of the garment, like the image's first row
-  return { src, swatch, photo: { texture, width: b.w, height: b.h } };
+  const split = pairSplit(cropData.data, b.w, b.h);
+  const pair = split ? { top: [0, split.topEnd] as [number, number], bottom: [split.bottomStart, b.h] as [number, number] } : undefined;
+  return { src, swatch, photo: { texture, width: b.w, height: b.h, ...(pair ? { pair } : {}) } };
 }
 
 function dispose(r: Loaded) {
@@ -102,7 +106,7 @@ function dispose(r: Loaded) {
  */
 export function useGarmentTexture(look: GarmentLook): {
   base: Texture;
-  photo: { texture: Texture; width: number; height: number } | null;
+  photo: Photo | null;
 } {
   const invalidate = useThree((s) => s.invalidate);
 
