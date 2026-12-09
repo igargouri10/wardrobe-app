@@ -3,9 +3,10 @@
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { DoubleSide, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2, Vector4 } from "three";
+import { Box3, DoubleSide, Mesh, Vector3, MeshStandardMaterial, Object3D, PerspectiveCamera, Texture, Vector2, Vector4 } from "three";
 import type { Line, Profile } from "@/lib/model";
 import type { Slot } from "@/lib/occasions";
+import { customShoeFor, SHOE_LENGTH_M } from "@/lib/tryon/custom";
 import { meshFor, type BodyId, type MeshId, type MeshManifest } from "@/lib/tryon/meshes";
 import { shapeWeights, type ShapeKey } from "@/lib/tryon/shape";
 import { wornLabel, type TryOnState } from "@/lib/tryon/state";
@@ -235,6 +236,49 @@ function Garment({ id, body, look, layer, weights, hemY, onShoeTop }: {
   return <primitive object={mesh} />;
 }
 
+type Foot = { cx: number; cz: number; minY: number; len: number };
+
+/** Where each foot of the generic shoe mesh stands: x centre, z centre, floor height and length. Left = +x. */
+function footFrames(mesh: Mesh): { left: Foot; right: Foot } {
+  const pos = mesh.geometry.getAttribute("position");
+  const v = new Vector3();
+  const box = () => ({ x0: Infinity, x1: -Infinity, y0: Infinity, z0: Infinity, z1: -Infinity });
+  const b = { left: box(), right: box() };
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrix);
+    const f = v.x > 0 ? b.left : b.right;
+    f.x0 = Math.min(f.x0, v.x); f.x1 = Math.max(f.x1, v.x);
+    f.y0 = Math.min(f.y0, v.y);
+    f.z0 = Math.min(f.z0, v.z); f.z1 = Math.max(f.z1, v.z);
+  }
+  const foot = (f: ReturnType<typeof box>): Foot => ({ cx: (f.x0 + f.x1) / 2, cz: (f.z0 + f.z1) / 2, minY: f.y0, len: f.z1 - f.z0 });
+  return { left: foot(b.left), right: foot(b.right) };
+}
+
+/**
+ * A photographed shoe's own model on both feet: a right shoe (toe +Z, sole at y = 0, SHOE_LENGTH_M long) on the
+ * character's right foot (-x), mirrored on the left. Sized to the generic shoe's length so it fits the body.
+ */
+function CustomShoes({ file, body, onShoeTop }: { file: string; body: BodyId; onShoeTop: (y: number) => void }) {
+  const generic = useGLTF(MODELS + manifest.meshes.sneaker[body]!, false, true);
+  const custom = useGLTF(MODELS + file, false, true);
+  const invalidate = useThree((s) => s.invalidate);
+  const feet = useMemo(() => footFrames(cloneMesh(generic.scene)), [generic.scene]);
+  const scale = ((feet.left.len + feet.right.len) / 2) / SHOE_LENGTH_M;
+  const [right, left] = useMemo(() => [custom.scene.clone(true), custom.scene.clone(true)], [custom.scene]);
+  useLayoutEffect(() => {
+    const top = new Box3().setFromObject(custom.scene).max.y;
+    onShoeTop(feet.right.minY + top * scale + HEM_ABOVE_SHOE_M);
+    invalidate();
+  }, [custom.scene, feet, scale, onShoeTop, invalidate]);
+  return (
+    <>
+      <group position={[feet.right.cx, feet.right.minY, feet.right.cz]} scale={scale}><primitive object={right} /></group>
+      <group position={[feet.left.cx, feet.left.minY, feet.left.cz]} scale={[-scale, scale, scale]}><primitive object={left} /></group>
+    </>
+  );
+}
+
 /** Keeps the whole figure in view, head to toe, whatever the canvas shape. */
 function Framing({ heightM }: { heightM: number }) {
   const get = useThree((s) => s.get);
@@ -287,7 +331,7 @@ export default function Mannequin({ state, line, profile, rotation, onRotate, on
     const id = meshFor(look.type);
     const layer = LAYER[slot];
     if (!id || !layer || !manifest.meshes[id][body]) return [];
-    return [{ slot, id, look, layer }];
+    return [{ slot, id, look, layer, custom: slot === "shoes" ? customShoeFor(look.photo) : null }];
   });
 
   const [shoeTop, setShoeTop] = useState(0);
@@ -325,8 +369,8 @@ export default function Mannequin({ state, line, profile, rotation, onRotate, on
             <Body body={body} weights={weights} />
             {garments.map((g) => (
               // Each garment suspends on its own, so changing one never blanks the rest.
-              <Suspense key={`${g.slot}:${g.id}`} fallback={null}>
-                <Garment id={g.id} body={body} look={g.look} layer={g.layer} weights={weights} hemY={hemY} onShoeTop={setShoeTop} />
+              <Suspense key={`${g.slot}:${g.id}:${g.custom ?? ""}`} fallback={null}>
+                {g.custom ? <CustomShoes file={g.custom} body={body} onShoeTop={setShoeTop} /> : <Garment id={g.id} body={body} look={g.look} layer={g.layer} weights={weights} hemY={hemY} onShoeTop={setShoeTop} />}
               </Suspense>
             ))}
           </group>
