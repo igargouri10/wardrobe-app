@@ -50,6 +50,30 @@ export function alphaBounds(px: Uint8ClampedArray, w: number, h: number): { x: n
 }
 
 /**
+ * Shoe photos are usually a pair, one shoe above the other. Finds the empty band between them in a cropped
+ * cut-out: the longest run of rows (inside the middle half) with at most 12% opaque pixels. Returns the first
+ * row of the gap (`topEnd`, exclusive end of the upper shoe) and the first row after it (`bottomStart`), or null
+ * for a single object. Each shoe must keep at least a quarter of the height.
+ */
+export function pairSplit(px: Uint8ClampedArray, w: number, h: number): { topEnd: number; bottomStart: number } | null {
+  const lo = Math.floor(h * 0.25), hi = Math.ceil(h * 0.75);
+  let best: { a: number; b: number } | null = null, a = -1;
+  for (let y = lo; y <= hi; y++) {
+    let n = 0;
+    if (y < hi) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] >= OPAQUE) n++;
+    const empty = y < hi && n <= w * 0.12;
+    if (empty && a < 0) a = y;
+    if (!empty && a >= 0) {
+      if (!best || y - a > best.b - best.a) best = { a, b: y };
+      a = -1;
+    }
+  }
+  if (!best || best.b - best.a < h * 0.01) return null;
+  if (best.a < h * 0.25 || h - best.b < h * 0.25) return null;
+  return { topEnd: best.a, bottomStart: best.b };
+}
+
+/**
  * A square fabric swatch in an RGBA image (a cropped cut-out): about 12% of the short side: small, so no wrinkle or whisker fits in it, at the centre,
  * or moved to the nearest spot with no transparent pixels. If no such spot exists the square shrinks
  * (down to 10%); failing that, the spot with the most opaque pixels is used.

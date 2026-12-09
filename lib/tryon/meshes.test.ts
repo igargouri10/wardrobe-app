@@ -26,6 +26,7 @@ describe("meshFor", () => {
     expect(meshFor("skirt")).toBe("skirt");
     expect(meshFor("leggings")).toBe("jeans");
     expect(meshFor("cardigan")).toBe("jacket");
+    expect(meshFor("high-top-sneakers")).toBe("boot");
     expect(meshFor("polo")).toBe("tee");
   });
   it("gives null for an unknown type", () => {
