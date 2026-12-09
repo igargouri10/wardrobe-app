@@ -1,6 +1,6 @@
 // Server-only eBay Browse client. Imported by app/api/listings/route.ts; never by a client component
 // (the credentials come from server env vars, which Next does not expose to the browser).
-import { ebayCategory, keywords, type Listing, type ListingQuery, type ListingsResponse } from "./listings";
+import { ebayCategory, keywords, titleFits, type Listing, type ListingQuery, type ListingsResponse } from "./listings";
 
 type Fetch = typeof fetch;
 
@@ -125,7 +125,7 @@ export async function searchListings(q: ListingQuery, cfg: EbayConfig, token: ()
     calls = 2;
   }
   return {
-    listings: rank(items.map(toListing).filter((l): l is Listing => !!l)),
+    listings: rank(items.map(toListing).filter((l): l is Listing => !!l && titleFits(q.type, l.title))),
     sizeFiltered: !!size,
     fetchedAt: new Date().toISOString(),
     calls,

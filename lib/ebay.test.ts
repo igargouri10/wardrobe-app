@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { pickSize, rank, searchListings, sizeKey, toListing, tokenSource, type EbayConfig } from "./ebay";
 import { dailyCap, rateLimiter, ttlCache } from "./guard";
-import { ebayCategory, ebaySearchUrl, keywords, listingQuerySchema, queryFor } from "./listings";
+import { titleFits, ebayCategory, ebaySearchUrl, keywords, listingQuerySchema, queryFor } from "./listings";
 import type { Item } from "./model";
 
 const cfg: EbayConfig = { clientId: "id", clientSecret: "secret", env: "sandbox" };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
 const summary = (id: string, price: string, ship?: string, type = "FIXED", fb = "99.5") => ({
-  itemId: id, title: `Item ${id}`, itemWebUrl: `https://www.ebay.com/itm/${id}`, condition: "New with tags",
+  itemId: id, title: `Item ${id} jacket jeans`, itemWebUrl: `https://www.ebay.com/itm/${id}`, condition: "New with tags",
   price: { value: price, currency: "USD" },
   shippingOptions: ship === undefined ? [] : [{ shippingCost: { value: ship }, shippingCostType: type }],
   seller: { feedbackPercentage: fb },
@@ -68,6 +68,22 @@ describe("category filter", () => {
     const r = await searchListings(listingQuerySchema.parse({ type: "jacket", size: "M", line: "womenswear" }), cfg, async () => "t", f);
     expect([r.calls, r.sizeFiltered, r.listings.length]).toEqual([1, false, 1]);
     expect(new URL(f.mock.calls[0][0]).searchParams.get("category_ids")).toBe("63862");
+  });
+});
+
+describe("title filter", () => {
+  it("drops listings whose title never names the garment", () => {
+    expect(titleFits("jacket", "Stars And Stripe Peace Sign.")).toBe(false);
+    expect(titleFits("jacket", "Men's Waterproof Rain Jacket")).toBe(true);
+    expect(titleFits("cardigan", "Women Open-front Cardigan")).toBe(true);
+    expect(titleFits("sneakers", "Nike Air Max Running Shoes")).toBe(true);
+    expect(titleFits("belt", "anything")).toBe(true); // no rule: unchanged
+  });
+  it("applies in searchListings", async () => {
+    const f = vi.fn().mockResolvedValueOnce(json({ itemSummaries: [
+      { ...summary("a", "10", "0"), title: "Peace Sign Patch" }, { ...summary("b", "20", "0"), title: "Men's Bomber Jacket" }] }));
+    const r = await searchListings(listingQuerySchema.parse({ type: "jacket", size: "M", line: "menswear" }), cfg, async () => "t", f);
+    expect(r.listings.map((l) => l.id)).toEqual(["b"]);
   });
 });
 
