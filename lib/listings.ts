@@ -108,3 +108,19 @@ export function ebayCategory(type: string, line?: Line): string | undefined {
   if (cat === "accessory") return undefined;
   return cats.clothing;
 }
+
+/** Words a listing title must contain for each garment kind. Sellers file patches, patterns and prints under clothing categories. */
+const TITLE_WORDS: Record<string, RegExp> = {
+  jacket: /jacket|coat|parka|bomber|windbreaker|anorak|puffer|vest|blazer|outerwear|hoodie|fleece/i,
+  coat: /coat|parka|trench|peacoat|overcoat|jacket|puffer/i,
+  cardigan: /cardigan|cardi|sweater/i,
+  sweater: /sweater|jumper|pullover|knit/i,
+  jeans: /jeans|denim/i,
+  shoes: /shoe|sneaker|boot|loafer|oxford|derby|sandal|heel|flat|trainer|runner/i,
+};
+
+/** True when the title names the garment (types without a rule always pass). */
+export function titleFits(type: string, title: string): boolean {
+  const re = TITLE_WORDS[type] ?? (TYPES.find((t) => t.value === type)?.category === "shoes" ? TITLE_WORDS.shoes : undefined);
+  return !re || re.test(title);
+}
