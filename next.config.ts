@@ -5,6 +5,7 @@ const isDev = process.env.NODE_ENV !== "production";
 // Strict CSP. Fonts are self-hosted (@fontsource via the Astryx theme), so no font hosts are allowed.
 // script-src keeps 'unsafe-inline' because Next injects inline bootstrap scripts and a nonce needs
 // dynamic rendering on every page. The eBay API is called from the server only (M4).
+// Per-item shoe models (GLB with embedded textures): three.js reads the textures through blob: URLs it makes itself, so connect-src allows blob:.
 // M6 cut-outs: the worker downloads its models from Hugging Face (connect-src) and runs ONNX Runtime
 // as WebAssembly ('wasm-unsafe-eval'). The ORT .wasm files are self-hosted under /ort/, so no third-party
 // script origin is needed. worker-src allows the module worker and ORT's blob: helper workers.
@@ -16,7 +17,7 @@ const csp = [
   // Try on (M7): listing photos load from eBay's image host, and are read for their colour when CORS allows.
   "img-src 'self' data: blob: https://i.ebayimg.com",
   "font-src 'self'",
-  `connect-src 'self' https://huggingface.co https://cdn-lfs.huggingface.co https://*.hf.co${isDev ? " ws:" : ""}`,
+  `connect-src 'self' blob: https://huggingface.co https://cdn-lfs.huggingface.co https://*.hf.co${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
