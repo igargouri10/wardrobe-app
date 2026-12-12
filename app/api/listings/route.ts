@@ -23,15 +23,22 @@ export async function GET(req: Request) {
   const parsed = listingQuerySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!parsed.success) return off("bad_query", 400);
   const q = parsed.data;
-  const key = JSON.stringify([q.type, q.size.toUpperCase(), q.color, q.brand, q.maxPrice, q.line]);
+  // Bucket the price cap to 10s so varying maxPrice (1..1000) cannot force unlimited cache
+  // misses; the eBay query uses the same bucket, so a result may include items up to the
+  // next multiple of 10 above the requested cap.
+  const maxPrice = Math.ceil(q.maxPrice / 10) * 10;
+  const query = { ...q, maxPrice };
+  const key = JSON.stringify([query.type, query.size.toUpperCase().trim(), query.color, query.brand, maxPrice, query.line]);
   const hit = cache.get(key);
   if (hit) return NextResponse.json(hit, { headers: { "Cache-Control": "private, max-age=300" } });
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  // Vercel overwrites x-real-ip with the true client IP, so clients cannot spoof it; only fall
+  // back to the proxy-appended last x-forwarded-for hop, never the attacker-controlled first hop.
+  const ip = req.headers.get("x-real-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
   if (!perIp(ip)) return off("rate_limited", 429);
   if (!cap.canSpend(2)) return off("over_quota");
   try {
-    const { calls, ...body } = await searchListings(q, cfg, token);
+    const { calls, ...body } = await searchListings(query, cfg, token);
     cap.spend(calls);
     cache.set(key, body);
     return NextResponse.json(body, { headers: { "Cache-Control": "private, max-age=300" } });
