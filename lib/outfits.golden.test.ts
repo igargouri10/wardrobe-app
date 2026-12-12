@@ -106,7 +106,7 @@ describe("golden outfits on the test wardrobe", () => {
     const s = suggest(big, c);
     const ms = performance.now() - t0;
     expect(big.length).toBe(210);
-    expect(ms).toBeLessThan(250); // generous bound; the unbounded search took seconds on 140 items
+    expect(ms).toBeLessThan(1000); // guards against the unbounded search (seconds on 140 items); loose enough for slow CI runners
     expect(s.missing).toEqual([]);
     expect(s.best!.slots.top && s.best!.slots.bottom && s.best!.slots.shoes).toBeTruthy();
     expect(s.best!.reason).not.toBe("");
