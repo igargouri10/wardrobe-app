@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { addDays, mondayOf, planWeek, withProfileLine, type PlanInput } from "./planner";
+import { addDays, mondayOf, planWeek, swapDays, withProfileLine, type PlanInput } from "./planner";
 import { sampleWardrobe } from "./sample";
 import type { OccasionId } from "./occasions";
-import type { Item } from "./model";
+import type { Item, Plan } from "./model";
 
 const wardrobe = sampleWardrobe(new Date("2026-12-05T12:00:00Z"));
 const week = (occasion: OccasionId, line: "menswear" | "womenswear" = "menswear", style?: string): PlanInput["days"] =>
@@ -126,5 +126,39 @@ describe("dress repeats", () => {
     const days = planWeek(dressWardrobe, input({ days: week("casual", "womenswear") }));
     expect(days.filter((d) => d.outfit?.items.some((i) => i.id === "d1")).length).toBeGreaterThan(1);
     expect(days.some((d) => d.relaxed?.includes("Repeats allowed"))).toBe(true);
+  });
+});
+
+describe("swapDays", () => {
+  const plan = (over: Partial<Plan> = {}): Plan => ({ ...input(), locked: {}, ...over }) as Plan;
+  const outfits = (p: Plan, w = wardrobe) => planWeek(w, p).map((d) => d.outfit?.items.map((i) => i.id).join());
+
+  it("swaps two outfits with their occasions, locks them and leaves the other days as they were", () => {
+    const p = plan({ days: week("casual").map((d, i) => (i === 0 ? { ...d, occasion: "date" as const } : d)) });
+    const before = outfits(p);
+    const r = swapDays(wardrobe, p, 0, 3);
+    if (!r.ok) throw new Error("refused");
+    const want = [...before];
+    [want[0], want[3]] = [want[3], want[0]];
+    expect(outfits(r.plan)).toEqual(want);
+    expect(r.plan.days[3].occasion).toBe("date");
+    expect(r.plan.days[0].occasion).toBe("casual");
+    expect(Object.keys(r.plan.locked)).toEqual(expect.arrayContaining(["0", "3"]));
+  });
+  it("swapping back gives the first week again", () => {
+    const p = plan();
+    const once = swapDays(wardrobe, p, 1, 5);
+    if (!once.ok) throw new Error("refused");
+    const twice = swapDays(wardrobe, once.plan, 1, 5);
+    if (!twice.ok) throw new Error("refused");
+    expect(outfits(twice.plan)).toEqual(outfits(p));
+  });
+  it("refuses to move a piece to a day it is still in the laundry", () => {
+    // Everything is in the laundry until Tuesday, so only later days have outfits.
+    const dirty = wardrobe.map((i) => ({ ...i, status: "laundry" as const }));
+    const p = plan({ laundryDay: 1 });
+    expect(outfits(p, dirty)[4]).toBeTruthy();
+    const r = swapDays(dirty, p, 4, 0);
+    expect(r).toMatchObject({ ok: false, day: 0 });
   });
 });

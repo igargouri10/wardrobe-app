@@ -13,6 +13,7 @@
     "axe": "node scripts/axe-check.mjs",
     "test": "vitest run",
     "flow": "node scripts/flow-check.mjs",
+    "motion": "node scripts/motion-check.mjs",
     "tryon": "node scripts/tryon-check.mjs"
   },
   "dependencies": {
