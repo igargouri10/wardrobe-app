@@ -10,6 +10,8 @@ import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { themes, defaultThemeSlug } from "@/astryx-themes";
+import NavIndicator from "@/components/motion/NavIndicator";
+import PressKeys from "@/components/motion/PressKeys";
 import { WardrobeProvider } from "@/components/WardrobeProvider";
 
 export const REPO_URL = "https://github.com/igargouri10/wardrobe-app";
@@ -28,6 +30,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <Theme theme={themes[defaultThemeSlug]}>
       <LinkProvider component={NextLink}>
         <WardrobeProvider>
+          <PressKeys />
           <a className="skip-link" href="#main">Skip to main content</a>
           <Layout
             height="auto"
@@ -36,9 +39,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <TopNav
                 label="Main"
                 heading={<TopNavHeading heading="Wardrobe" headingHref="/" />}
-                startContent={NAV.map((n) => (
-                  <TopNavItem key={n.href} label={n.label} href={n.href} isSelected={path.startsWith(n.href)} />
-                ))}
+                startContent={
+                  <NavIndicator current={path}>
+                    {NAV.map((n) => (
+                      <TopNavItem key={n.href} label={n.label} href={n.href} isSelected={path.startsWith(n.href)} />
+                    ))}
+                  </NavIndicator>
+                }
               />
             }
             content={

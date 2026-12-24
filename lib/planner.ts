@@ -2,6 +2,7 @@ import { slotsOf, suggest, type MissingSlot, type Outfit, type WearEntry } from 
 import { rulesFor, type Line, type OccasionId } from "./occasions";
 import type { Item, Plan } from "./model";
 import { STYLES } from "./styles";
+import { swapItems } from "./motion";
 
 // Weekly planner (design doc §5.4): greedy, deterministic for a seed, laundry aware.
 
@@ -52,6 +53,40 @@ export const addDays = (date: string, n: number) => {
 export function mondayOf(date: string): string {
   const d = new Date(`${date}T12:00:00Z`);
   return addDays(date, -((d.getUTCDay() + 6) % 7));
+}
+
+export type SwapResult = { ok: true; plan: Plan } | { ok: false; item: Item; day: number };
+
+/**
+ * The plan with the outfits (and occasions) of two days swapped. Both days are locked, so a shuffle
+ * keeps them, and so is any other day that would otherwise be planned differently now: what the
+ * person sees is what stays. Refused when a piece would be worn while it is still in the laundry.
+ */
+export function swapDays(wardrobe: Item[], plan: Plan, a: number, b: number, wearLog: WearEntry[] = []): SwapResult {
+  const before = planWeek(wardrobe, plan, wearLog);
+  // Asked of the wardrobe: the planner marks a piece that is back from the laundry as clean.
+  const dirty = new Set(wardrobe.filter((i) => i.status === "laundry").map((i) => i.id));
+  const isOut = (item: Item, day: number) => dirty.has(item.id) && !(plan.laundryDay !== null && day > plan.laundryDay);
+  for (const [from, day] of [[a, b], [b, a]]) {
+    const item = before[from].outfit?.items.find((i) => isOut(i, day));
+    if (item) return { ok: false, item, day };
+  }
+  const ids = (d: PlanDay) => d.outfit?.items.map((i) => i.id);
+  const want = swapItems(before, a, b).map(ids);
+  const locked = { ...plan.locked };
+  for (const d of [a, b]) {
+    const outfit = want[d];
+    if (outfit) locked[String(d)] = outfit; else delete locked[String(d)];
+  }
+  let next: Plan = { ...plan, days: swapItems(plan.days, a, b), locked };
+  for (let n = 0; n < 7; n++) {
+    const now = planWeek(wardrobe, next, wearLog).map(ids);
+    // One at a time: the week is planned in order, so holding the first often holds the ones after it.
+    const d = want.findIndex((w, i) => w && w.join() !== now[i]?.join());
+    if (d < 0) break;
+    next = { ...next, locked: { ...next.locked, [String(d)]: want[d]! } };
+  }
+  return { ok: true, plan: next };
 }
 
 export function planWeek(wardrobe: Item[], input: PlanInput, wearLog: WearEntry[] = []): PlanDay[] {

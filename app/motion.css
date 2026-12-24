@@ -1,0 +1,118 @@
+/*
+ * Interface animations. Transitions carry most of them, because a transition that is reversed
+ * half way turns round from where it is. Everything here is off for people who ask for less motion.
+ */
+:root { --mo-ease: cubic-bezier(0.22, 1, 0.36, 1); --mo-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Button press: down fast, back with a little spring. */
+.astryx-button {
+  transition: background-image 130ms, background-color 130ms, color 130ms, opacity 130ms, transform 280ms var(--mo-spring);
+}
+.astryx-button:is([data-press="on"], [data-astryx-press="on"]):not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.96);
+  transition-duration: 130ms, 130ms, 130ms, 130ms, 120ms;
+  transition-timing-function: ease-out;
+}
+/* A finger that starts a scroll also makes :active, so only a mouse uses it. */
+@media (hover: hover) and (pointer: fine) {
+  .astryx-button:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(0.96);
+    transition-duration: 130ms, 130ms, 130ms, 130ms, 120ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* Lists: items glide by script; copies of removed ones sit where they were while they fade. */
+.mo-list { position: relative; }
+.mo-ghost { position: absolute; margin: 0; pointer-events: none; box-sizing: border-box; }
+
+/* Slides. */
+.mo-stage { position: relative; min-width: 0; overflow: clip; }
+.mo-stage > .mo-ghost { inset-block-start: 0; left: 0; }
+
+/* Counter: the text is the final value; while it counts, the current figure is painted over it. */
+.mo-count { position: relative; display: inline-block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-count[data-shown] { -webkit-text-fill-color: transparent; }
+.mo-count[data-shown]::before {
+  content: attr(data-shown);
+  content: attr(data-shown) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Magnetic call to action. */
+.mo-magnet { display: inline-flex; }
+.mo-magnet > span { display: inline-flex; transition: translate 240ms var(--mo-ease); }
+
+/* Light that follows the mouse, behind the content. Its layer fades out at the edges. */
+.mo-lit { position: relative; isolation: isolate; }
+.mo-lit-layer {
+  position: absolute;
+  z-index: -1;
+  inset: -2rem -1rem;
+  overflow: hidden;
+  pointer-events: none;
+  mask: linear-gradient(transparent, #000 5rem calc(100% - 5rem), transparent), linear-gradient(90deg, transparent, #000 3rem calc(100% - 3rem), transparent);
+  mask-composite: intersect;
+}
+.mo-light {
+  position: absolute;
+  inset-block-start: -16rem;
+  left: -16rem;
+  width: 32rem;
+  height: 32rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-background-yellow), transparent);
+  opacity: 0;
+  transition: opacity 240ms ease-out, translate 160ms ease-out;
+}
+
+/* A garment on its way from its card to its details. */
+.mo-flight { inset: 0 auto auto 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; transform-origin: 0 0; z-index: 1; }
+
+/* Padlock. */
+.mo-lock { overflow: visible; }
+.mo-shackle { transform-origin: 16.5px 11px; rotate: 32deg; transition: rotate 280ms var(--mo-spring); }
+.mo-keyhole { opacity: 0; transition: opacity 180ms ease-out; }
+.mo-lock[data-locked] .mo-shackle { rotate: 0deg; }
+.mo-lock[data-locked] .mo-keyhole { opacity: 1; }
+
+/* A button that turns into its own confirmation. */
+.mo-confirm { display: inline-flex; align-items: center; }
+.mo-fold { display: grid; grid-template-columns: 0fr; visibility: hidden; opacity: 0; transition: grid-template-columns 280ms var(--mo-ease), opacity 180ms ease-out, visibility 280ms; }
+.mo-fold > span { display: flex; gap: var(--spacing-2); min-width: 0; padding: 4px; margin: -4px; overflow: hidden; }
+/* Visible from the first frame, so the focus can move into it. */
+.mo-fold[data-open] { grid-template-columns: 1fr; visibility: visible; opacity: 1; transition: grid-template-columns 280ms var(--mo-ease), opacity 180ms ease-out, visibility 0s; }
+
+/* One highlight for the navigation. */
+.mo-nav { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: inherit; min-width: 0; isolation: isolate; }
+.mo-nav-pill {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  left: 0;
+  border-radius: var(--radius-element);
+  background: var(--color-neutral);
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 300ms var(--mo-ease), width 300ms var(--mo-ease), height 300ms var(--mo-ease), opacity 200ms ease-out;
+}
+.mo-nav[data-ready] [aria-current]:not([aria-current="false"]) { background-color: transparent; }
+
+/* Dragging, and the handle that widens into its buttons. */
+.mo-grip { cursor: grab; touch-action: none; }
+.mo-drag { position: relative; }
+.mo-drag[data-dragging] { z-index: 2; background: var(--color-background-body); border-radius: var(--radius-container); box-shadow: 0 0 0 var(--spacing-2) var(--color-background-body), 0 0 2rem var(--spacing-2) var(--color-shadow); user-select: none; }
+.mo-drag[data-dragging] .mo-grip { cursor: grabbing; }
+.mo-move { display: inline-flex; align-items: center; }
+.mo-move .astryx-button { color: inherit; }
+.mo-move-more { display: grid; grid-template-columns: 0fr; visibility: hidden; opacity: 0; transition: grid-template-columns 260ms var(--mo-ease), opacity 180ms ease-out, visibility 260ms; }
+/* The padding leaves room for the focus ring inside the clipped row. */
+.mo-move-more > span { display: flex; min-width: 0; padding: 4px; margin: -4px; overflow: hidden; }
+.mo-move[data-open] .mo-move-more { grid-template-columns: 1fr; visibility: visible; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .astryx-button:is(:active, [data-press="on"], [data-astryx-press="on"]) { transform: none !important; }
+  .mo-magnet > span, .mo-light, .mo-nav-pill, .mo-shackle, .mo-keyhole, .mo-fold, .mo-move-more { transition: none !important; }
+}

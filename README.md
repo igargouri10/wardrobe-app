@@ -35,6 +35,9 @@ npm start & BASE_URL=http://localhost:3000 npm run axe && BASE_URL=http://localh
 cd data && pip install -r requirements.txt && cp profiles.example.yml profiles.yml && dbt build --profiles-dir .
 ```
 
+Interface animations live in `components/motion` and `app/motion.css`, and are off with `prefers-reduced-motion`.
+`BASE_URL=http://localhost:3000 npm run motion` measures them in a browser.
+
 ## Data sources
 - Size charts: entered by hand from brands' public size guides, each row with its source URL and date checked.
   Covered now: Adidas, Converse, Levi's, New Balance, Nike, Reebok, Vans (men's tops, bottoms and sneakers, read on 2026-12-05).

@@ -4,12 +4,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { sampleWardrobe } from "@/lib/sample";
 import { deleteAll as wipe, loadState, saveState, type WardrobeState } from "@/lib/store";
 import type { ExportFile, Item, Plan, Profile } from "@/lib/model";
+import { insertAt } from "@/lib/motion";
+import type { WearEntry } from "@/lib/outfits";
 
 interface Ctx {
   status: "loading" | "ready" | "error";
   state: WardrobeState | null;
   saveItem: (item: Item) => void;
   deleteItem: (id: string) => void;
+  /** Undoes a delete: the item returns to its place, with the days it was worn. */
+  restoreItem: (item: Item, index: number, wear: WearEntry[], wasSample: boolean) => void;
   setProfile: (p: Profile) => void;
   clearSample: () => void;
   importData: (d: ExportFile) => void;
@@ -47,6 +51,11 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       return { ...s, isSample: false, items: [...(s.isSample ? [] : s.items), item] };
     }),
     deleteItem: (id) => update((s) => ({ ...s, items: s.items.filter((i) => i.id !== id), wearLog: s.wearLog.filter((w) => w.itemId !== id) })),
+    restoreItem: (item, index, wear, wasSample) => update((s) => {
+      // Not into another wardrobe: the example may have been cleared or replaced since.
+      if (s.isSample !== wasSample || s.items.some((i) => i.id === item.id)) return s;
+      return { ...s, items: insertAt(s.items, index, item), wearLog: [...s.wearLog, ...wear].sort((a, b) => a.date.localeCompare(b.date)) };
+    }),
     logWear: (itemIds, date) => update((s) => ({
       ...s,
       // Wearing the same piece twice on one day counts once; keep the log bounded.
