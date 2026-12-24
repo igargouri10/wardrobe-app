@@ -1,5 +1,6 @@
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
+@import "./motion.css";
 
 /* Keyboard users can jump past the top navigation: off screen until it has focus. */
 .skip-link {

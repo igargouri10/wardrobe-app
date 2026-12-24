@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { VStack, HStack } from "@astryxdesign/core/Stack";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { Divider } from "@astryxdesign/core/Divider";
+import { useToast } from "@astryxdesign/core/Toast";
+import Flip from "@/components/motion/Flip";
+import LockIcon from "@/components/motion/LockIcon";
+import MoveControl from "@/components/motion/MoveControl";
+import { useLatest, useUndo } from "@/components/motion/useUndo";
+import { useReorder } from "@/components/motion/useReorder";
+import { swapItems } from "@/lib/motion";
 import { useWardrobe } from "@/components/WardrobeProvider";
 import ItemVisual from "@/components/ItemVisual";
 import OutlinedLabel from "./OutlinedLabel";
@@ -14,7 +21,7 @@ import LineSwitch from "./LineSwitch";
 import MissingPieces from "./MissingPieces";
 import { OCCASION_IDS, rulesFor, type Line, type OccasionId } from "@/lib/occasions";
 import { defaultLine } from "@/lib/migrate";
-import { addDays, mondayOf, planWeek, withProfileLine } from "@/lib/planner";
+import { addDays, mondayOf, planWeek, swapDays, withProfileLine } from "@/lib/planner";
 import { itemName, type Plan } from "@/lib/model";
 import { localToday, monthDay, weekdayLong, weekdayShort } from "@/lib/dates";
 import { fromItems, toQuery } from "@/lib/tryon/state";
@@ -44,6 +51,32 @@ export default function WeekView() {
   const days = useMemo(() => (state && plan ? planWeek(state.items, plan, state.wearLog.filter((w) => w.date < monday)) : []),
     [state, plan, monday]);
 
+  // Each outfit keeps its row while it moves; the days stay where they are.
+  const [rows, setRows] = useState(() => DAY_NAMES.map((_, i) => `row${i}`));
+  const list = useRef<HTMLDivElement>(null);
+  const latest = useLatest(plan);
+  const undo = useUndo();
+  const toast = useToast();
+  const reorder = useReorder({
+    root: list, ids: rows, arrange: swapItems,
+    onMove: (id, order) => {
+      if (!state || !plan) return;
+      const from = rows.indexOf(id);
+      const to = order.indexOf(id);
+      const swapped = swapDays(state.items, plan, from, to, state.wearLog.filter((w) => w.date < monday));
+      if (!swapped.ok) {
+        toast({ body: `${itemName(swapped.item)} can't move to ${DAY_NAMES[swapped.day]}: still in the laundry.`, uniqueID: "undo" });
+        return;
+      }
+      setPlan(swapped.plan);
+      setRows(order);
+      undo(`${DAY_NAMES[from]} and ${DAY_NAMES[to]} swapped. ${Object.keys(swapped.plan.locked).length} days are now locked, so the week stays as you see it.`, () => {
+        if (latest.current) setPlan({ ...latest.current, days: plan.days, locked: plan.locked });
+        setRows(rows);
+      });
+    },
+  });
+
   if (status === "error") return <Text type="body">This browser blocked local storage, so the app can&apos;t save anything here.</Text>;
   if (!state || !plan) return <Text type="body" color="secondary">Planning your week…</Text>;
 
@@ -68,7 +101,7 @@ export default function WeekView() {
       <VStack gap={2}>
         <Heading level={1}>Your week</Heading>
         <Text type="body" color="secondary">
-          {`${monthDay(monday)} to ${monthDay(addDays(monday, 6))}. Each top is used once and bottoms and shoes at most twice, unless your wardrobe is too small; then the day says which rule was loosened.`}
+          {`${monthDay(monday)} to ${monthDay(addDays(monday, 6))}. Each top is used once and bottoms and shoes at most twice, unless your wardrobe is too small; then the day says which rule was loosened. Drag an outfit by its handle, or use the arrow keys on the handle, to swap two days.`}
         </Text>
       </VStack>
 
@@ -83,18 +116,26 @@ export default function WeekView() {
         <Button label="Shuffle the week" variant="secondary" onClick={() => change({ seed: (plan.seed % 999_999) + 1 })} />
       </HStack>
 
-      <VStack gap={0}>
-        {days.map((day, i) => {
+      <VStack gap={0} ref={list} className="mo-list">
+        <Flip root={list} token={reorder.order.join()} held={reorder.held} />
+        {reorder.order.map((row, i) => {
+          // While an outfit is dragged, the rows show the swap before it is saved.
+          const was = rows.indexOf(row);
+          if (!days[was]) return null;
+          const day = { ...days[was], date: days[i].date };
           const isToday = day.date === today;
-          const locked = !!plan.locked[String(i)];
+          const locked = !!plan.locked[String(was)];
           return (
-            <VStack key={day.date} gap={4} paddingBlock={5}>
+            <VStack key={row} data-flip={row} data-dragging={reorder.dragging === row ? "true" : undefined} className="mo-drag" gap={4} paddingBlock={5}>
               {i > 0 && <Divider />}
               <HStack gap={6} wrap="wrap" vAlign="center">
                 <VStack gap={1} width={170}>
                   <OutlinedLabel text={weekdayShort(day.date)} />
                   <Heading level={2}>{`${weekdayLong(day.date)}${isToday ? " (today)" : ""}`}</Heading>
-                  <Text type="supporting" color="secondary">{monthDay(day.date)}</Text>
+                  <HStack gap={2} vAlign="center">
+                    <Text type="supporting" color="secondary">{monthDay(day.date)}</Text>
+                    <MoveControl id={row} name={`${weekdayLong(day.date)}'s outfit`} reorder={reorder} isFirst={i === 0} isLast={i === 6} />
+                  </HStack>
                 </VStack>
 
                 <VStack gap={3}>
@@ -117,13 +158,13 @@ export default function WeekView() {
               </HStack>
 
               <HStack gap={3} wrap="wrap" vAlign="end">
-                <Selector label={`Occasion for ${weekdayLong(day.date)}`} size="sm" value={plan.days[i].occasion} options={occasionOptions(plan.days[i].line)}
-                  onChange={(v) => v && change({ days: plan.days.map((d, j) => (j === i ? { line: d.line, occasion: v as OccasionId } : d)) })} />
-                <ToggleButton label={locked ? "Locked" : "Lock this day"} size="sm" isPressed={locked} isDisabled={!day.outfit || (day.missing.length > 0 && !locked)}
+                <Selector label={`Occasion for ${weekdayLong(day.date)}`} size="sm" value={plan.days[was].occasion} options={occasionOptions(plan.days[was].line)}
+                  onChange={(v) => v && change({ days: plan.days.map((d, j) => (j === was ? { line: d.line, occasion: v as OccasionId } : d)) })} />
+                <ToggleButton label={locked ? "Locked" : "Lock this day"} size="sm" isPressed={locked} icon={<LockIcon isLocked={locked} />} isDisabled={!day.outfit || (day.missing.length > 0 && !locked)}
                   onPressedChange={(pressed) => {
                     const next = { ...plan.locked };
-                    if (pressed && day.outfit) next[String(i)] = day.outfit.items.map((it) => it.id);
-                    else delete next[String(i)];
+                    if (pressed && day.outfit) next[String(was)] = day.outfit.items.map((it) => it.id);
+                    else delete next[String(was)];
                     change({ locked: next });
                   }} />
                 {day.outfit && (

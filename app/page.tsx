@@ -5,6 +5,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import Wordmark from "@/components/Wordmark";
 import GarmentTile from "@/components/GarmentTile";
+import Magnetic from "@/components/motion/Magnetic";
+import SpotlightArea from "@/components/motion/SpotlightArea";
 import { REPO_URL } from "@/components/AppShell";
 import { rulesLastChecked } from "@/lib/occasions";
 import { longDate } from "@/lib/dates";
@@ -31,6 +33,7 @@ const STEPS: { title: string; body: string; tile: Tile }[] = [
 export default function Home() {
   return (
     <VStack gap={10}>
+      <SpotlightArea>
       <VStack gap={6} hAlign="center">
         <Heading level={1}>
           <VisuallyHidden>Wardrobe: outfits from clothes you already own</VisuallyHidden>
@@ -46,11 +49,12 @@ export default function Home() {
           </Text>
         </VStack>
         <HStack gap={3} wrap="wrap" hAlign="center">
-          <Button label="See today's outfit" variant="primary" href="/today" />
+          <Magnetic><Button label="See today's outfit" variant="primary" href="/today" /></Magnetic>
           <Button label="Plan my week" variant="secondary" href="/week" />
           <Button label="Source on GitHub" variant="ghost" href={REPO_URL} />
         </HStack>
       </VStack>
+      </SpotlightArea>
 
       <VStack gap={6}>
         <Heading level={2}>How it works</Heading>
