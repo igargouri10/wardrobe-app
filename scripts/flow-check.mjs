@@ -100,6 +100,12 @@ check((await page.getByRole("spinbutton", { name: /Waist/ }).or(page.getByLabel(
 
 // 6. Today: an outfit for the chosen occasion, logging it changes tomorrow's freshness, style refinement changes shoes.
 const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+// Step 7 locks Monday with a full outfit, which can rightly be logged when today is Monday. Pin today to this week's
+// Wednesday, so the partial-day checks always look at a partial day, whatever day the script runs.
+const wednesday = new Date();
+wednesday.setDate(wednesday.getDate() - ((wednesday.getDay() + 6) % 7) + 2);
+wednesday.setHours(12, 0, 0, 0);
+await ctx2.clock.setFixedTime(wednesday);
 const p2 = await ctx2.newPage();
 p2.on("pageerror", (e) => errors.push(String(e)));
 await p2.goto(`${base}/today`);
